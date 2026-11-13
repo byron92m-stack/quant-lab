@@ -12,8 +12,9 @@ Descarga BTC/USDT 1d y 4h desde 2017. Los archivos quedan en
 ## Backtest
 
 ```bash
-make backtest        # SmaVolTargetStrategy
-make backtest-trend  # SmaTrendStrategy (baseline)
+make backtest              # SmaVolTargetStrategy
+make backtest-protections   # SmaVolTargetStrategy + protecciones
+make backtest-trend         # SmaTrendStrategy (baseline)
 ```
 
 Los resultados se guardan en `user_data/backtest_results/`.
@@ -45,6 +46,25 @@ make down
 ```
 
 La DB de paper es `user_data/tradesv3.sma50vol.dryrun.sqlite`. No contiene claves.
+
+## Protecciones
+
+La estrategia define:
+
+- `DailyLossGuard`: bloquea entradas hasta el siguiente día UTC si la pérdida realizada
+  del día supera el 3 % del balance inicial.
+- `MaxDrawdown`: bloquea entradas 30 días si el drawdown de equity supera el 20 % en
+  365 días.
+- `StoplossGuard`: bloquea entradas 30 días tras 3 stoplosses en 365 días.
+
+Verificar al arrancar:
+
+```bash
+docker compose logs freqtrade | grep 'Using Protections'
+```
+
+Las protecciones bloquean nuevas entradas; no cierran posiciones abiertas. Para live
+se añadirá un watchdog externo.
 
 ## systemd
 

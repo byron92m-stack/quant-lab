@@ -12,6 +12,7 @@ services:
       - ./config:/freqtrade/config:ro
       - ./research:/freqtrade/research
       - ./data:/freqtrade/data:ro
+      - ./user_data/protections/DailyLossGuard.py:/freqtrade/freqtrade/plugins/protections/DailyLossGuard.py:ro
     command:
       - trade
       - --config

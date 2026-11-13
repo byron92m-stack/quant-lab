@@ -26,6 +26,30 @@ class SmaVolTargetStrategy(IStrategy):
     }
     order_time_in_force = {"entry": "GTC", "exit": "GTC"}
 
+    protections = [
+        {
+            "method": "DailyLossGuard",
+            "max_daily_loss": 0.03,
+            "stop_duration": 1440,
+            "trade_limit": 1,
+        },
+        {
+            "method": "MaxDrawdown",
+            "lookback_period_candles": 365,
+            "trade_limit": 1,
+            "stop_duration_candles": 30,
+            "max_allowed_drawdown": 0.20,
+            "calculation_mode": "equity",
+        },
+        {
+            "method": "StoplossGuard",
+            "lookback_period_candles": 365,
+            "trade_limit": 3,
+            "stop_duration_candles": 30,
+            "only_per_pair": False,
+        },
+    ]
+
     def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
         dataframe["sma50"] = dataframe["close"].rolling(50).mean()
         dataframe["log_return"] = np.log(

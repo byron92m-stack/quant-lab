@@ -62,6 +62,8 @@ docker compose logs -f freqtrade
   que respeta el presupuesto de riesgo.
 - Baselines 2017-2026: `DONCH20` Sharpe 0.773, `VOLTGT20` 0.674, `MOM90` 0.502,
   `SMA200` 0.496, `HODL` 0.453.
+- Protecciones activas: `DailyLossGuard` (3 % diario), `MaxDrawdown` (20 %, 30 días)
+  y `StoplossGuard` (3 stops, 30 días). No se activaron en el backtest 2017-2026.
 - Conclusión: **paper trading solamente**. El candidato es prometedor, pero no hay
   evidencia suficiente para live. Siguiente paso: 3-6 meses de paper y revisión de
   drawdown/operación.
