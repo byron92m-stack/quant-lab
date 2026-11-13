@@ -1,0 +1,35 @@
+name: quant
+
+services:
+  freqtrade:
+    image: freqtradeorg/freqtrade@sha256:9d67afb8eb5f4e1210f4fb067efcbd5e005bd4f1c27f6f3888b8b9fc7f9b5199
+    container_name: quant-freqtrade
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /freqtrade
+    volumes:
+      - ./user_data:/freqtrade/user_data
+      - ./config:/freqtrade/config:ro
+      - ./research:/freqtrade/research
+      - ./data:/freqtrade/data:ro
+    command:
+      - trade
+      - --config
+      - /freqtrade/config/freqtrade-paper.json
+      - --strategy
+      - SmaTrendStrategy
+      - --db-url
+      - sqlite:////freqtrade/user_data/tradesv3.dryrun.sqlite
+      - --logfile
+      - /freqtrade/user_data/logs/freqtrade.log
+
+  research:
+    image: freqtradeorg/freqtrade@sha256:9d67afb8eb5f4e1210f4fb067efcbd5e005bd4f1c27f6f3888b8b9fc7f9b5199
+    profiles: ["research"]
+    user: "1000:1000"
+    working_dir: /freqtrade
+    entrypoint: ["python"]
+    volumes:
+      - ./user_data:/freqtrade/user_data
+      - ./research:/freqtrade/research
+      - ./data:/freqtrade/data:ro

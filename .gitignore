@@ -1,0 +1,13 @@
+.env
+user_data/data/
+user_data/logs/
+user_data/backtest_results/
+user_data/hyperopt_results/
+user_data/*.sqlite
+user_data/*.sqlite-*
+research/out/
+data/external/obm_capa3/*.csv
+data/external/obm_capa3/figures/
+__pycache__/
+*.pyc
+.venv/
