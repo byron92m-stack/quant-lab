@@ -8,6 +8,7 @@ user_data/*.sqlite-*
 research/out/
 data/external/obm_capa3/*.csv
 data/external/obm_capa3/figures/
+state/
 __pycache__/
 *.pyc
 .venv/

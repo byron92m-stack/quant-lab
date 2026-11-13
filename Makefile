@@ -1,4 +1,4 @@
-.PHONY: download backtest backtest-trend backtest-protections official baselines validate up down logs
+.PHONY: download backtest backtest-trend backtest-protections official baselines validate up down logs watchdog install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -29,3 +29,11 @@ down:
 
 logs:
 	docker compose logs -f freqtrade
+
+watchdog:
+	python3 ops/watchdog.py
+
+install-systemd:
+	sudo cp ops/systemd/quant-freqtrade.service ops/systemd/quant-watchdog.service ops/systemd/quant-watchdog.timer /etc/systemd/system/
+	sudo systemctl daemon-reload
+	sudo systemctl enable --now quant-freqtrade.service quant-watchdog.timer

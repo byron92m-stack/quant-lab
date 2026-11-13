@@ -24,8 +24,20 @@ Las protecciones bloquean entradas; **no liquidan posiciones abiertas**. El stop
 de la estrategia es el backstop. En el backtest 2017-2026 no se activaron, así que no
 cambian las métricas.
 
+## Watchdog externo
+
+`ops/watchdog.py` corre cada 5 minutos vía systemd y revisa:
+
+- contenedor `quant-freqtrade` activo;
+- heartbeat reciente (< 5 min) y estado `RUNNING`;
+- datos 1d de Binance con antigüedad < 36 h;
+- errores en la última hora.
+
+Si el proceso está colgado o el contenedor caído, reinicia (máximo una vez cada
+30 minutos). No reinicia por datos viejos: lo reporta como degradado.
+
 Pendiente para live:
 
-- watchdog externo que detenga el bot y cierre posiciones;
+- watchdog que detenga el bot y cierre posiciones;
 - reconciliación automática de posiciones;
 - alertas por Telegram.

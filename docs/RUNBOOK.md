@@ -66,12 +66,38 @@ docker compose logs freqtrade | grep 'Using Protections'
 Las protecciones bloquean nuevas entradas; no cierran posiciones abiertas. Para live
 se añadirá un watchdog externo.
 
-## systemd
+## Watchdog
+
+Revisa cada 5 minutos:
+
+- contenedor `quant-freqtrade` en ejecución;
+- último heartbeat con menos de 5 minutos;
+- estado `RUNNING`;
+- precio 1d de Binance con antigüedad menor a 36 horas;
+- errores en la última hora.
+
+Estado: `state/watchdog.json`. Ejecución manual:
 
 ```bash
-sudo cp ops/systemd/quant-freqtrade.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now quant-freqtrade
+make watchdog
+```
+
+Si el contenedor no está corriendo o el heartbeat supera 10 minutos, reinicia como
+máximo una vez cada 30 minutos.
+
+## systemd
+
+Instala el servicio del bot y el timer del watchdog:
+
+```bash
+make install-systemd
+```
+
+Verificar:
+
+```bash
+systemctl status quant-freqtrade.service
+systemctl status quant-watchdog.timer
 ```
 
 ## Checklist antes de live

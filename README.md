@@ -85,6 +85,8 @@ La carpeta queda preparada para incorporar señales on-chain más adelante.
 ## Paper y live
 
 - Paper: `dry_run: true`, SQLite `tradesv3.sma50vol.dryrun.sqlite`, sin claves.
+- Watchdog externo: `ops/watchdog.py`, timer systemd cada 5 minutos; estado en
+  `state/watchdog.json`. Revisa heartbeat, estado del contenedor y frescura de datos.
 - Live: solo después de los gates de validación y paper; claves trade-only, sin retiro,
   IP allowlist, subcuenta y 2FA. Ver `docs/RUNBOOK.md`.
 

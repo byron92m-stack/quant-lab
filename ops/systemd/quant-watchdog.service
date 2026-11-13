@@ -1,0 +1,11 @@
+[Unit]
+Description=Quant Freqtrade watchdog
+After=quant-freqtrade.service docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=quant
+SupplementaryGroups=docker
+WorkingDirectory=/opt/quant
+ExecStart=/usr/bin/python3 /opt/quant/ops/watchdog.py
