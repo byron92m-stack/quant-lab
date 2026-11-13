@@ -12,7 +12,8 @@ Descarga BTC/USDT 1d y 4h desde 2017. Los archivos quedan en
 ## Backtest
 
 ```bash
-make backtest
+make backtest        # SmaVolTargetStrategy
+make backtest-trend  # SmaTrendStrategy (baseline)
 ```
 
 Los resultados se guardan en `user_data/backtest_results/`.
@@ -43,7 +44,7 @@ Detener:
 make down
 ```
 
-La DB de paper es `user_data/tradesv3.dryrun.sqlite`. No contiene claves.
+La DB de paper es `user_data/tradesv3.sma50vol.dryrun.sqlite`. No contiene claves.
 
 ## systemd
 

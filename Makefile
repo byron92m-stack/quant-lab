@@ -1,9 +1,12 @@
-.PHONY: download backtest official baselines validate up down logs
+.PHONY: download backtest backtest-trend official baselines validate up down logs
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
 
 backtest:
+	docker compose run --rm freqtrade backtesting --config /freqtrade/config/freqtrade-paper-sma50-vol.json --strategy SmaVolTargetStrategy --timerange 20170817-
+
+backtest-trend:
 	docker compose run --rm freqtrade backtesting --config /freqtrade/config/freqtrade-paper.json --strategy SmaTrendStrategy --timerange 20170817-
 
 official:

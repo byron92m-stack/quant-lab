@@ -5,8 +5,8 @@ Reglas iniciales del laboratorio:
 - Una sola posición en BTC/USDT.
 - Spot, sin apalancamiento, long/flat.
 - Stoploss catastrófico en la estrategia; la salida principal es la señal.
-- Exposición máxima: 100 % del wallet en paper; el sizing por volatilidad se evalúa
-  en `research/validate.py` antes de pasarlo a la estrategia.
+- Sizing por volatilidad implementado en `SmaVolTargetStrategy`: target 20 % anual,
+  cap 1x, sin apalancamiento.
 - Max drawdown tolerado: 15-20 %.
 - Kill switch: detener el bot si el drawdown supera el límite o si la señal/datos
   están vencidos.
@@ -14,7 +14,7 @@ Reglas iniciales del laboratorio:
 
 Pendiente para la siguiente iteración:
 
-- vol targeting dentro de `custom_stake_amount`;
 - límite de pérdida diaria;
+- kill switch automático;
 - reconciliación automática de posiciones;
 - alertas por Telegram.

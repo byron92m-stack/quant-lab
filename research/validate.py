@@ -94,6 +94,24 @@ def family(df):
             )
         )
 
+    sma50 = sma_exposure(close, 50)
+    donch20 = donchian_exposure(close, high, low, 20)
+    vt20 = voltarget_exposure(ret, 30, 0.20)
+    configs.append(
+        ("SMA50_VT20", "combo", "sma50/vt20", (sma50 * vt20).fillna(0.0))
+    )
+    configs.append(
+        ("DONCH20_VT20", "combo", "donch20/vt20", (donch20 * vt20).fillna(0.0))
+    )
+    vt15 = voltarget_exposure(ret, 30, 0.15)
+    vt10 = voltarget_exposure(ret, 30, 0.10)
+    configs.append(
+        ("SMA50_VT15", "combo", "sma50/vt15", (sma50 * vt15).fillna(0.0))
+    )
+    configs.append(
+        ("SMA50_VT10", "combo", "sma50/vt10", (sma50 * vt10).fillna(0.0))
+    )
+
     return ret, configs
 
 
