@@ -1,0 +1,21 @@
+# Decisiones
+
+| Decisión | Razón |
+|---|---|
+| `obm` queda como auditoría en `3efb1e0` | Separar datos/auditoría de ejecución; el laboratorio vive en `quant` |
+| Freqtrade como motor | Backtest, dry-run, ejecución y DB en un solo lugar |
+| BTC/USDT spot, 1d, long/flat, 1x | Menos ruido, menos costos, validación más simple |
+| Estrategias simples antes de ML | 3.375 velas diarias no son muestras independientes; ML sería sobreajuste |
+| Sin DeepAlpha/FreqAI por ahora | Complejidad y riesgo antes de tener una base validada |
+| SMA50 + vol target 10 % | Mejor Sharpe (1.321) con drawdown dentro del presupuesto (14.6 %) |
+| Descartar VT20 | +1819 % pero 31.10 % underwater; no respeta el riesgo |
+| Protecciones antes de dejar paper desatendido | Bloquean entradas tras pérdida diaria, drawdown o cascada de stops |
+| Watchdog externo | Las protecciones no detectan proceso colgado ni datos viejos |
+| Hermes solo read-only | La seguridad y la ejecución no dependen de un LLM |
+| Sin live hasta 3-6 meses de paper | El backtest no es suficiente evidencia |
+
+## Estrategias oficiales
+
+`Strategy001` a `Strategy005` se probaron en 5m 2024-2026 y todas perdieron
+(-23 % a -68 %, drawdowns 34-74 %). Se conservan en
+`user_data/strategies/learning/` solo como material de estudio.

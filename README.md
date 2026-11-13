@@ -16,6 +16,19 @@ Alcance inicial: spot, 1d, long/flat, una posición, sin apalancamiento.
 | `ops/` | Servicio systemd y operación |
 | `docs/` | Arquitectura y runbook |
 
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| `docs/ARCHITECTURE.md` | Capas y frontera con `obm` |
+| `docs/STRATEGY.md` | Estrategia activa, baseline, protecciones y limitaciones |
+| `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
+| `docs/DATA.md` | Fuentes, cobertura y datos externos |
+| `docs/DECISIONS.md` | Decisiones y su razón |
+| `docs/ROADMAP.md` | Alertas, dashboard, Hermes y operación pendiente |
+| `docs/RUNBOOK.md` | Operación, watchdog, systemd y checklist |
+| `risk/README.md` | Reglas de riesgo y protecciones |
+
 ## Requisitos
 
 - Docker y Docker Compose.

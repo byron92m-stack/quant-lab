@@ -1,0 +1,40 @@
+# Datos
+
+## Fuente
+
+Binance spot vía Freqtrade (`download-data`). Datos públicos; no requieren claves.
+
+## Cobertura local
+
+| Timeframe | Filas | Desde | Hasta | Archivo |
+|---|---:|---|---|---|
+| 1d | 3.375 | 2017-08-17 | 2026-11-12 | `BTC_USDT-1d.feather` |
+| 4h | 20.237 | 2017-08-17 04:00 | 2026-11-13 12:00 | `BTC_USDT-4h.feather` |
+| 5m | 301.741 | 2024-01-01 | 2026-11-13 | `BTC_USDT-5m.feather` |
+
+Ruta: `user_data/data/binance/`. Formato feather. El directorio está ignorado por git.
+
+## Actualización
+
+```bash
+make download
+```
+
+Descarga 1d y 4h desde 2017. El 5m se descargó aparte para probar las estrategias
+oficiales de aprendizaje.
+
+## Datos externos on-chain
+
+`data/external/obm_capa3/` contiene las 23 series diarias de la auditoría OBM:
+
+- Fuente: `<obm>/capa3`, commit `3efb1e0`
+- Cobertura: 2009-01-03 → 2026-10-08
+- Integridad: `SHA256SUMS`
+- Uso actual: ninguno; el laboratorio es precio/TA
+- Uso previsto: features on-chain en una fase posterior
+
+## Calidad
+
+- El watchdog revisa que la vela 1d de Binance no tenga más de 36 h.
+- No hay todavía un chequeo automático de gaps/duplicados en los archivos locales.
+- Los datos no se editan a mano.
