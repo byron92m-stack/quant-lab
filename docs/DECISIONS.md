@@ -7,8 +7,8 @@
 | BTC/USDT spot, 1d, long/flat, 1x | Menos ruido, menos costos, validación más simple |
 | Estrategias simples antes de ML | 3.375 velas diarias no son muestras independientes; ML sería sobreajuste |
 | Sin DeepAlpha/FreqAI por ahora | Complejidad y riesgo antes de tener una base validada |
-| SMA50 + vol target 10 % al entrar | Alineado con la estrategia: train Sharpe 1.207, max DD -20.1 % (borde), holdout 0.507 |
-| VT7.5 entry-sized | Train DD -15.7 %, holdout 0.513/-7.4 %; mejor compromiso; candidato recomendado |
+| SMA50 + vol target 10 % al entrar | VT10 histórico: train Sharpe 1.207, max DD -20.1 % (borde), holdout 0.507 |
+| VT7.5 entry-sized | Train DD -15.7 %, holdout 0.513/-7.4 %; paper en VT7.5 desde 2026-11-13 |
 | VT5 entry-sized | Train DD -11.2 %, pero t 3.135 < 3.144; demasiado conservador por ahora |
 | Harness entry-sized | El harness diario-rebalanceado no medía la estrategia real; se añadió validate_entry.py |
 | On-chain CDD/fees/hashrate z30 | Probados como filtro/sizing; sin mejora material y PBO 0.900; no se promueven |

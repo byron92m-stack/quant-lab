@@ -62,24 +62,23 @@ docker compose logs -f freqtrade
 ## Estrategias
 
 - `SmaVolTargetStrategy` (activa en paper): long cuando el cierre está sobre la SMA50;
-  sizing por volatilidad (target 10 % anual al entrar, cap 1x, sin rebalanceo diario). Es la combinación `SMA50 + VT10`.
+  sizing por volatilidad (target 7.5 % anual al entrar, cap 1x, sin rebalanceo diario). Es la combinación `SMA50 + VT10`.
 - `SmaTrendStrategy` (baseline): cruce SMA50/200. Se conserva para comparar con
   `make backtest-trend`.
 
 ## Estado actual
 
-- Harness alineado (entry-sized): train 2017-08-17 → 2024-12-31, Sharpe 1.207,
-  max DD -20.1 % (borde del presupuesto), holdout 2025-01-01 → 2026-10-08 Sharpe 0.507,
-  ann_log 0.045, max DD -9.7 %. El harness diario-rebalanceado anterior (1.321/14.6 %)
-  es una variante distinta, no la estrategia implementada.
+- Harness alineado (entry-sized): VT7.5 train 2017-08-17 → 2024-12-31 Sharpe 1.185,
+  max DD -15.7 %, holdout 2025-01-01 → 2026-10-08 Sharpe 0.513, ann_log 0.034,
+  max DD -7.4 %. VT10 queda en el borde (-20.1 %).
 - On-chain CDD/fees/hashrate z30: probados como filtro/sizing; sin mejora material y
   PBO 0.900; no se promueven.
 - Variantes entry-sized: VT7.5 train DD -15.7 %, holdout Sharpe 0.513/-7.4 %; VT5
-  -11.2 %/0.518 pero weak; VT10 -20.1 % en el borde. Recomendado VT7.5; el paper
-  sigue con VT10 hasta decisión.
-- Freqtrade backtest de `SmaVolTargetStrategy` (2017-10-16 a 2026-11-12): 89 trades,
-  +477.68 %, Sharpe diario de wallet 1.24, max underwater de wallet 18.38 %,
-  drawdown absoluto 15.71 %, win rate 23.6 %.
+  -11.2 %/0.518 pero weak; VT10 -20.1 % en el borde. El paper usa VT7.5 desde
+  2026-11-13.
+- Freqtrade backtest de `SmaVolTargetStrategy` VT7.5 (2017-10-16 a 2026-11-12,
+  con protecciones): 89 trades, +300.80 %, Sharpe diario de wallet 1.21,
+  max underwater de wallet 15.27 %, drawdown absoluto 12.94 %, win rate 23.6 %.
 - Baselines 2017-2026: `DONCH20` Sharpe 0.773, `VOLTGT20` 0.674, `MOM90` 0.502,
   `SMA200` 0.496, `HODL` 0.453.
 - Protecciones activas: `DailyLossGuard` (3 % diario), `MaxDrawdown` (20 %, 30 días),

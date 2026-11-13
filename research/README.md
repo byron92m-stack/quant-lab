@@ -69,7 +69,7 @@ PBO de la familia on-chain: **0.900**. No hay mejora material; no se promueve.
 
 PBO de la familia: **0.371**. `VT7.5` es el mejor compromiso: entra en el presupuesto
 15-20 % y mantiene el holdout Sharpe. `VT5` es demasiado conservador (no pasa el
-t-hurdle). `VT10` está en el borde. El paper sigue con VT10 hasta decisión.
+t-hurdle). `VT10` está en el borde. El paper usa VT7.5 desde 2026-11-13.
 
 ## Resultados de referencia (`validate.py`)
 

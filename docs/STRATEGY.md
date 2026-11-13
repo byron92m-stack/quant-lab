@@ -14,26 +14,26 @@ Config: `config/freqtrade-paper-sma50-vol.json`
 | Apalancamiento | 1x |
 | Entrada | cierre > SMA50 |
 | Salida | cierre < SMA50 |
-| Sizing | vol targeting 10 % anual al entrar; sin rebalanceo diario |
+| Sizing | vol targeting 7.5 % anual al entrar; sin rebalanceo diario |
 | Volatilidad | std 30d de log-returns × √365 |
 | Cap de exposición | 1.0 |
 | Stoploss | -50 % (catastrófico) |
 | ROI mínimo | desactivado (1000 %) |
 | Órdenes | market |
 
-## Backtest Freqtrade
+## Backtest Freqtrade (paper actual, VT7.5)
 
-Periodo 2017-10-16 → 2026-11-12:
+Periodo 2017-10-16 → 2026-11-12, con protecciones:
 
 - 89 trades
-- +477.68 %
-- Sharpe diario de wallet 1.24
-- max underwater de wallet 18.38 %
-- drawdown absoluto 15.71 %
+- +300.80 %
+- Sharpe diario de wallet 1.21
+- max underwater de wallet 15.27 %
+- drawdown absoluto 12.94 %
 - win rate 23.6 %
 
-La variante con target 20 % daba +1819 % pero 31.10 % underwater; se descartó.
-Sin slippage configurado. Paper, no live.
+VT10 histórico: +477.68 %, Sharpe 1.24, 18.38 % underwater. Se cambió a VT7.5
+el 2026-11-13 para respetar el presupuesto 15-20 %. Sin slippage. Paper, no live.
 
 ## Harness alineado (entry-sized)
 
@@ -63,7 +63,7 @@ Selección solo con train; holdout no usado para elegir. 10 bps/lado.
 
 PBO de la familia: 0.371. `VT7.5` es el mejor compromiso riesgo/retorno: entra en
 15-20 % de drawdown y mantiene el holdout Sharpe. `VT5` es demasiado conservador.
-El paper sigue con VT10 hasta decisión.
+El paper usa VT7.5 desde 2026-11-13.
 
 ## On-chain features
 

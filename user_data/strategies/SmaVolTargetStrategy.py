@@ -20,7 +20,7 @@ class SmaVolTargetStrategy(IStrategy):
 
     stoploss = -0.50
     minimal_roi = {"0": 10.0}
-    vol_target = 0.10
+    vol_target = 0.075
 
     order_types = {
         "entry": "market",
