@@ -24,6 +24,7 @@ Los resultados se guardan en `user_data/backtest_results/`.
 ```bash
 make baselines
 make validate
+make validate-entry
 ```
 
 Salidas en `research/out/`:
@@ -31,6 +32,9 @@ Salidas en `research/out/`:
 - `baselines.csv`
 - `validation_summary.csv`
 - `validation_walkforward.csv`
+- `validation_entry_summary.csv`
+- `validation_entry_walkforward.csv`
+- `onchain_features.csv`
 
 ## Paper trading
 
@@ -53,6 +57,12 @@ make up
 sudo systemctl start quant-watchdog.timer
 ```
 
+Si el watchdog mató el bot (`state/killed`), reanudar con:
+
+```bash
+make resume
+```
+
 La DB de paper es `user_data/tradesv3.sma50vol.dryrun.sqlite`. No contiene claves.
 
 ## Protecciones
@@ -71,27 +81,38 @@ Verificar al arrancar:
 docker compose logs freqtrade | grep 'Using Protections'
 ```
 
-Las protecciones bloquean nuevas entradas; no cierran posiciones abiertas. Para live
-se añadirá un watchdog externo.
+Las protecciones bloquean nuevas entradas; no cierran posiciones abiertas. El watchdog
+añade un kill switch duro que detiene el bot, pero tampoco liquida. Para live falta
+un flatten probado.
 
 ## Watchdog
 
 Revisa cada 5 minutos:
 
 - contenedor `quant-freqtrade` en ejecución;
-- último heartbeat con menos de 5 minutos;
-- estado `RUNNING`;
-- precio 1d de Binance con antigüedad menor a 36 horas;
+- último heartbeat con menos de 5 minutos y estado `RUNNING`;
+- `data_through` del bot con antigüedad menor a 3 días;
+- equity, drawdown y pérdida realizada diaria desde la DB;
 - errores en la última hora.
 
 Estado: `state/watchdog.json`. Ejecución manual:
 
 ```bash
 make watchdog
+python3 ops/watchdog.py --dry-run
+```
+
+Kill switch duro: si `data_through` supera 3 días, la pérdida realizada diaria supera
+3 % o el drawdown supera 20 %, escribe `state/killed`, detiene el contenedor y **no**
+lo reinicia. No liquida posiciones. Para reanudar:
+
+```bash
+make resume
 ```
 
 Si el contenedor no está corriendo o el heartbeat supera 10 minutos, reinicia como
-máximo una vez cada 30 minutos.
+máximo una vez cada 30 minutos. Si el heartbeat no existe, también reinicia (con
+gracia de 5 minutos desde el arranque).
 
 ## systemd
 
@@ -117,7 +138,7 @@ systemctl status quant-watchdog.timer
 - [ ] Max drawdown dentro del presupuesto.
 - [ ] Claves trade-only, sin retiro.
 - [ ] IP allowlist y subcuenta.
-- [ ] Kill switch probado.
+- [ ] Kill switch duro probado (incluye flatten para live).
 - [ ] Reconciliación de posiciones probada.
 
 ## Problemas comunes

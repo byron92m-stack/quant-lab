@@ -7,7 +7,9 @@
 | BTC/USDT spot, 1d, long/flat, 1x | Menos ruido, menos costos, validación más simple |
 | Estrategias simples antes de ML | 3.375 velas diarias no son muestras independientes; ML sería sobreajuste |
 | Sin DeepAlpha/FreqAI por ahora | Complejidad y riesgo antes de tener una base validada |
-| SMA50 + vol target 10 % | Mejor Sharpe (1.321) con drawdown dentro del presupuesto (14.6 %) |
+| SMA50 + vol target 10 % al entrar | Alineado con la estrategia: train Sharpe 1.207, max DD -20.1 % (borde), holdout 0.507 |
+| Harness entry-sized | El harness diario-rebalanceado no medía la estrategia real; se añadió validate_entry.py |
+| On-chain CDD/fees/hashrate z30 | Probados como filtro/sizing; sin mejora material y PBO 0.900; no se promueven |
 | Descartar VT20 | +1819 % pero 31.10 % underwater; no respeta el riesgo |
 | Protecciones antes de dejar paper desatendido | Bloquean entradas tras pérdida diaria, drawdown o cascada de stops |
 | Watchdog externo | Las protecciones no detectan proceso colgado ni datos viejos |

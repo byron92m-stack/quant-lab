@@ -4,7 +4,7 @@
 
 - Paper corriendo con `SmaVolTargetStrategy`, target 10 %.
 - Protecciones activas.
-- Watchdog + systemd activos.
+- Watchdog + systemd activos, con kill switch duro (data stale, daily loss, drawdown).
 - Sin live.
 
 ## P0 — Alertas
@@ -43,10 +43,12 @@ acceso a claves.
 - Rotación de logs.
 - Reconciliación de posiciones/órdenes.
 - Chequeo de gaps y duplicados en datos locales.
+- Resume manual tras un kill (`make resume`).
 
 ## P3 — Research
 
-- Features on-chain desde `data/external/obm_capa3`.
+- Features on-chain: probadas CDD/fees/hashrate z30; sin mejora material; PBO 0.900. No promover.
+- Próximo: features que requieran realized value (NUPL/MVRV) o régimen; solo si el harness alineado las justifica.
 - Segundo activo (ETH) solo si el sistema base se mantiene.
 - ML únicamente como régimen/sizing, con walk-forward y purga, después de agotar lo simple.
 

@@ -1,3 +1,7 @@
+> **Nota histórica:** este prompt describe el estado previo a la corrección de los P1.
+> Los resultados actuales (harness entry-sized, on-chain y kill switch) están en
+> `docs/STRATEGY.md` y `research/README.md`.
+
 # Prompt de auditoría externa
 
 Copia y pega este prompt en otra sesión y otro modelo. La auditoría es **read-only**:

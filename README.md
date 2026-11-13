@@ -42,6 +42,7 @@ make download
 make backtest
 make baselines
 make validate
+make validate-entry
 make up
 make logs
 ```
@@ -53,6 +54,7 @@ docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/U
 docker compose run --rm freqtrade backtesting --config /freqtrade/config/freqtrade-paper-sma50-vol.json --strategy SmaVolTargetStrategy --timerange 20170817-
 docker compose run --rm research /freqtrade/research/baselines.py
 docker compose run --rm research /freqtrade/research/validate.py
+docker compose run --rm research /freqtrade/research/validate_entry.py
 docker compose up -d
 docker compose logs -f freqtrade
 ```
@@ -60,26 +62,28 @@ docker compose logs -f freqtrade
 ## Estrategias
 
 - `SmaVolTargetStrategy` (activa en paper): long cuando el cierre está sobre la SMA50;
-  sizing por volatilidad (target 10 % anual, cap 1x). Es la combinación `SMA50 + VT10`.
+  sizing por volatilidad (target 10 % anual al entrar, cap 1x, sin rebalanceo diario). Es la combinación `SMA50 + VT10`.
 - `SmaTrendStrategy` (baseline): cruce SMA50/200. Se conserva para comparar con
   `make backtest-trend`.
 
 ## Estado actual
 
-- Harness: `SMA50_VT10` pasa los gates: Sharpe neto 1.321, DSR 0.973, PBO 0.000,
-  max drawdown 14.6 %, t 4.02 > 3.05, OOS último 0.264. `SMA50_VT15` y `SMA50_VT20`
-  también pasan, pero con más drawdown. `DONCH20_VT20` queda en weak.
+- Harness alineado (entry-sized): train 2017-08-17 → 2024-12-31, Sharpe 1.207,
+  max DD -20.1 % (borde del presupuesto), holdout 2025-01-01 → 2026-10-08 Sharpe 0.507,
+  ann_log 0.045, max DD -9.7 %. El harness diario-rebalanceado anterior (1.321/14.6 %)
+  es una variante distinta, no la estrategia implementada.
+- On-chain CDD/fees/hashrate z30: probados como filtro/sizing; sin mejora material y
+  PBO 0.900; no se promueven.
 - Freqtrade backtest de `SmaVolTargetStrategy` (2017-10-16 a 2026-11-12): 89 trades,
-  +477.68 %, Sharpe 1.24, max underwater de wallet 18.38 %, drawdown absoluto 15.71 %,
-  win rate 23.6 %. La variante VT20 daba +1819 % pero 31.10 % underwater; VT10 es la
-  que respeta el presupuesto de riesgo.
+  +477.68 %, Sharpe diario de wallet 1.24, max underwater de wallet 18.38 %,
+  drawdown absoluto 15.71 %, win rate 23.6 %.
 - Baselines 2017-2026: `DONCH20` Sharpe 0.773, `VOLTGT20` 0.674, `MOM90` 0.502,
   `SMA200` 0.496, `HODL` 0.453.
-- Protecciones activas: `DailyLossGuard` (3 % diario), `MaxDrawdown` (20 %, 30 días)
-  y `StoplossGuard` (3 stops, 30 días). No se activaron en el backtest 2017-2026.
-- Conclusión: **paper trading solamente**. El candidato es prometedor, pero no hay
-  evidencia suficiente para live. Siguiente paso: 3-6 meses de paper y revisión de
-  drawdown/operación.
+- Protecciones activas: `DailyLossGuard` (3 % diario), `MaxDrawdown` (20 %, 30 días),
+  `StoplossGuard` (3 stops, 30 días) y kill switch duro del watchdog (data stale > 3d,
+  daily loss > 3 %, drawdown > 20 %).
+- Conclusión: **paper trading solamente**. El candidato no tiene evidencia suficiente
+  para live. Siguiente paso: 3-6 meses de paper y revisión de drawdown/operación.
 
 ## Estrategias oficiales de aprendizaje
 
@@ -92,14 +96,17 @@ ni FreqAI en esta fase.
 ## Datos externos
 
 `data/external/obm_capa3/` contiene las 23 series diarias de la auditoría OBM,
-copiadas desde `<obm>/capa3` en el commit `3efb1e0`. No se usan todavía.
-La carpeta queda preparada para incorporar señales on-chain más adelante.
+copiadas desde `<obm>/capa3` en el commit `3efb1e0`. `research/onchain.py`
+calcula CDD/fees/hashrate z30 point-in-time para research; no se usan en paper.
+NUPL/MVRV Z requieren realized value, que no está en la copia audit-only.
 
 ## Paper y live
 
 - Paper: `dry_run: true`, SQLite `tradesv3.sma50vol.dryrun.sqlite`, sin claves.
 - Watchdog externo: `ops/watchdog.py`, timer systemd cada 5 minutos; estado en
-  `state/watchdog.json`. Revisa heartbeat, estado del contenedor y frescura de datos.
+  `state/watchdog.json`. Revisa heartbeat, `data_through`, equity, drawdown y pérdida
+  diaria. Kill switch duro: detiene el bot si hay data stale > 3 días, pérdida diaria
+  > 3 % o drawdown > 20 %. Reanudar tras un kill: `make resume`.
 - Live: solo después de los gates de validación y paper; claves trade-only, sin retiro,
   IP allowlist, subcuenta y 2FA. Ver `docs/RUNBOOK.md`.
 

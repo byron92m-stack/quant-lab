@@ -1,6 +1,10 @@
+import logging
+
 import numpy as np
 from pandas import DataFrame
 from freqtrade.strategy import IStrategy
+
+logger = logging.getLogger(__name__)
 
 
 class SmaVolTargetStrategy(IStrategy):
@@ -51,6 +55,12 @@ class SmaVolTargetStrategy(IStrategy):
     ]
 
     def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
+        if (
+            not dataframe.empty
+            and self.dp is not None
+            and self.dp.runmode.value in ("dry_run", "live")
+        ):
+            logger.info("data_through=%s", dataframe["date"].iloc[-1].date())
         dataframe["sma50"] = dataframe["close"].rolling(50).mean()
         dataframe["log_return"] = np.log(
             dataframe["close"] / dataframe["close"].shift(1)

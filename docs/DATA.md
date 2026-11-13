@@ -30,11 +30,12 @@ oficiales de aprendizaje.
 - Fuente: `<obm>/capa3`, commit `3efb1e0`
 - Cobertura: 2009-01-03 → 2026-10-08
 - Integridad: `SHA256SUMS`
-- Uso actual: ninguno; el laboratorio es precio/TA
-- Uso previsto: features on-chain en una fase posterior
+- Uso actual: `research/onchain.py` calcula CDD/fees/hashrate z30; no se usa en paper
+- Uso previsto: NUPL/MVRV Z requieren realized value, que no está en la copia audit-only
 
 ## Calidad
 
-- El watchdog revisa que la vela 1d de Binance no tenga más de 36 h.
+- El watchdog revisa `data_through` del bot (<= 3 días) y, como fallback, Binance.
+- El 4h tiene 8 gaps > 1.5x (max 32 h); el 1d y el 5m no tienen gaps.
 - No hay todavía un chequeo automático de gaps/duplicados en los archivos locales.
 - Los datos no se editan a mano.
