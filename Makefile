@@ -1,4 +1,4 @@
-.PHONY: download backtest backtest-trend backtest-protections official baselines validate validate-entry up down logs watchdog resume install-systemd
+.PHONY: download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol up down logs watchdog resume install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -23,6 +23,9 @@ validate:
 
 validate-entry:
 	docker compose run --rm research /freqtrade/research/validate_entry.py
+
+validate-entry-vol:
+	docker compose run --rm research /freqtrade/research/validate_entry.py --family voltarget
 
 up:
 	docker compose up -d

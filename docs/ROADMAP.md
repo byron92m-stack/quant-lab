@@ -48,6 +48,7 @@ acceso a claves.
 ## P3 — Research
 
 - Features on-chain: probadas CDD/fees/hashrate z30; sin mejora material; PBO 0.900. No promover.
+- Vol target: VT7.5 entry-sized es el mejor compromiso (train DD -15.7 %, holdout 0.513); decidir cambio del paper desde VT10.
 - Próximo: features que requieran realized value (NUPL/MVRV) o régimen; solo si el harness alineado las justifica.
 - Segundo activo (ETH) solo si el sistema base se mantiene.
 - ML únicamente como régimen/sizing, con walk-forward y purga, después de agotar lo simple.

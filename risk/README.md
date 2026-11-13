@@ -7,8 +7,8 @@ Reglas iniciales del laboratorio:
 - Stoploss catastrófico en la estrategia; la salida principal es la señal.
 - Sizing por volatilidad implementado en `SmaVolTargetStrategy`: target 10 % anual
   al entrar, cap 1x, sin rebalanceo diario.
-- Max drawdown tolerado: 15-20 %. El harness alineado da -20.1 % en train (borde) y
-  -9.7 % en holdout; el backtest de Freqtrade da 18.38 % wallet underwater.
+- Max drawdown tolerado: 15-20 %. VT10 da -20.1 % train (borde) y -9.7 % holdout;
+  VT7.5 da -15.7 %/-7.4 % y es el candidato recomendado. Freqtrade VT10: 18.38 % wallet.
 - Sin live hasta completar 3-6 meses de paper y el checklist de `docs/RUNBOOK.md`.
 
 ## Protecciones activas

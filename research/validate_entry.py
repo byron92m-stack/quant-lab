@@ -20,14 +20,18 @@ ANN = math.sqrt(365)
 ND = NormalDist()
 TRAIN_END = pd.Timestamp("2024-12-31")
 HOLDOUT_START = pd.Timestamp("2025-01-01")
-TRIALS = 27
-
 CONFIGS = [
-    ("SMA50_VT10", "baseline", "none", None),
-    ("SMA50_VT10_CDD_FILTER", "filter", "cdd_z30<2", "cdd_z30"),
-    ("SMA50_VT10_FEES_FILTER", "filter", "fees_z30<2", "fees_z30"),
-    ("SMA50_VT10_CDD_SIZE", "size", "cdd_z30", "cdd_z30"),
-    ("SMA50_VT10_HASH_FILTER", "filter", "hashrate_z30>-1", "hashrate_z30"),
+    ("SMA50_VT10", "baseline", "none", None, 0.10),
+    ("SMA50_VT10_CDD_FILTER", "filter", "cdd_z30<2", "cdd_z30", 0.10),
+    ("SMA50_VT10_FEES_FILTER", "filter", "fees_z30<2", "fees_z30", 0.10),
+    ("SMA50_VT10_CDD_SIZE", "size", "cdd_z30", "cdd_z30", 0.10),
+    ("SMA50_VT10_HASH_FILTER", "filter", "hashrate_z30>-1", "hashrate_z30", 0.10),
+]
+
+VOL_CONFIGS = [
+    ("SMA50_VT10", "voltarget", "10%", None, 0.10),
+    ("SMA50_VT7.5", "voltarget", "7.5%", None, 0.075),
+    ("SMA50_VT5", "voltarget", "5%", None, 0.05),
 ]
 
 
@@ -106,7 +110,12 @@ def main():
     parser.add_argument("--out-dir", default="research/out")
     parser.add_argument("--train-end", default=str(TRAIN_END.date()))
     parser.add_argument("--holdout-start", default=str(HOLDOUT_START.date()))
+    parser.add_argument("--family", choices=["onchain", "voltarget"], default="onchain")
     args = parser.parse_args()
+
+    configs = CONFIGS if args.family == "onchain" else VOL_CONFIGS
+    trials = 27 if args.family == "onchain" else 30
+    prefix = "validation_entry" if args.family == "onchain" else "validation_entry_vol"
 
     train_end = pd.Timestamp(args.train_end)
     holdout_start = pd.Timestamp(args.holdout_start)
@@ -138,16 +147,16 @@ def main():
     names = []
     train_dates = None
 
-    for name, family, parameter, feature in CONFIGS:
+    for name, family_name, parameter, feature, target in configs:
         entry_config = entry.copy()
         size_factor = None
 
-        if family == "filter":
+        if family_name == "filter":
             if feature == "hashrate_z30":
                 entry_config &= frame[feature] > -1.0
             else:
                 entry_config &= frame[feature] < 2.0
-        elif family == "size":
+        elif family_name == "size":
             size_factor = (1.0 - 0.2 * frame["cdd_z30"]).clip(lower=0.5, upper=1.0)
             size_factor = size_factor.fillna(1.0)
 
@@ -157,6 +166,7 @@ def main():
             exit_signal,
             vol,
             size_factor=size_factor,
+            target=target,
             cost_bps=args.cost_bps,
         )
 
@@ -177,7 +187,7 @@ def main():
         rows.append(
             {
                 "strategy": name,
-                "family": family,
+                "family": family_name,
                 "param": parameter,
                 "train_sharpe": train_metrics["sharpe"],
                 "train_ann_log": float(np.mean(train_ret.to_numpy(dtype=float)) * 365),
@@ -194,12 +204,12 @@ def main():
     matrix = np.vstack([series.to_numpy(dtype=float) for series in train_returns])
     sharpe_variance = float(np.var([sharpe_pd(row) for row in matrix], ddof=1))
     pbo, combinations_count = cscv_pbo(matrix, args.splits)
-    hurdle = ND.inv_cdf(1 - 0.05 / (2 * TRIALS))
+    hurdle = ND.inv_cdf(1 - 0.05 / (2 * trials))
 
     summary_rows = []
     for index, row in enumerate(rows):
         train_ret = train_returns[index]
-        dsr, _, _ = deflated_sharpe(train_ret.to_numpy(dtype=float), sharpe_variance, TRIALS)
+        dsr, _, _ = deflated_sharpe(train_ret.to_numpy(dtype=float), sharpe_variance, trials)
         sd = float(np.std(train_ret.to_numpy(dtype=float), ddof=1))
         t_stat = (
             float(np.mean(train_ret.to_numpy(dtype=float)) / (sd / math.sqrt(len(train_ret))))
@@ -216,13 +226,13 @@ def main():
     summary = pd.DataFrame(summary_rows)
     train_walk = pd.DataFrame(walk_forward(matrix, names, train_dates, args.folds))
 
-    summary.to_csv(out_dir / "validation_entry_summary.csv", index=False)
-    train_walk.to_csv(out_dir / "validation_entry_walkforward.csv", index=False)
+    summary.to_csv(out_dir / f"{prefix}_summary.csv", index=False)
+    train_walk.to_csv(out_dir / f"{prefix}_walkforward.csv", index=False)
 
     print(f"data: {path}")
     print(f"coverage: {frame.index.min().date()} -> {frame.index.max().date()}")
     print(f"train: <= {train_end.date()} | holdout: >= {holdout_start.date()}")
-    print(f"configs: {len(CONFIGS)} | trials for DSR: {TRIALS} | cost: {args.cost_bps} bps/side")
+    print(f"configs: {len(configs)} | trials for DSR: {trials} | cost: {args.cost_bps} bps/side")
     print(f"PBO family: {pbo:.3f} ({combinations_count} combos) | t-hurdle: {hurdle:.2f}")
     print(summary.to_string(index=False, float_format=lambda value: f"{value:.3f}"))
     print()
@@ -243,8 +253,8 @@ def main():
             f"max_dd {selected['holdout_max_dd']:.3f}, "
             f"trades {selected['holdout_trades']}"
         )
-    print(f"\n-> {out_dir / 'validation_entry_summary.csv'}")
-    print(f"-> {out_dir / 'validation_entry_walkforward.csv'}")
+    print(f"\n-> {out_dir / f'{prefix}_summary.csv'}")
+    print(f"-> {out_dir / f'{prefix}_walkforward.csv'}")
     print(f"-> {out_dir / 'onchain_features.csv'}")
 
 

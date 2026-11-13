@@ -74,6 +74,9 @@ docker compose logs -f freqtrade
   es una variante distinta, no la estrategia implementada.
 - On-chain CDD/fees/hashrate z30: probados como filtro/sizing; sin mejora material y
   PBO 0.900; no se promueven.
+- Variantes entry-sized: VT7.5 train DD -15.7 %, holdout Sharpe 0.513/-7.4 %; VT5
+  -11.2 %/0.518 pero weak; VT10 -20.1 % en el borde. Recomendado VT7.5; el paper
+  sigue con VT10 hasta decisión.
 - Freqtrade backtest de `SmaVolTargetStrategy` (2017-10-16 a 2026-11-12): 89 trades,
   +477.68 %, Sharpe diario de wallet 1.24, max underwater de wallet 18.38 %,
   drawdown absoluto 15.71 %, win rate 23.6 %.

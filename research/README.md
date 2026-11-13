@@ -57,6 +57,20 @@ El harness alineado usa velas diarias y retornos logarítmicos.
 
 PBO de la familia on-chain: **0.900**. No hay mejora material; no se promueve.
 
+## Variantes vol target entry-sized
+
+`validate_entry.py --family voltarget`:
+
+| Variante | Train Sharpe | Train max DD | Holdout Sharpe | Holdout max DD | Veredicto |
+|---|---:|---:|---:|---:|---|
+| SMA50_VT10 | 1.207 | -20.1 % | 0.507 | -9.7 % | ok, en el borde |
+| SMA50_VT7.5 | 1.185 | -15.7 % | 0.513 | -7.4 % | ok |
+| SMA50_VT5 | 1.154 | -11.2 % | 0.518 | -5.0 % | weak (t 3.135 < 3.144) |
+
+PBO de la familia: **0.371**. `VT7.5` es el mejor compromiso: entra en el presupuesto
+15-20 % y mantiene el holdout Sharpe. `VT5` es demasiado conservador (no pasa el
+t-hurdle). `VT10` está en el borde. El paper sigue con VT10 hasta decisión.
+
 ## Resultados de referencia (`validate.py`)
 
 | Estrategia | Sharpe neto | Max DD | DSR | OOS último | Veredicto |
@@ -88,6 +102,7 @@ make download
 make baselines
 make validate
 make validate-entry
+make validate-entry-vol
 ```
 
 Salidas en `research/out/`:
@@ -97,6 +112,8 @@ Salidas en `research/out/`:
 - `validation_walkforward.csv`
 - `validation_entry_summary.csv`
 - `validation_entry_walkforward.csv`
+- `validation_entry_vol_summary.csv`
+- `validation_entry_vol_walkforward.csv`
 - `onchain_features.csv`
 
 ## Limitaciones

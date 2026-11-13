@@ -53,6 +53,18 @@ Selección solo con train; holdout no usado para elegir. 10 bps/lado.
 - El harness diario-rebalanceado anterior (`SMA50_VT10` 1.321, DD 14.6 %) es una
   variante distinta; no es la estrategia implementada. Se conserva como referencia.
 
+### Variantes de vol target entry-sized
+
+| Variante | Train Sharpe | Train max DD | Holdout Sharpe | Holdout max DD | Veredicto |
+|---|---:|---:|---:|---:|---|
+| SMA50_VT10 | 1.207 | -20.1 % | 0.507 | -9.7 % | ok, en el borde |
+| SMA50_VT7.5 | 1.185 | -15.7 % | 0.513 | -7.4 % | ok |
+| SMA50_VT5 | 1.154 | -11.2 % | 0.518 | -5.0 % | weak (t 3.135 < 3.144) |
+
+PBO de la familia: 0.371. `VT7.5` es el mejor compromiso riesgo/retorno: entra en
+15-20 % de drawdown y mantiene el holdout Sharpe. `VT5` es demasiado conservador.
+El paper sigue con VT10 hasta decisión.
+
 ## On-chain features
 
 Fuente: `data/external/obm_capa3/` (auditoría `obm` commit `3efb1e0`), 2009-2026-10-08.
