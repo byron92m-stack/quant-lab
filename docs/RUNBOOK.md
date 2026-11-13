@@ -39,10 +39,18 @@ make up
 make logs
 ```
 
-Detener:
+Detener con el watchdog instalado:
 
 ```bash
+sudo systemctl stop quant-watchdog.timer
 make down
+```
+
+Reanudar:
+
+```bash
+make up
+sudo systemctl start quant-watchdog.timer
 ```
 
 La DB de paper es `user_data/tradesv3.sma50vol.dryrun.sqlite`. No contiene claves.
