@@ -12,6 +12,7 @@ Este directorio contiene los baselines y los harnesses de validación. No ejecut
 | `validate.py` | Familia de 22 configuraciones con exposición diaria (referencia) |
 | `onchain.py` | Features on-chain point-in-time desde `obm` capa3 |
 | `validate_entry.py` | Harness alineado: sizing al entrar, train/holdout, on-chain |
+| `dca.py` | Benchmark de DCA pasivo vs lump sum |
 | `out/` | Resultados generados (ignorados por git) |
 
 ## Datos de entrada
@@ -83,6 +84,12 @@ t-hurdle). `VT10` está en el borde. El paper usa VT7.5 desde 2026-11-13.
 Estos resultados son de la variante con exposición diaria, **no** de la estrategia
 implementada en paper. El harness alineado muestra más drawdown (-20.1 % train).
 
+## DCA benchmark
+
+`dca.py` compara lump sum, DCA semanal/mensual y variantes con SMA200. En 2017-2026
+lump sum gana (ROI 1.566 % vs 370 %), pero DCA reduce el max drawdown (-68 % vs
+-83 %). Es acumulación, no alpha. Detalle en `docs/DCA_TEST.md`.
+
 ## On-chain
 
 `onchain.py` calcula, desde `obm_capa3`:
@@ -103,6 +110,7 @@ make baselines
 make validate
 make validate-entry
 make validate-entry-vol
+make dca
 ```
 
 Salidas en `research/out/`:
@@ -115,6 +123,7 @@ Salidas en `research/out/`:
 - `validation_entry_vol_summary.csv`
 - `validation_entry_vol_walkforward.csv`
 - `onchain_features.csv`
+- `dca_summary.csv`
 
 ## Limitaciones
 

@@ -26,6 +26,7 @@ Alcance inicial: spot, 1d, long/flat, una posición, sin apalancamiento.
 | `docs/DATA.md` | Fuentes, cobertura y datos externos |
 | `docs/DECISIONS.md` | Decisiones y su razón |
 | `docs/ROADMAP.md` | Alertas, dashboard, Hermes y operación pendiente |
+| `docs/DCA_TEST.md` | Benchmark DCA vs lump sum |
 | `docs/RUNBOOK.md` | Operación, watchdog, systemd y checklist |
 | `risk/README.md` | Reglas de riesgo y protecciones |
 
