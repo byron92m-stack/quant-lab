@@ -27,6 +27,7 @@ Alcance inicial: spot, 1d, long/flat, una posición, sin apalancamiento.
 | `docs/DECISIONS.md` | Decisiones y su razón |
 | `docs/ROADMAP.md` | Alertas, dashboard, Hermes y operación pendiente |
 | `docs/DCA_TEST.md` | Benchmark DCA vs lump sum |
+| `docs/DONCHIAN_TEST.md` | Donchian entry-sized vs SMA50 |
 | `docs/RUNBOOK.md` | Operación, watchdog, systemd y checklist |
 | `risk/README.md` | Reglas de riesgo y protecciones |
 
@@ -74,6 +75,7 @@ docker compose logs -f freqtrade
   max DD -7.4 %. VT10 queda en el borde (-20.1 %).
 - On-chain CDD/fees/hashrate z30: probados como filtro/sizing; sin mejora material y
   PBO 0.900; no se promueven.
+- Donchian entry-sized (2017-10-16 → 2026-11-12): holdout negativo; no promovido.
 - Variantes entry-sized: VT7.5 train DD -15.7 %, holdout Sharpe 0.513/-7.4 %; VT5
   -11.2 %/0.518 pero weak; VT10 -20.1 % en el borde. El paper usa VT7.5 desde
   2026-11-13.

@@ -51,6 +51,7 @@ acceso a claves.
 - Grid/dip-buy: probado 1h y 4h; ambas variantes pierden (-69.6 % y -30.3 %) con DD 45-76 %. No promover. Un grid real requiere Hummingbot, filtro de rango y límite de inventario.
 - DCA pasivo: lump sum gana en 2017-2026 (ROI 1.566 % vs 370 %), DCA reduce DD (-68 % vs -83 %). Es acumulación, no alpha.
 - DCA activo (4 entradas): 2024-2026 +15.8 %/DD 12.7 %, pero 2017-2026 -14.4 %/DD 52.4 %. No promover.
+- Donchian entry-sized (2017-10-16 → 2026): holdout negativo; SMA50_VT7.5 sigue siendo el control. No promover.
 
 - Vol target: paper en VT7.5 desde 2026-11-13 (train DD -15.7 %, holdout 0.513).
 - Próximo: features que requieran realized value (NUPL/MVRV) o régimen; solo si el harness alineado las justifica.

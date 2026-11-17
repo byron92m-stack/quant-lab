@@ -12,6 +12,7 @@ Este directorio contiene los baselines y los harnesses de validación. No ejecut
 | `validate.py` | Familia de 22 configuraciones con exposición diaria (referencia) |
 | `onchain.py` | Features on-chain point-in-time desde `obm` capa3 |
 | `validate_entry.py` | Harness alineado: sizing al entrar, train/holdout, on-chain |
+| `validate_donchian.py` | Donchian entry-sized vs SMA50, 2017-10-16 → 2026 |
 | `dca.py` | Benchmark de DCA pasivo vs lump sum |
 | `out/` | Resultados generados (ignorados por git) |
 
@@ -20,7 +21,9 @@ Este directorio contiene los baselines y los harnesses de validación. No ejecut
 - `user_data/data/binance/BTC_USDT-1d.feather` (precio).
 - `data/external/obm_capa3/*.csv` (on-chain, 2009-2026-10-08).
 
-El harness alineado usa velas diarias y retornos logarítmicos.
+El harness alineado usa velas diarias y retornos logarítmicos. La data de Binance
+empieza el 2017-08-17; no hay 2016 de Binance. El holdout on-chain termina el
+2026-10-08 por cobertura de `obm_capa3`.
 
 ## Costos
 
@@ -84,6 +87,12 @@ t-hurdle). `VT10` está en el borde. El paper usa VT7.5 desde 2026-11-13.
 Estos resultados son de la variante con exposición diaria, **no** de la estrategia
 implementada en paper. El harness alineado muestra más drawdown (-20.1 % train).
 
+## Donchian entry-sized
+
+`validate_donchian.py` compara Donchian 20 + VT7.5/10 contra SMA50_VT7.5, con
+métricas desde 2017-10-16 hasta 2026-11-12. Donchian pierde en holdout; el control
+SMA50 sigue mejor. Detalle en `docs/DONCHIAN_TEST.md`.
+
 ## DCA benchmark
 
 `dca.py` compara lump sum, DCA semanal/mensual y variantes con SMA200. En 2017-2026
@@ -110,6 +119,7 @@ make baselines
 make validate
 make validate-entry
 make validate-entry-vol
+make validate-donchian
 make dca
 ```
 
@@ -122,6 +132,8 @@ Salidas en `research/out/`:
 - `validation_entry_walkforward.csv`
 - `validation_entry_vol_summary.csv`
 - `validation_entry_vol_walkforward.csv`
+- `validation_donchian_summary.csv`
+- `validation_donchian_walkforward.csv`
 - `onchain_features.csv`
 - `dca_summary.csv`
 

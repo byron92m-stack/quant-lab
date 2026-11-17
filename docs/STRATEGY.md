@@ -105,4 +105,5 @@ Sharpe 0.52. Se conserva solo como comparación (`make backtest-trend`).
 - Estrategia elegida de una familia previa de 22 configuraciones; el harness alineado
   usa 5 variantes y DSR con 27 trials. El PBO de la familia on-chain es 0.900.
 - Sin features on-chain promovidas; las probadas no mejoraron.
+- Donchian entry-sized: holdout negativo; no promovido (`docs/DONCHIAN_TEST.md`).
 - Sin ML.
