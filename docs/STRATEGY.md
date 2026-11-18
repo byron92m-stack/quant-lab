@@ -106,4 +106,5 @@ Sharpe 0.52. Se conserva solo como comparación (`make backtest-trend`).
   usa 5 variantes y DSR con 27 trials. El PBO de la familia on-chain es 0.900.
 - Sin features on-chain promovidas; las probadas no mejoraron.
 - Donchian entry-sized: holdout negativo; no promovido (`docs/DONCHIAN_TEST.md`).
+- Filtros SMA200/ADX: bajan DD pero empeoran holdout; PBO 1.000 (`docs/REGIME_TEST.md`).
 - Sin ML.

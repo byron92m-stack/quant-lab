@@ -1,4 +1,4 @@
-.PHONY: download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian dca backtest-dca up down logs watchdog resume install-systemd
+.PHONY: download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog resume install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -29,6 +29,9 @@ validate-entry-vol:
 
 validate-donchian:
 	docker compose run --rm research /freqtrade/research/validate_donchian.py
+
+validate-regime:
+	docker compose run --rm research /freqtrade/research/validate_regime.py
 
 dca:
 	docker compose run --rm research /freqtrade/research/dca.py

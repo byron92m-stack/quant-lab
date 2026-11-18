@@ -34,6 +34,7 @@ oficiales de aprendizaje.
 - DCA activo/pasivo full: 2017-08-17 → 2026-11-12; las pruebas “recientes” de
   grid/DCA usaron 2024-2026.
 - Donchian entry-sized: métricas desde 2017-10-16 → 2026-11-12.
+- Filtros de régimen: métricas desde 2018-03-05 (warmup SMA200) → 2026-11-12.
 - Para empezar en 2016 habría que usar Bitstamp/Bitfinex/Coinbase y empalmar con
   Binance, documentando el cambio de venue. No es Binance puro.
 

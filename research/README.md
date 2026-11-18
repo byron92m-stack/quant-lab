@@ -13,6 +13,7 @@ Este directorio contiene los baselines y los harnesses de validación. No ejecut
 | `onchain.py` | Features on-chain point-in-time desde `obm` capa3 |
 | `validate_entry.py` | Harness alineado: sizing al entrar, train/holdout, on-chain |
 | `validate_donchian.py` | Donchian entry-sized vs SMA50, 2017-10-16 → 2026 |
+| `validate_regime.py` | Filtros SMA200/ADX sobre SMA50_VT7.5 |
 | `dca.py` | Benchmark de DCA pasivo vs lump sum |
 | `out/` | Resultados generados (ignorados por git) |
 
@@ -87,6 +88,12 @@ t-hurdle). `VT10` está en el borde. El paper usa VT7.5 desde 2026-11-13.
 Estos resultados son de la variante con exposición diaria, **no** de la estrategia
 implementada en paper. El harness alineado muestra más drawdown (-20.1 % train).
 
+## Regime filters
+
+`validate_regime.py` prueba SMA50_VT7.5 con filtros SMA200 y ADX25 desde 2018-03-05.
+Los filtros bajan el drawdown pero empeoran el holdout; PBO 1.000. No se promueve
+ninguno. Detalle en `docs/REGIME_TEST.md`.
+
 ## Donchian entry-sized
 
 `validate_donchian.py` compara Donchian 20 + VT7.5/10 contra SMA50_VT7.5, con
@@ -120,6 +127,7 @@ make validate
 make validate-entry
 make validate-entry-vol
 make validate-donchian
+make validate-regime
 make dca
 ```
 
@@ -134,6 +142,8 @@ Salidas en `research/out/`:
 - `validation_entry_vol_walkforward.csv`
 - `validation_donchian_summary.csv`
 - `validation_donchian_walkforward.csv`
+- `validation_regime_summary.csv`
+- `validation_regime_walkforward.csv`
 - `onchain_features.csv`
 - `dca_summary.csv`
 

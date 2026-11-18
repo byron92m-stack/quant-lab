@@ -52,6 +52,7 @@ acceso a claves.
 - DCA pasivo: lump sum gana en 2017-2026 (ROI 1.566 % vs 370 %), DCA reduce DD (-68 % vs -83 %). Es acumulación, no alpha.
 - DCA activo (4 entradas): 2024-2026 +15.8 %/DD 12.7 %, pero 2017-2026 -14.4 %/DD 52.4 %. No promover.
 - Donchian entry-sized (2017-10-16 → 2026): holdout negativo; SMA50_VT7.5 sigue siendo el control. No promover.
+- Filtros de régimen SMA200/ADX sobre VT7.5: bajan DD pero empeoran holdout; PBO 1.000. No promover.
 
 - Vol target: paper en VT7.5 desde 2026-11-13 (train DD -15.7 %, holdout 0.513).
 - Próximo: features que requieran realized value (NUPL/MVRV) o régimen; solo si el harness alineado las justifica.
