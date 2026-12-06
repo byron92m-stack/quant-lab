@@ -4,6 +4,37 @@ Laboratorio de investigación sistemática para BTC/USDT, construido sobre Freqt
 Alcance: spot, 1d, long/flat, una posición, sin apalancamiento. El objetivo no es
 “un bot que gana”, sino **construir, validar y descartar estrategias sin autoengaño**.
 
+## Objetivo
+
+Construir un **laboratorio quant reproducible para BTC** que permita:
+
+- formular hipótesis de trading medibles;
+- validarlas fuera de muestra después de costos;
+- descartar las que no tienen edge;
+- mantener en paper las que sobrevivan;
+- operar con controles de riesgo y trazabilidad.
+
+No es un producto de ejecución ni una fuente de ingresos. Es una infraestructura
+de investigación y validación.
+
+## Non-goals
+
+- No es una terminal Bloomberg ni un producto multi-activo.
+- No es un bot para “recuperar” pérdidas ni para hacer trading discrecional.
+- No es HFT, market making ni arbitraje de latencia.
+- No es una plataforma de ML direccional.
+- No es live con dinero real hasta completar los gates de validación y paper.
+- No promete rentabilidad ni un edge que no esté demostrado fuera de muestra.
+
+## Criterio de éxito
+
+- Research reproducible con `make` y datos públicos.
+- Estrategias descartadas con evidencia, no con opiniones.
+- VT7.5 en paper durante 3–6 meses sin cambios discrecionales.
+- Drawdown dentro del presupuesto (≤20 %).
+- Watchdog, flatten, backups y reconciliación probados.
+- Ningún pase a live sin holdout positivo, paper estable y revisión de riesgo.
+
 ## Qué demuestra
 
 - Datos, backtesting y paper trading reproducibles con Docker/Freqtrade.
@@ -60,6 +91,8 @@ ni se usan en paper.
 | Documento | Contenido |
 |---|---|
 | `docs/ARCHITECTURE.md` | Capas y frontera con `obm` |
+| `docs/CASE_STUDY.md` | Resumen de una página para portfolio |
+| `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
 | `docs/STRATEGY.md` | Estrategia activa, baseline, protecciones y limitaciones |
 | `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
 | `docs/DATA.md` | Fuentes, cobertura y datos externos |

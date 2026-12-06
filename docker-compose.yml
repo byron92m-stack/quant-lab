@@ -12,6 +12,7 @@ services:
       - ./config:/freqtrade/config:ro
       - ./research:/freqtrade/research
       - ./data:/freqtrade/data:ro
+      - ./tests:/freqtrade/tests:ro
       - ./user_data/protections/DailyLossGuard.py:/freqtrade/freqtrade/plugins/protections/DailyLossGuard.py:ro
     ports:
       - "127.0.0.1:8082:8080"
@@ -44,3 +45,4 @@ services:
       - ./user_data:/freqtrade/user_data
       - ./research:/freqtrade/research
       - ./data:/freqtrade/data:ro
+      - ./tests:/freqtrade/tests:ro

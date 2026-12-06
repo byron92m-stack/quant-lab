@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare local env
+        run: cp .env.example .env
+      - name: Validate compose
+        run: docker compose config --quiet
+      - name: Watchdog tests
+        run: python3 ops/test_watchdog.py -v
+      - name: Research tests in pinned image
+        run: docker compose run --rm research python -m unittest discover -s /freqtrade/tests -v

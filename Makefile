@@ -1,4 +1,4 @@
-.PHONY: montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
+.PHONY: timeframe-sweep test test-watchdog test-research montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -59,9 +59,6 @@ watchdog-api:
 
 watchdog-test-alert:
 	python3 ops/watchdog.py --test-alert
-
-test-watchdog:
-	python3 -m unittest ops/test_watchdog.py
 
 resume:
 	rm -f state/killed
@@ -137,3 +134,14 @@ stress-test:
 
 funding-carry-sim:
 	docker compose run --rm research /freqtrade/research/funding_carry_sim.py
+
+test: test-watchdog test-research
+
+test-watchdog:
+	python3 -m unittest ops/test_watchdog.py
+
+test-research:
+	docker compose run --rm research -m unittest discover -s /freqtrade/tests -v
+
+timeframe-sweep:
+	docker compose run --rm research /freqtrade/research/timeframe_sweep.py
