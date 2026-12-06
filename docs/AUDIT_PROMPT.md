@@ -211,7 +211,7 @@ todas negativas (-23 % a -68 %, drawdowns 34-74 %). Están aisladas en
 
 - ¿Hay secretos en el repo? ¿`.env`, claves, tokens?
 - ¿El contenedor corre como uid 1000? ¿Los permisos de DB/logs/state son correctos?
-- ¿El dashboard/Hermes (no implementados) podrían exponer el bot?
+- ¿El dashboard (no implementado) podría exponer el bot?
 - ¿La imagen está fijada por digest? ¿El repo está limpio?
 - ¿Los resultados de research son reproducibles si `research/out` está ignorado?
 - ¿La documentación coincide con el código? Señala discrepancias.

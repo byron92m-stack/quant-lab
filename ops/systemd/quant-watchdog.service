@@ -5,6 +5,7 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
+TimeoutStartSec=180
 User=quant
 SupplementaryGroups=docker
 WorkingDirectory=/opt/quant

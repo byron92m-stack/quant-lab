@@ -15,7 +15,11 @@
 | Descartar VT20 | +1819 % pero 31.10 % underwater; no respeta el riesgo |
 | Protecciones antes de dejar paper desatendido | Bloquean entradas tras pérdida diaria, drawdown o cascada de stops |
 | Watchdog externo | Las protecciones no detectan proceso colgado ni datos viejos |
-| Hermes solo read-only | La seguridad y la ejecución no dependen de un LLM |
+| Flatten + alertas antes de live | Un stop sin cerrar posición no protege en live; API local con auth y alertas externas |
+| No usar softmax direccional en paper | Walk-forward 2020-2026 no supera base rate; no hay skill |
+| Funding carry solo en research/paper | Carry estructural plausible, pero neto 5-8 % y con riesgos de margen/basis |
+| No hacer market making BTCUSDT | Spread muy inferior a fees retail; es negocio HFT |
+| DCA base + boost solo como acumulación | Mejora vs DCA base, pero es beta/timing; no es edge ni se pasa a paper |
 | Sin live hasta 3-6 meses de paper | El backtest no es suficiente evidencia |
 
 ## Estrategias oficiales

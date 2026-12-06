@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import json
+import os
 import re
 import sqlite3
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -15,7 +20,12 @@ STATE = ROOT / "state/watchdog.json"
 KILLED = ROOT / "state/killed"
 DB = ROOT / "user_data/tradesv3.sma50vol.dryrun.sqlite"
 CONFIG = ROOT / "config/freqtrade-paper-sma50-vol.json"
+ENV_FILES = (ROOT / ".env", ROOT / "ops/watchdog.env")
+ALERTS = ROOT / "state/alerts.jsonl"
 CONTAINER = "quant-freqtrade"
+DEFAULT_API_URL = "http://127.0.0.1:8082/api/v1"
+API_TIMEOUT = 10
+FLATTEN_TIMEOUT = 45
 HEARTBEAT_LIMIT = 300
 RESTART_AFTER = 600
 RESTART_COOLDOWN = 1800
@@ -31,6 +41,180 @@ BINANCE_URL = (
 
 def now_utc():
     return datetime.now(UTC)
+
+
+def load_env_files():
+    for path in ENV_FILES:
+        if not path.exists():
+            continue
+        for raw in path.read_text().splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[len("export ") :].strip()
+            key, separator, value = line.partition("=")
+            if not separator:
+                continue
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key:
+                os.environ.setdefault(key, value)
+
+
+def api_url():
+    return os.environ.get("WATCHDOG_API_URL", DEFAULT_API_URL).rstrip("/")
+
+
+def api_auth_header():
+    password = os.environ.get("FREQTRADE_API_PASSWORD", "")
+    if not password:
+        raise RuntimeError("FREQTRADE_API_PASSWORD is not configured")
+    username = os.environ.get("FREQTRADE_API_USERNAME", "quant")
+    token = base64.b64encode(f"{username}:{password}".encode()).decode()
+    return {"Authorization": f"Basic {token}"}
+
+
+def api_request(method, path, payload=None, timeout=API_TIMEOUT):
+    data = None
+    headers = {"Accept": "application/json", **api_auth_header()}
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(
+        api_url() + path, data=data, headers=headers, method=method
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        body = response.read().decode("utf-8")
+    return json.loads(body) if body else None
+
+
+def api_status():
+    result = api_request("GET", "/status")
+    return result if isinstance(result, list) else []
+
+
+def flatten_open_trades(db_open_trades, dry_run=False):
+    if dry_run:
+        return {"attempted": False, "ok": True, "reason": "dry-run"}
+    try:
+        open_trades = api_status()
+    except Exception as exc:
+        if db_open_trades == 0:
+            return {
+                "attempted": False,
+                "ok": True,
+                "reason": "api unavailable; db reports no open trades",
+                "error": type(exc).__name__,
+            }
+        return {
+            "attempted": False,
+            "ok": False,
+            "error": f"api status: {type(exc).__name__}",
+            "db_open_trades": db_open_trades,
+        }
+    if not open_trades:
+        return {"attempted": False, "ok": True, "reason": "no open trades"}
+    started = now_utc()
+    try:
+        api_request("POST", "/forceexit", {"tradeid": "all"})
+    except Exception as exc:
+        return {
+            "attempted": True,
+            "ok": False,
+            "error": f"forceexit: {type(exc).__name__}",
+            "open_before": len(open_trades),
+        }
+    deadline = time.monotonic() + FLATTEN_TIMEOUT
+    remaining = open_trades
+    while time.monotonic() < deadline:
+        time.sleep(3)
+        try:
+            remaining = api_status()
+        except Exception:
+            continue
+        if not remaining:
+            return {
+                "attempted": True,
+                "ok": True,
+                "open_before": len(open_trades),
+                "open_after": 0,
+                "waited_seconds": round((now_utc() - started).total_seconds(), 1),
+            }
+    return {
+        "attempted": True,
+        "ok": False,
+        "error": "flatten timeout",
+        "open_before": len(open_trades),
+        "open_after": len(remaining),
+        "waited_seconds": round((now_utc() - started).total_seconds(), 1),
+    }
+
+
+def alert_state(state):
+    keys = (
+        "healthy",
+        "action",
+        "kill_reason",
+        "open_trades",
+        "equity",
+        "drawdown",
+        "daily_loss",
+        "data_through",
+        "flatten",
+    )
+    return {key: state.get(key) for key in keys}
+
+
+def send_alert(event, severity, message, state, dry_run=False):
+    payload = {
+        "ts": now_utc().isoformat(),
+        "event": event,
+        "severity": severity,
+        "message": message,
+        "state": alert_state(state),
+    }
+    text = f"[{severity.upper()}] {event}: {message}"
+    if dry_run:
+        print(f"ALERT {text}")
+        return []
+    ALERTS.parent.mkdir(parents=True, exist_ok=True)
+    with ALERTS.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    channels = ["log"]
+    token = os.environ.get("WATCHDOG_TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("WATCHDOG_TELEGRAM_CHAT_ID", "").strip()
+    if token and chat_id:
+        data = urllib.parse.urlencode(
+            {"chat_id": chat_id, "text": text[:4000]}
+        ).encode("utf-8")
+        request = urllib.request.Request(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data=data,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                response.read()
+            channels.append("telegram")
+        except Exception as exc:
+            channels.append(f"telegram_error:{type(exc).__name__}")
+    webhook = os.environ.get("WATCHDOG_ALERT_WEBHOOK", "").strip()
+    if webhook:
+        request = urllib.request.Request(
+            webhook,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                response.read()
+            channels.append("webhook")
+        except Exception as exc:
+            channels.append(f"webhook_error:{type(exc).__name__}")
+    print(f"ALERT {text} channels={','.join(channels)}")
+    return channels
 
 
 def tail_lines(path, max_bytes=200_000):
@@ -282,11 +466,35 @@ def risk_snapshot(now, price, trades, state, starting_balance):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--test-alert", action="store_true")
+    parser.add_argument("--check-api", action="store_true")
     args = parser.parse_args()
 
+    load_env_files()
     now = now_utc()
+
+    if args.test_alert:
+        channels = send_alert(
+            "test", "info", "Watchdog alert test", {"checked_at": now.isoformat()}
+        )
+        print(json.dumps({"channels": channels}, indent=2))
+        return 0
+
+    if args.check_api:
+        try:
+            ping = api_request("GET", "/ping")
+            open_trades = api_status()
+            print(json.dumps({"ping": ping, "open_trades": len(open_trades)}, indent=2))
+            return 0
+        except Exception as exc:
+            print(json.dumps({"error": str(exc)}, indent=2))
+            return 1
+
     state = load_state()
+    previous_healthy = state.get("healthy")
+    previous_errors = state.get("recent_errors_1h")
     killed = KILLED.exists()
+    flatten = {"attempted": False, "ok": True, "reason": "not a kill"}
 
     if killed and not args.dry_run:
         state.update(
@@ -315,6 +523,15 @@ def main():
     risk = risk_snapshot(now, price, trades, state, starting_balance)
     risk_ok = not (risk["open_trades"] > 0 and price is None)
 
+    api_ok = True
+    api_error = None
+    api_open_trades = None
+    try:
+        api_open_trades = len(api_status())
+    except Exception as exc:
+        api_ok = False
+        api_error = type(exc).__name__
+
     process_ok = (
         running
         and bot_state == "RUNNING"
@@ -339,10 +556,21 @@ def main():
     action = "none"
     if kill_reasons:
         action = "would_kill" if args.dry_run else "kill"
-        if not args.dry_run:
+        if args.dry_run:
+            flatten = {"attempted": False, "ok": True, "reason": "dry-run"}
+        else:
             KILLED.parent.mkdir(parents=True, exist_ok=True)
             KILLED.write_text("; ".join(kill_reasons))
-            stop_container()
+            try:
+                flatten = flatten_open_trades(risk["open_trades"])
+            except Exception as exc:
+                flatten = {
+                    "attempted": False,
+                    "ok": False,
+                    "error": type(exc).__name__,
+                }
+            finally:
+                stop_container()
             running = docker_running()
     else:
         grace = started is None or (now - started).total_seconds() > 300
@@ -359,7 +587,17 @@ def main():
                 action = "restart"
                 running = docker_running()
 
-    healthy = process_ok and data_ok and risk_ok and not kill_reasons
+    issues = []
+    if not process_ok:
+        issues.append("process/heartbeat")
+    if not data_ok:
+        issues.append("data stale")
+    if not risk_ok:
+        issues.append("risk check")
+    if not api_ok:
+        issues.append("api")
+
+    healthy = process_ok and data_ok and risk_ok and api_ok and not kill_reasons
     state.update(
         {
             "checked_at": now.isoformat(),
@@ -386,10 +624,55 @@ def main():
             "last_error": last_error,
             "kill_reason": "; ".join(kill_reasons) if kill_reasons else None,
             "action": action,
+            "api_ok": api_ok,
+            "api_error": api_error,
+            "api_open_trades": api_open_trades,
+            "flatten_attempted": flatten.get("attempted"),
+            "flatten_ok": flatten.get("ok"),
+            "flatten": flatten,
         }
     )
     if not args.dry_run:
         save_state(state)
+        if kill_reasons:
+            send_alert(
+                "kill",
+                "critical",
+                f"{'; '.join(kill_reasons)} | flatten={json.dumps(flatten, sort_keys=True)}",
+                state,
+            )
+            if not flatten.get("ok", True):
+                send_alert(
+                    "flatten_failed",
+                    "critical",
+                    f"Flatten failed: {flatten.get('error', 'unknown')}",
+                    state,
+                )
+        elif action == "restart":
+            send_alert(
+                "restart",
+                "warning",
+                "Container restarted after missed heartbeat",
+                state,
+            )
+        elif previous_healthy is True and not healthy:
+            send_alert(
+                "unhealthy",
+                "warning",
+                f"Watchdog unhealthy: {', '.join(issues) or 'process/data/risk check failed'}",
+                state,
+            )
+        elif previous_healthy is False and healthy:
+            send_alert("recovered", "info", "Watchdog healthy again", state)
+        if errors > 0 and not previous_errors and not kill_reasons:
+            send_alert(
+                "errors",
+                "warning",
+                f"{errors} error(s) in the last hour",
+                state,
+            )
+    else:
+        print("DRY RUN: no state write, no alert")
     print(json.dumps(state, indent=2))
     return 0
 

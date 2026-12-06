@@ -82,8 +82,35 @@ docker compose logs freqtrade | grep 'Using Protections'
 ```
 
 Las protecciones bloquean nuevas entradas; no cierran posiciones abiertas. El watchdog
-añade un kill switch duro que detiene el bot, pero tampoco liquida. Para live falta
-un flatten probado.
+añade un kill switch duro que intenta cerrar posiciones vía la API local antes de
+detener el bot.
+
+## API local y alertas
+
+El watchdog usa la API REST local de Freqtrade para el flatten. La API escucha solo en
+`127.0.0.1:8082` del host, con Basic Auth y sin OpenAPI. Las credenciales viven en
+`.env` (gitignored); crear desde `.env.example`:
+
+```bash
+cp .env.example .env
+chmod 600 .env
+```
+
+Variables:
+
+- `FREQTRADE_API_USERNAME`, `FREQTRADE_API_PASSWORD`;
+- `FREQTRADE_API_JWT_SECRET`, `FREQTRADE_API_WS_TOKEN`;
+- `WATCHDOG_API_URL` (default `http://127.0.0.1:8082/api/v1`);
+- `WATCHDOG_TELEGRAM_BOT_TOKEN` + `WATCHDOG_TELEGRAM_CHAT_ID` (opcional);
+- `WATCHDOG_ALERT_WEBHOOK` (opcional).
+
+Sin Telegram/webhook, las alertas quedan en `state/alerts.jsonl`.
+
+```bash
+make watchdog-api          # ping + open trades
+make watchdog-test-alert   # prueba de alerta
+make test-watchdog         # flatten con API mock
+```
 
 ## Watchdog
 
@@ -103,8 +130,9 @@ python3 ops/watchdog.py --dry-run
 ```
 
 Kill switch duro: si `data_through` supera 3 días, la pérdida realizada diaria supera
-3 % o el drawdown supera 20 %, escribe `state/killed`, detiene el contenedor y **no**
-lo reinicia. No liquida posiciones. Para reanudar:
+3 % o el drawdown supera 20 %, escribe `state/killed`, intenta cerrar posiciones con
+`POST /forceexit` (timeout 45 s), detiene el contenedor y **no** lo reinicia. Si el
+flatten falla, igual detiene el bot y emite alerta crítica. Para reanudar:
 
 ```bash
 make resume
@@ -138,7 +166,9 @@ systemctl status quant-watchdog.timer
 - [ ] Max drawdown dentro del presupuesto.
 - [ ] Claves trade-only, sin retiro.
 - [ ] IP allowlist y subcuenta.
-- [ ] Kill switch duro probado (incluye flatten para live).
+- [x] Flatten del watchdog implementado y probado con API mock.
+- [ ] Flatten probado con una posición real en paper.
+- [ ] Alertas Telegram/webhook probadas con credenciales reales.
 - [ ] Reconciliación de posiciones probada.
 
 ## Problemas comunes

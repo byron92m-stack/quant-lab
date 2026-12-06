@@ -1,7 +1,46 @@
 # Quant BTC Lab
 
-Laboratorio local de trading sistemático para BTC/USDT, construido sobre Freqtrade.
-Alcance inicial: spot, 1d, long/flat, una posición, sin apalancamiento.
+Laboratorio de investigación sistemática para BTC/USDT, construido sobre Freqtrade.
+Alcance: spot, 1d, long/flat, una posición, sin apalancamiento. El objetivo no es
+“un bot que gana”, sino **construir, validar y descartar estrategias sin autoengaño**.
+
+## Qué demuestra
+
+- Datos, backtesting y paper trading reproducibles con Docker/Freqtrade.
+- Validación honesta: train/holdout, costos, walk-forward, DSR/PBO.
+- Simulación: Monte Carlo, bootstrap de trades, ruina/apalancamiento, regímenes.
+- Research de niveles: volume profile, swings, ATR, confluencia.
+- Operación: watchdog, flatten vía API, alertas, systemd.
+- Resultados negativos documentados: grid, DCA, Donchian, filtros, EMA/RSI, softmax.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    B[Binance / datos públicos] --> F[Freqtrade]
+    F --> P[Paper trading]
+    F --> R[Research / validación]
+    R --> M[Monte Carlo / bootstrap]
+    P --> W[Watchdog]
+    W --> A[Alertas / flatten]
+    R --> D[docs / resultados]
+```
+
+## Resultados principales
+
+| Línea | Resultado |
+|---|---|
+| VT7.5 paper | Full +15,1 % CAGR, DD -15,7 %; stress 2018/2020/2022 con DD ≤15,7 % |
+| Trade bootstrap | Histórico +300,8 %/DD -8,1 %; DD p5 -24,8 %, racha p95 21 |
+| Ruina/apalancamiento | BTC 2x: 20 % ruina a 1 año; VT7.5 10x: DD>50 % en 74 % |
+| Funding carry | 6,93 % anualizado neto a 3x, DD -1,55 %; no es Freqtrade |
+| Dirección/softmax | Sin skill fuera de muestra; no se usa |
+
+## Resultados negativos
+
+Grid 1h/4h, DCA activo, Donchian, filtros SMA200/ADX, EMA/RSI y softmax
+direccional fallaron en holdout. Se conservan como documentación; no se promueven
+ni se usan en paper.
 
 ## Estructura
 
@@ -25,10 +64,30 @@ Alcance inicial: spot, 1d, long/flat, una posición, sin apalancamiento.
 | `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
 | `docs/DATA.md` | Fuentes, cobertura y datos externos |
 | `docs/DECISIONS.md` | Decisiones y su razón |
-| `docs/ROADMAP.md` | Alertas, dashboard, Hermes y operación pendiente |
+| `docs/ROADMAP.md` | Alertas, dashboard y operación pendiente |
 | `docs/DCA_TEST.md` | Benchmark DCA vs lump sum |
 | `docs/DONCHIAN_TEST.md` | Donchian entry-sized vs SMA50 |
 | `docs/REGIME_TEST.md` | Filtros SMA200/ADX sobre VT7.5 |
+| `docs/DOWNSIDE.md` | Análisis condicional de caída de BTC |
+| `docs/UPSIDE.md` | Rebotes condicionales de BTC |
+| `docs/DIRECTION.md` | Softmax direccional: sin skill |
+| `docs/EMA_RSI_TEST.md` | EMA + RSI dirección/momento |
+| `docs/FUNDING_CARRY.md` | Funding/basis carry: investigación |
+| `docs/VOLUME_PROFILE.md` | Volume Profile aproximado desde OHLCV |
+| `docs/SUPPORT_CONFLUENCE.md` | Confluencia volume profile + swings + ATR |
+| `docs/ALL_LEVELS.md` | Niveles de 0 al máximo |
+| `docs/LEVEL_PROBABILITIES.md` | Probabilidades por nivel (muestra chica) |
+| `docs/MONTECARLO.md` | Monte Carlo BTC y VT7.5 |
+| `docs/MONTECARLO_REGIME.md` | Monte Carlo condicionado por régimen |
+| `docs/MONTECARLO_SOFT.md` | Soft regime + pooling + 1h |
+| `docs/MONTECARLO_NESTED.md` | Bootstrap anidado + CI históricos |
+| `docs/RUIN_LEVERAGE.md` | Ruina y apalancamiento |
+| `docs/TRADE_BOOTSTRAP.md` | Bootstrap de trades VT7.5 |
+| `docs/STRESS_TEST.md` | Stress test VT7.5 por regímenes |
+| `docs/FUNDING_CARRY_SIM.md` | Simulación de funding carry |
+| `docs/FNG_DCA_TEST.md` | DCA con miedo/avaricia extrema |
+| `docs/FNG_DCA_BOOST_TEST.md` | DCA base + boost en miedo |
+| `docs/MARKET_MAKING.md` | Market making: no viable retail |
 | `docs/RUNBOOK.md` | Operación, watchdog, systemd y checklist |
 | `risk/README.md` | Reglas de riesgo y protecciones |
 
@@ -36,7 +95,8 @@ Alcance inicial: spot, 1d, long/flat, una posición, sin apalancamiento.
 
 - Docker y Docker Compose.
 - La imagen de Freqtrade está fijada por digest en `docker-compose.yml`.
-- No se necesitan claves para paper trading: los datos son públicos y Freqtrade corre en `dry_run`.
+- No se necesitan claves de exchange para paper trading: los datos son públicos y Freqtrade corre en `dry_run`.
+- Crear `.env` desde `.env.example`; contiene las credenciales de la API local del watchdog.
 
 ## Arranque rápido
 
@@ -65,7 +125,7 @@ docker compose logs -f freqtrade
 ## Estrategias
 
 - `SmaVolTargetStrategy` (activa en paper): long cuando el cierre está sobre la SMA50;
-  sizing por volatilidad (target 7.5 % anual al entrar, cap 1x, sin rebalanceo diario). Es la combinación `SMA50 + VT10`.
+  sizing por volatilidad (target 7.5 % anual al entrar, cap 1x, sin rebalanceo diario). Es la combinación `SMA50 + VT7.5`.
 - `SmaTrendStrategy` (baseline): cruce SMA50/200. Se conserva para comparar con
   `make backtest-trend`.
 
@@ -111,11 +171,27 @@ NUPL/MVRV Z requieren realized value, que no está en la copia audit-only.
 
 - Paper: `dry_run: true`, SQLite `tradesv3.sma50vol.dryrun.sqlite`, sin claves.
 - Watchdog externo: `ops/watchdog.py`, timer systemd cada 5 minutos; estado en
-  `state/watchdog.json`. Revisa heartbeat, `data_through`, equity, drawdown y pérdida
-  diaria. Kill switch duro: detiene el bot si hay data stale > 3 días, pérdida diaria
-  > 3 % o drawdown > 20 %. Reanudar tras un kill: `make resume`.
+  `state/watchdog.json`. Revisa heartbeat, `data_through`, API local, equity, drawdown y pérdida
+  diaria. Kill switch duro: si hay data stale > 3 días, pérdida diaria > 3 % o drawdown
+  > 20 %, intenta flatten vía API local, detiene el bot y no lo reinicia. Alertas en
+  `state/alerts.jsonl` y opcionalmente Telegram/webhook. Reanudar tras un kill: `make resume`.
 - Live: solo después de los gates de validación y paper; claves trade-only, sin retiro,
   IP allowlist, subcuenta y 2FA. Ver `docs/RUNBOOK.md`.
+
+## Reproducibilidad
+
+- Imagen de Freqtrade fijada por digest.
+- `.env.example` sin secretos; `.env` local está ignorado.
+- Datos crudos, DBs, logs y backtests no se versionan.
+- `make test-watchdog` y `make test` validan piezas críticas.
+- Los resultados están en `docs/` y los scripts en `research/`.
+
+## Limitaciones
+
+- Muestra histórica finita y regímenes cambiantes.
+- Costos/slippage simplificados; sin order book.
+- Sin edge direccional demostrado.
+- Paper trading solamente; no live.
 
 ## Aviso
 

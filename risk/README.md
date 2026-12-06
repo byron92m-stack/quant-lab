@@ -31,6 +31,7 @@ Las protecciones bloquean entradas; **no liquidan posiciones abiertas**. En el b
 - contenedor `quant-freqtrade` activo;
 - heartbeat reciente (< 5 min) y estado `RUNNING`;
 - `data_through` del bot (antigüedad <= 3 días);
+- API local de Freqtrade accesible con auth (para flatten);
 - equity, drawdown y pérdida realizada diaria desde la DB;
 - errores en la última hora.
 
@@ -38,8 +39,9 @@ Si el proceso está colgado, el contenedor está caído o no hay heartbeat, rein
 (máximo una vez cada 30 minutos, con gracia de 5 minutos desde el arranque).
 
 Kill switch duro: si `data_through` supera 3 días, la pérdida realizada diaria supera
-3 % o el drawdown supera 20 %, escribe `state/killed`, detiene el contenedor y **no**
-lo reinicia. Tampoco liquida posiciones. Para reanudar:
+3 % o el drawdown supera 20 %, escribe `state/killed`, intenta flatten vía API local
+(`POST /forceexit`, timeout 45 s), detiene el contenedor y **no** lo reinicia. Si el
+flatten falla, igual detiene y alerta. Para reanudar:
 
 ```bash
 make resume
@@ -47,6 +49,6 @@ make resume
 
 Pendiente para live:
 
-- kill switch que también cierre posiciones (flatten) y esté probado;
+- probar el flatten con una posición real en paper;
 - reconciliación automática de posiciones;
-- alertas por Telegram.
+- probar Telegram/webhook con credenciales reales.

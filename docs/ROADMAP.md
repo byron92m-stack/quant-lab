@@ -5,13 +5,15 @@
 - Paper corriendo con `SmaVolTargetStrategy`, target 7.5 %.
 - Protecciones activas.
 - Watchdog + systemd activos, con kill switch duro (data stale, daily loss, drawdown).
+- Flatten vía API local + alertas de watchdog implementados (2026-11-18).
 - Sin live.
 
 ## P0 — Alertas
 
-- Telegram para watchdog unhealthy/restart.
-- Telegram para activación de protecciones.
-- Resumen diario de PnL, drawdown y posición.
+- [x] Alertas de watchdog (kill, flatten fallido, restart, unhealthy/recovered, errores)
+  a `state/alerts.jsonl`, Telegram y webhook opcional.
+- [ ] Telegram para activación de protecciones.
+- [ ] Resumen diario de PnL, drawdown y posición.
 - Requiere bot token y chat id; no consume tokens de LLM.
 
 ## P1 — Dashboard read-only
@@ -23,20 +25,6 @@
 - Sin botones de trading.
 - Alternativa mínima: FreqUI para ver trades, pero no cubre research/risk.
 
-## P2 — Hermes MCP read-only
-
-Herramientas propuestas:
-
-- `quant_status`: contenedor, heartbeat, watchdog, protecciones.
-- `quant_pnl`: equity, drawdown, posición.
-- `quant_trades`: últimas operaciones.
-- `quant_research`: baselines y validación.
-- `quant_logs`: últimas líneas.
-- `quant_backtest`: correr un backtest y devolver el resumen.
-
-Sin herramientas de ejecución, cambio de sizing, desactivación de protecciones ni
-acceso a claves.
-
 ## P2 — Operación
 
 - Backups de DB, logs y `state/`.
@@ -44,6 +32,7 @@ acceso a claves.
 - Reconciliación de posiciones/órdenes.
 - Chequeo de gaps y duplicados en datos locales.
 - Resume manual tras un kill (`make resume`).
+- [x] Flatten del watchdog vía API local + stop (probado con mock).
 
 ## P3 — Research
 
@@ -58,6 +47,21 @@ acceso a claves.
 - Próximo: features que requieran realized value (NUPL/MVRV) o régimen; solo si el harness alineado las justifica.
 - Segundo activo (ETH) solo si el sistema base se mantiene.
 - ML únicamente como régimen/sizing, con walk-forward y purga, después de agotar lo simple.
+- Softmax direccional (3 clases y binario): walk-forward sin skill; no promover (`docs/DIRECTION.md`).
+- EMA dirección + RSI momento: holdout negativo, PBO 0.786; no promover (`docs/EMA_RSI_TEST.md`).
+- Funding/basis carry: 11,4 % bruto histórico, 6-7 % actual; plausible pero requiere executor spot+perp, margen y bajo apalancamiento (`docs/FUNDING_CARRY.md`).
+- Market making BTCUSDT: spread 0,0016-0,016 bp vs fees 2-10 bp; no viable retail (`docs/MARKET_MAKING.md`).
+- Volume Profile desde OHLCV 1h/5m: POC ~59,4k, VAL 45-47k; herramienta de niveles, no señal standalone (`docs/VOLUME_PROFILE.md`).
+- Confluencia de niveles 40-100k: 40-42k soporte, 45-47k resistencia, 59-68k oferta, 68-72k resistencia mayor; 36-39k volumen fino (`docs/SUPPORT_CONFLUENCE.md`).
+- Niveles de 0 al máximo: tabla completa con volumen, swings y ATR (`docs/ALL_LEVELS.md`).
+- Probabilidades por nivel: 2R antes de stop; muestras 2-7, sin edge robusto (`docs/LEVEL_PROBABILITIES.md`).
+- Monte Carlo 90d: BTC p5 26k/p95 82k; VT7.5 DD p5 -11,5 % vs BTC -49,9 % (`docs/MONTECARLO.md`).
+- Monte Carlo condicionado bear_highvol: BTC p5 32,8k/mediana 48,9k; VT7.5 flat, DD ~-0,7 % (`docs/MONTECARLO_REGIME.md`).
+- Soft regime + pooling + 1h: soft mediana BTC +0,7 %, hard +11,1 % (n=308); sin confirmación robusta (`docs/MONTECARLO_SOFT.md`).
+- Bootstrap anidado: hard mediana +9,3 % (IC 4,1-16,8), soft +1,7 % (IC -5,3 a 6,1); no hay confirmación robusta (`docs/MONTECARLO_NESTED.md`).
+- Ruina/apalancamiento: BTC 2x 20 % ruina a 1 año, 3x 41 %, 5x 62 %; VT7.5 10x DD>50 % en 74 % (`docs/RUIN_LEVERAGE.md`).
+- DCA con F&G extremo (compra en miedo, vende en avaricia): 12,3 % vs 284,8 % de DCA semanal; cash drag; no promover (`docs/FNG_DCA_TEST.md`).
+- DCA base + boost en miedo: 2x 45,1k / 3x 52,0k vs 38,5k base; con reserva 20 %: 38,1k vs 32,8k base. Mejora acumulación pero es más beta; vender en avaricia destruye retorno. Sensibilidad 2018-2024: +5,3k a +2; no es edge (`docs/FNG_DCA_BOOST_TEST.md`).
 
 ## Live
 

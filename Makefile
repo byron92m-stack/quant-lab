@@ -1,4 +1,4 @@
-.PHONY: download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog resume install-systemd
+.PHONY: montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -51,6 +51,18 @@ logs:
 watchdog:
 	python3 ops/watchdog.py
 
+watchdog-check:
+	python3 ops/watchdog.py --dry-run
+
+watchdog-api:
+	python3 ops/watchdog.py --check-api
+
+watchdog-test-alert:
+	python3 ops/watchdog.py --test-alert
+
+test-watchdog:
+	python3 -m unittest ops/test_watchdog.py
+
 resume:
 	rm -f state/killed
 	docker compose up -d freqtrade
@@ -59,3 +71,69 @@ install-systemd:
 	sudo cp ops/systemd/quant-freqtrade.service ops/systemd/quant-watchdog.service ops/systemd/quant-watchdog.timer /etc/systemd/system/
 	sudo systemctl daemon-reload
 	sudo systemctl enable --now quant-freqtrade.service quant-watchdog.timer
+
+downside:
+	docker compose run --rm research /freqtrade/research/downside.py
+
+downside-deep:
+	docker compose run --rm research /freqtrade/research/downside.py --dd-max -0.40 --rsi-max 30 --out research/out/downside_deep.json
+
+direction:
+	docker compose run --rm research /freqtrade/research/direction.py
+
+validate-ema-rsi:
+	docker compose run --rm research /freqtrade/research/validate_ema_rsi.py
+
+funding:
+	docker compose run --rm research /freqtrade/research/funding.py
+
+market-making:
+	python3 research/market_making.py
+
+fng-dca:
+	docker compose run --rm research /freqtrade/research/fng_dca.py
+
+fng-dca-boost:
+	docker compose run --rm research /freqtrade/research/fng_dca_boost.py
+
+fng-dca-sensitivity:
+	docker compose run --rm research /freqtrade/research/fng_dca_sensitivity.py
+
+volume-profile:
+	docker compose run --rm research /freqtrade/research/volume_profile.py --timeframe 1h --window-days 30
+
+volume-profile-5m:
+	docker compose run --rm research /freqtrade/research/volume_profile.py --timeframe 5m --window-days 30
+
+support-confluence:
+	docker compose run --rm research /freqtrade/research/support_confluence.py
+
+all-levels:
+	docker compose run --rm research /freqtrade/research/all_levels.py
+
+level-probabilities:
+	docker compose run --rm research /freqtrade/research/level_probabilities.py
+
+montecarlo:
+	docker compose run --rm research /freqtrade/research/montecarlo.py
+
+montecarlo-regime:
+	docker compose run --rm research /freqtrade/research/montecarlo_regime.py
+
+montecarlo-soft:
+	docker compose run --rm research /freqtrade/research/montecarlo_soft.py
+
+montecarlo-nested:
+	docker compose run --rm research /freqtrade/research/montecarlo_nested.py
+
+ruin-leverage:
+	docker compose run --rm research /freqtrade/research/ruin_leverage.py
+
+trade-bootstrap:
+	docker compose run --rm research /freqtrade/research/trade_bootstrap.py
+
+stress-test:
+	docker compose run --rm research /freqtrade/research/stress_test.py
+
+funding-carry-sim:
+	docker compose run --rm research /freqtrade/research/funding_carry_sim.py

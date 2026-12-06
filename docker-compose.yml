@@ -13,6 +13,16 @@ services:
       - ./research:/freqtrade/research
       - ./data:/freqtrade/data:ro
       - ./user_data/protections/DailyLossGuard.py:/freqtrade/freqtrade/plugins/protections/DailyLossGuard.py:ro
+    ports:
+      - "127.0.0.1:8082:8080"
+    environment:
+      FREQTRADE__API_SERVER__ENABLED: "true"
+      FREQTRADE__API_SERVER__LISTEN_IP_ADDRESS: "0.0.0.0"
+      FREQTRADE__API_SERVER__LISTEN_PORT: "8080"
+      FREQTRADE__API_SERVER__USERNAME: "${FREQTRADE_API_USERNAME:-quant}"
+      FREQTRADE__API_SERVER__PASSWORD: "${FREQTRADE_API_PASSWORD:?set FREQTRADE_API_PASSWORD in .env}"
+      FREQTRADE__API_SERVER__JWT_SECRET_KEY: "${FREQTRADE_API_JWT_SECRET:?set FREQTRADE_API_JWT_SECRET in .env}"
+      FREQTRADE__API_SERVER__WS_TOKEN: "${FREQTRADE_API_WS_TOKEN:?set FREQTRADE_API_WS_TOKEN in .env}"
     command:
       - trade
       - --config

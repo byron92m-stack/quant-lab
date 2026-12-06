@@ -89,7 +89,7 @@ Definidas en la estrategia:
 - `StoplossGuard`: bloquea entradas 30 días tras 3 stoplosses en 365 días.
 
 Bloquean entradas; no liquidan posiciones abiertas. El kill switch externo del watchdog
-detiene el contenedor si se superan los límites duros.
+intenta flatten vía API local y detiene el contenedor si se superan los límites duros.
 
 ## SmaTrendStrategy (baseline)
 
@@ -107,4 +107,5 @@ Sharpe 0.52. Se conserva solo como comparación (`make backtest-trend`).
 - Sin features on-chain promovidas; las probadas no mejoraron.
 - Donchian entry-sized: holdout negativo; no promovido (`docs/DONCHIAN_TEST.md`).
 - Filtros SMA200/ADX: bajan DD pero empeoran holdout; PBO 1.000 (`docs/REGIME_TEST.md`).
+- EMA/RSI (dirección + momento): holdout negativo en las 4 variantes; PBO 0.786 (`docs/EMA_RSI_TEST.md`).
 - Sin ML.

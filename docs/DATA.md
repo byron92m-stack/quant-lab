@@ -54,3 +54,9 @@ oficiales de aprendizaje.
 - El 4h tiene 8 gaps > 1.5x (max 32 h); el 1d y el 5m no tienen gaps.
 - No hay todavía un chequeo automático de gaps/duplicados en los archivos locales.
 - Los datos no se editan a mano.
+
+## Fear & Greed
+
+`data/external/fear_greed.csv` contiene el índice diario Fear & Greed de
+alternative.me (2018-02-01 → 2026-11-19). Se usa solo en research
+(`research/downside.py`); no entra en paper trading.
