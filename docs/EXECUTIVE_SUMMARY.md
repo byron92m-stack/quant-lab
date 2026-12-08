@@ -4,6 +4,9 @@
 **En una línea:** laboratorio reproducible que construye, valida y descarta carteras
 sistemáticas con datos públicos, y las ejecuta en paper con un bot y un dashboard.
 
+**Dashboard live:** https://byron92m-stack.github.io/quant-lab/ ·
+**Repo:** https://github.com/byron92m-stack/quant-lab
+
 > Demo only. Sin claves, sin órdenes, sin dinero real.
 
 ## 1. El problema

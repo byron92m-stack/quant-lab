@@ -1,5 +1,7 @@
 # Quant BTC Lab
 
+[![CI](https://github.com/byron92m-stack/quant-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/byron92m-stack/quant-lab/actions/workflows/ci.yml)
+[![Dashboard](https://img.shields.io/badge/dashboard-live-76b900)](https://byron92m-stack.github.io/quant-lab/)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Demo only](https://img.shields.io/badge/trading-demo--only-76b900)
@@ -13,12 +15,13 @@ Alcance: spot, 1d, long/flat, una posición, sin apalancamiento. El objetivo no 
 [![Dashboard del paper portfolio](docs/img/dashboard_preview.png)](docs/dashboard.html)
 
 HTML autocontenido generado desde el paper bot: equity, drawdown, asignación,
-retornos mensuales, trades y validación. Se abre directo en
-[`docs/dashboard.html`](docs/dashboard.html) (o [`docs/index.html`](docs/index.html)
-para GitHub Pages). Captura completa: [`docs/img/dashboard.png`](docs/img/dashboard.png).
+retornos mensuales, trades y validación.
 
-Para publicarlo: **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
-Queda en `https://<usuario>.github.io/<repo>/`.
+**Live:** https://byron92m-stack.github.io/quant-lab/ · fuente:
+[`docs/dashboard.html`](docs/dashboard.html) · captura completa:
+[`docs/img/dashboard.png`](docs/img/dashboard.png).
+
+Publicado con **GitHub Pages** desde `main` / `/docs`.
 
 ## Cómo leer este repo (2 minutos)
 

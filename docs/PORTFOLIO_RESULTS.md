@@ -1,7 +1,7 @@
 # Portfolio & risk results — one page
 
-**Dashboard interactivo:** [dashboard.html](dashboard.html) · **Paper bot:**
-[PAPER_PORTFOLIO.md](PAPER_PORTFOLIO.md)
+**Dashboard interactivo:** [live](https://byron92m-stack.github.io/quant-lab/) ·
+[dashboard.html](dashboard.html) · **Paper bot:** [PAPER_PORTFOLIO.md](PAPER_PORTFOLIO.md)
 
 **Pregunta:** ¿qué mezcla de BTC, oro y SPY da el mejor retorno por unidad de
 drawdown, y aguanta fuera de muestra?

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.19 — Publicación en GitHub
+- Repo público `byron92m-stack/quant-lab`, GitHub Pages live y CI verde.
+- README con dashboard live, badges, topics y enlaces de presentación.
+
 ## v0.1.18 — Documentación para empleadores
 - `EXECUTIVE_SUMMARY.md`: problema, resultado, límites y dónde mirar.
 - `METHODOLOGY.md`: universo, construcción, métricas y protocolo de validación.
