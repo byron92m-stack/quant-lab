@@ -31,6 +31,9 @@ pesos objetivo. Este bot es un pequeño motor de cartera aparte:
 La primera ejecución hace *backfill* desde `start_date` (2018-01-01 por defecto),
 así que el bot arranca con un track record completo y luego sigue día a día.
 
+**Base elegida (2026-12-08): 20/50/30**, por máximo CAGR in-sample con DD ≤ -30 %.
+Se acepta OOS 8,3 % / 0,51, PBO ~0,5-0,6 y stress -40 %. Pesos fijos, paper only.
+
 ### Backfill vs forward
 
 - Si `created_at` es posterior a `start_date`, el estado es **backfill**: la

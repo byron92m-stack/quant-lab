@@ -8,6 +8,9 @@ drawdown, y el resultado aguanta fuera de muestra?
 
 ## Respuesta corta (honesta)
 
+**Decisión (2026-12-08):** el autor mantiene **20/50/30** como base de paper por
+máximo CAGR in-sample, aceptando DD objetivo -30 % y stress -40 %. No es live.
+
 **20/50/30 es el mejor in-sample bajo DD ≤ -30 %, pero no es el mejor OOS.**
 El 17,0 % incluye **~4,2 pp de prima de rebalanceo**, no alpha. En 2025-26 el
 trío hizo **8,3 % / Sharpe 0,51**; **SPY hizo 12,5 % / 0,76** y **oro 20,4 % / 0,86**.

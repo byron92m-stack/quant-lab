@@ -21,6 +21,15 @@
 | No hacer market making BTCUSDT | Spread muy inferior a fees retail; es negocio HFT |
 | DCA base + boost solo como acumulación | Mejora vs DCA base, pero es beta/timing; no es edge ni se pasa a paper |
 | Sin live hasta 3-6 meses de paper | El backtest no es suficiente evidencia |
+| Cartera 20/50/30 en paper | Máximo CAGR in-sample con DD ≤ -30 % (17,0 % / 0,93); se acepta OOS 8,3 % / 0,51 y PBO ~0,5-0,6; pesos fijos, paper only |
+
+## 2026-12-08 — Cartera 20/50/30 como base de paper
+
+- Elegida por **máximo CAGR in-sample con DD ≤ -30 %**: 17,0 % / 0,93 / -29,8 %.
+- Riesgo aceptado: OOS 2025-26 8,3 % / 0,51; PBO ~0,5-0,6; **stress -40 %**.
+- Pesos fijos, rebalanceo mensual, **sin re-optimización anual**.
+- Paper only; revisión mensual. Si el DD supera -40 % o el forward no se sostiene,
+  se revisa contra **10/50/40** (holdout 0,76) y **5/50/45** (holdout 0,89).
 
 ## Estrategias oficiales
 

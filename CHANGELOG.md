@@ -1,5 +1,8 @@
 # Changelog
 
+## v0.1.23 — Decisión: 20/50/30 base paper
+- Registrada la elección y el riesgo aceptado (-30 % objetivo, -40 % stress).
+
 ## v0.1.22 — 100 USD por cartera
 - `ALLOCATION_GRID.md`: columnas de valor final de 100 USD full y OOS.
 - Resumen en `PORTFOLIO_RESULTS.md`.
