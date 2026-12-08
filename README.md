@@ -236,9 +236,8 @@ docker compose logs -f freqtrade
 
 Simulador de cartera independiente de Freqtrade: precios públicos (Binance + Yahoo),
 rebalanceo mensual, costos, estado SQLite y heartbeat. Sin claves ni ejecución real.
-El bot corre un **forward limpio de $10.000 desde 2026-12-07**. El dashboard usa
-el **backfill research 2018-2026** como vista principal y añade una tarjeta
-**Forward $10k**; así se ven los 10 años sin mezclar el track nuevo.
+El bot corre un **forward limpio de $10.000 desde 2026-12-07**, separado del
+dashboard. El dashboard muestra solo el **backfill research 2018-2026** (10 años).
 
 ```bash
 make paper-init

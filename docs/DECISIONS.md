@@ -31,8 +31,8 @@
 - Paper only; revisión mensual. Si el DD supera -40 % o el forward no se sostiene,
   se revisa contra **10/50/40** (holdout 0,76) y **5/50/45** (holdout 0,89).
 - **2026-12-08:** el paper se reinicia como **forward limpio de $10.000 desde
-  2026-12-07**. El dashboard muestra el backfill 2018-2026 como research + una
-  tarjeta forward. El backfill se conserva en
+  2026-12-07**. El dashboard muestra el backfill 2018-2026; el forward corre
+  aparte y no se muestra. El backfill se conserva en
   `state/portfolio-paper-backfill-2018-2026.sqlite` (local, ignorado).
 
 ## Estrategias oficiales

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.26 — Dashboard sin tarjeta forward
+- El dashboard vuelve a mostrar solo el backfill research 2018-2026.
+- El forward $10k sigue corriendo, pero no se muestra en el dashboard.
+
 ## v0.1.25 — Dashboard híbrido
 - Vista principal: backfill research 2018-2026 (10 años).
 - Tarjeta separada: forward $10.000 desde 2026-12-07.

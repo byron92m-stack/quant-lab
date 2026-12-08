@@ -83,8 +83,6 @@ def load_source():
     forward = _load_portfolio(config, config["db_path"])
     display = backfill or forward
     if display is not None:
-        display["forward_status"] = forward["status"] if (forward and backfill) else None
-        display["display_kind"] = "backfill" if backfill else "forward"
         return display
 
     # Fallback: backtest preview from the processed panel.
@@ -584,16 +582,12 @@ def build_html(source):
         created = (status.get("created_at") or "")[:10]
         start_year = (status.get("start_date") or "")[:4]
         last_year = (status.get("last_date") or "")[:4]
-        forward_status = source.get("forward_status") or {}
-        forward_since = forward_status.get("start_date") or status.get("start_date") or created
         if mode == "backfill":
             source_label = f"Research backfill {start_year}–{last_year}"
-            track_note = (
-                f"Research backfill {start_year}–{last_year}. El forward $10k "
-                f"corre aparte desde {forward_since}."
-            )
+            track_note = f"Research backfill {start_year}–{last_year}."
             pill_label = "RESEARCH · BACKFILL"
         else:
+            forward_since = status.get("start_date") or created
             source_label = f"Paper forward · desde {forward_since}"
             track_note = f"Forward track desde {forward_since}."
             pill_label = "PAPER · FORWARD"
@@ -642,22 +636,6 @@ def build_html(source):
             f'0/55/45 sin BTC: holdout {pct(policy["no_btc_holdout"]["cagr"],1)} / '
             f'{policy["no_btc_holdout"]["sharpe"]:.2f}. 20/50/30 no es el óptimo OOS.</p>'
         )
-
-    forward = source.get("forward_status")
-    forward_card = ""
-    if forward:
-        forward_days = forward.get("forward_days") or 0
-        forward_card = f"""
-<section class="section card">
-  <div class="card-head"><h2>Forward $10.000</h2><span>desde {forward.get('start_date')} · último cierre {forward.get('last_date')}</span></div>
-  <div class="stat-row">
-    <div class="stat"><div class="l">Equity</div><div class="v">{money(forward.get('equity'))}</div></div>
-    <div class="stat"><div class="l">Retorno</div><div class="v">{pct(forward.get('total_return'))}</div></div>
-    <div class="stat"><div class="l">Días forward</div><div class="v">{forward_days}</div></div>
-    <div class="stat"><div class="l">Cierres</div><div class="v">{forward_days + 1}</div></div>
-  </div>
-  <p class="sub" style="margin:12px 0 0">Track nuevo: CAGR/Sharpe aún no significativos. Los gráficos de arriba son el backfill research 2018-2026.</p>
-</section>"""
 
     allocation_map = """
 <section class="section card">
@@ -769,8 +747,6 @@ def build_html(source):
 
   {truth}
 
-  {forward_card}
-
   {allocation_map}
 
   {research}
@@ -804,7 +780,6 @@ def build_html(source):
         "trades": [] if trades is None or trades.empty else trades.tail(50).to_dict("records"),
         "validation": validation,
         "policy": policy,
-        "forward": source.get("forward_status"),
     }
     return html, data, metrics
 

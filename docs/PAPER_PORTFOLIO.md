@@ -42,8 +42,8 @@ Se acepta OOS 8,3 % / 0,51, PBO ~0,5-0,6 y stress -40 %. Pesos fijos, paper only
   **forward**: track real desde ese cierre.
 - `status.mode` expone `"backfill"` o `"forward"`; `forward_days` cuenta los días
   desde `created_at`.
-- El dashboard muestra el **backfill research 2018-2026** como vista principal
-  (`RESEARCH · BACKFILL`) y una **tarjeta forward $10k**; así no se mezclan.
+- El dashboard muestra el **backfill research 2018-2026** (`RESEARCH · BACKFILL`);
+  el forward $10k corre aparte y **no se muestra** en el dashboard.
 - **Estado actual:** forward limpio de **$10.000 desde 2026-12-07**. El backfill
   2018-2026 se conserva localmente en
   `state/portfolio-paper-backfill-2018-2026.sqlite` (ignorado por Git) y en los
@@ -162,9 +162,9 @@ make dashboard
 
 Genera `docs/dashboard.html` (autocontenido, sin CDN) con equity, drawdown,
 asignación actual vs objetivo, retornos mensuales, últimos trades y la validación
-research. Los gráficos principales son el **backfill research 2018-2026**; una
-tarjeta separada muestra el **forward $10k**. También deja `docs/index.html` como
-redirect para GitHub Pages y `docs/dashboard_data.json` con los mismos números.
+research. El dashboard muestra el **backfill research 2018-2026**; el forward
+$10k corre aparte y no se muestra. También deja `docs/index.html` como redirect
+para GitHub Pages y `docs/dashboard_data.json` con los mismos números.
 
 ## Limitaciones
 
