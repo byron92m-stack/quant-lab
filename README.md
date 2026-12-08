@@ -95,6 +95,7 @@ ni se usan en paper.
 | `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
 | `docs/PORTFOLIO_TEST.md` | Backtest multi-activo |
 | `docs/DCA_10Y.md` | DCA mensual BTC 10 años |
+| `docs/DCA_PORTFOLIOS_10Y.md` | DCA 10 años BTC vs 60/40 vs risk budget |
 | `docs/STRATEGY.md` | Estrategia activa, baseline, protecciones y limitaciones |
 | `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
 | `docs/DATA.md` | Fuentes, cobertura y datos externos |
