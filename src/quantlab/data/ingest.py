@@ -14,7 +14,7 @@ RAW = ROOT / "data/raw"
 PROCESSED = ROOT / "data/processed"
 
 CRYPTO = ["BTCUSDT", "ETHUSDT"]
-ETFS = ["GLD", "SPY", "TLT", "SHY"]
+ETFS = ["GLD", "SPY", "TLT", "SHY", "AAPL"]
 MACRO = ["DFII10", "BAMLH0A0HYM2", "DTWEXBGS", "WALCL"]
 
 

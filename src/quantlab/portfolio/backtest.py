@@ -4,6 +4,15 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+CAPS = {
+    "BTCUSDT": 0.20,
+    "GLD": 0.20,
+    "SPY": 0.30,
+    "TLT": 0.30,
+    "AAPL": 0.10,
+}
+CORE = ["BTCUSDT", "GLD", "SHY", "SPY", "TLT"]
+
 
 @dataclass
 class Result:
@@ -22,31 +31,97 @@ def load_prices(path, assets):
     return pivot[assets]
 
 
-def target_weights(history, method):
+def load_macro(path):
+    frame = pd.read_parquet(path)
+    frame["date"] = pd.to_datetime(frame["date"]).dt.tz_localize(None).dt.normalize()
+    return frame.pivot_table(index="date", columns="series", values="value", aggfunc="last").sort_index()
+
+
+def macro_risk_off(macro):
+    hy = macro.get("BAMLH0A0HYM2")
+    real = macro.get("DFII10")
+    dxy = macro.get("DTWEXBGS")
+    flag = pd.Series(False, index=macro.index)
+    if hy is not None:
+        flag |= hy.diff(20) > 0.50
+    if real is not None:
+        flag |= real.diff(20) > 0.25
+    if dxy is not None:
+        flag |= dxy.pct_change(20) > 0.02
+    return flag
+
+
+def _inverse_vol(history, assets):
+    if len(history) < 60:
+        return pd.Series(1.0 / len(assets), index=assets)
+    vol = history[assets].tail(60).std() * math.sqrt(252)
+    vol = vol.replace(0, np.nan).dropna()
+    if vol.empty:
+        return pd.Series(1.0 / len(assets), index=assets)
+    return (1 / vol) / (1 / vol).sum()
+
+
+def _apply_caps(weights, caps):
+    result = weights.copy()
+    for _ in range(20):
+        capped = result.clip(upper=pd.Series(caps)).fillna(0.0)
+        total = capped.sum()
+        if total <= 0:
+            return capped
+        if total <= 1.0:
+            return capped
+        result = capped / total
+    return result
+
+
+def target_weights(history, columns, method, risk_off=False, satellite="AAPL", sat_weight=0.0):
+    zero = pd.Series(0.0, index=columns)
     if method == "btc":
-        return pd.Series({"BTCUSDT": 1.0, "GLD": 0.0, "SHY": 0.0})
+        zero["BTCUSDT"] = 1.0
+        return zero
+    if method == "60_40":
+        zero["SPY"] = 0.60
+        zero["TLT"] = 0.40
+        return zero
     if method == "equal":
-        return pd.Series({"BTCUSDT": 1 / 3, "GLD": 1 / 3, "SHY": 1 / 3})
-    if method == "btc_gld_cash":
-        return pd.Series({"BTCUSDT": 0.50, "GLD": 0.25, "SHY": 0.25})
-    if method == "inv_vol":
-        if len(history) < 60:
-            return pd.Series({"BTCUSDT": 1 / 3, "GLD": 1 / 3, "SHY": 1 / 3})
-        vol = history.tail(60).std() * math.sqrt(252)
-        vol = vol.replace(0, np.nan).dropna()
-        if vol.empty:
-            return pd.Series({"BTCUSDT": 1 / 3, "GLD": 1 / 3, "SHY": 1 / 3})
-        weights = (1 / vol) / (1 / vol).sum()
-        return weights.reindex(["BTCUSDT", "GLD", "SHY"]).fillna(0.0)
-    raise ValueError(method)
+        present = [asset for asset in CORE if asset in columns]
+        for asset in present:
+            zero[asset] = 1.0 / len(present)
+        return zero
+
+    risky = ["BTCUSDT", "GLD", "SPY", "TLT"]
+    if sat_weight > 0:
+        risky.append(satellite)
+    raw = _inverse_vol(history, risky)
+    if sat_weight > 0:
+        others = [asset for asset in risky if asset != satellite]
+        other = raw[others] / raw[others].sum() * (1 - sat_weight)
+        raw = pd.concat([other, pd.Series({satellite: sat_weight})])
+    raw = _apply_caps(raw, CAPS)
+    total = raw.sum()
+    if total > 1:
+        raw = raw / total
+    if len(history) >= 60:
+        cov = history[risky].tail(60).cov() * 252
+        port_vol = float(np.sqrt(raw.reindex(risky).fillna(0) @ cov @ raw.reindex(risky).fillna(0)))
+        if port_vol > 0:
+            raw = raw * min(1.0, 0.10 / port_vol)
+    if risk_off:
+        raw = raw * 0.50
+    zero.update(raw)
+    zero["SHY"] = max(0.0, 1.0 - float(zero.sum()))
+    return zero
 
 
-def run(prices, method, cost_bps=10.0):
+def run(prices, method, macro_risk=None, cost_bps=10.0, satellite="AAPL", sat_weight=0.0):
     returns = prices.pct_change().dropna()
     dates = returns.index
     months = dates.to_period("M")
     rebalance = set(dates[months != np.roll(months, 1)])
     rebalance.add(dates[0])
+    risk_flags = pd.Series(False, index=prices.index)
+    if macro_risk is not None:
+        risk_flags = macro_risk.reindex(prices.index).ffill().fillna(False).shift(1).fillna(False)
     current = pd.Series(0.0, index=prices.columns)
     out_returns = []
     out_weights = []
@@ -55,8 +130,14 @@ def run(prices, method, cost_bps=10.0):
     for date in dates:
         day_ret = returns.loc[date]
         if date in rebalance:
-            target = target_weights(returns.loc[:date].iloc[:-1], method)
-            target = target.reindex(prices.columns).fillna(0.0)
+            target = target_weights(
+                returns.loc[:date].iloc[:-1],
+                prices.columns,
+                method,
+                risk_off=bool(risk_flags.loc[date]),
+                satellite=satellite,
+                sat_weight=sat_weight,
+            )
             turnover = float((target - current).abs().sum())
             current = target
         else:
@@ -86,18 +167,16 @@ def metrics(returns, name="", weights=None):
     peak = equity.cummax()
     max_dd = float((equity / peak - 1).min())
     roll_12m = equity / equity.shift(252) - 1
-    worst_12m = float(roll_12m.min())
     result = {
         "name": name,
         "cagr": cagr,
         "vol": vol,
         "sharpe": sharpe,
         "max_dd": max_dd,
-        "worst_12m": worst_12m,
+        "worst_12m": float(roll_12m.min()),
         "calmar": cagr / abs(max_dd) if max_dd < 0 else np.nan,
         "final": float(equity.iloc[-1]),
     }
     if weights is not None:
         result["avg_weights"] = {k: float(v) for k, v in weights.mean().items()}
-        result["turnover"] = float(weights.index.size and 0.0)
     return result
