@@ -43,8 +43,8 @@ Published with **GitHub Pages** from `main` / `/docs`.
    OOS winner (PBO, rank, attribution).
 8. **[docs/ALLOCATION_GRID.md](docs/ALLOCATION_GRID.md)** — full 5% grid of
    BTC/GLD/SPY with heatmaps and holdout.
-9. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)**, **[docs/STRATEGY.md](docs/STRATEGY.md)**
-   and **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — crypto bot track and operations.
+9. **[docs/bot/CASE_STUDY.md](docs/bot/CASE_STUDY.md)**, **[docs/bot/STRATEGY.md](docs/bot/STRATEGY.md)**
+   and **[docs/bot/RUNBOOK.md](docs/bot/RUNBOOK.md)** — crypto bot track and operations.
 
 ### Highlighted result
 
@@ -136,68 +136,40 @@ nor used in paper.
 
 | Path | Contents |
 |---|---|
+| `src/quantlab/` | Library: data, portfolio, paper bot, CLI |
+| `research/` | Executable research scripts (not duplicate docs) |
+| `docs/` | Writeups, dashboard, images, research summaries |
+| `docs/bot/` | Freqtrade bot docs |
+| `docs/research/` | Portfolio research docs |
+| `docs/archive/` | Historical research notes |
 | `config/` | Freqtrade configuration (paper/live) |
 | `user_data/strategies/` | Freqtrade strategies |
 | `user_data/data/` | OHLCV downloaded by Freqtrade |
-| `research/` | Baselines and validation harness |
 | `data/external/obm_capa3/` | On-chain series from the `obm` audit (read-only) |
 | `risk/` | Risk rules and documentation |
 | `ops/` | systemd service and operations |
-| `docs/` | Architecture and runbook |
+| `data/`, `state/` | Local data and paper state (ignored by Git) |
 
 ## Documentation
+
+Start here:
 
 | Document | Contents |
 |---|---|
 | `docs/EXECUTIVE_SUMMARY.md` | **Executive summary for employers** |
-| `docs/PORTFOLIO_RESULTS.md` | **Main result in one page (with charts)** |
-| `docs/METHODOLOGY.md` | **Method, metrics and validation** |
-| `docs/SELECTION_BIAS.md` | **PBO, OOS rank and selection bias** |
-| `docs/ALLOCATION_GRID.md` | **5% BTC/GLD/SPY grid + heatmaps** |
-| `docs/PAPER_PORTFOLIO.md` | **20/50/30 portfolio paper bot** |
-| `docs/dashboard.html` | Self-contained HTML dashboard |
+| `docs/PORTFOLIO_RESULTS.md` | **Main result, attribution, and OOS** |
+| `docs/METHODOLOGY.md` | **Data, metrics, and validation** |
+| `docs/SELECTION_BIAS.md` | **PBO, OOS rank, and policy optimum** |
+| `docs/ALLOCATION_GRID.md` | **5% BTC/GLD/SPY grid and heatmaps** |
+| `docs/TRIO_VALIDATION.md` | **Walk-forward, bootstrap, sensitivity** |
+| `docs/PAPER_PORTFOLIO.md` | **Paper portfolio bot** |
 | `docs/ARCHITECTURE.md` | Two tracks and data flow |
-| `docs/CASE_STUDY.md` | Case study of the BTC/Freqtrade track |
-| `docs/TIMEFRAME_TEST.md` | 1d/4h/1h test |
-| `docs/PORTFOLIO_TEST.md` | Multi-asset backtest |
-| `docs/DCA_10Y.md` | 10-year monthly BTC DCA |
-| `docs/DCA_PORTFOLIOS_10Y.md` | 10-year DCA BTC vs 60/40 vs risk budget |
-| `docs/DCA_TRIO.md` | 10-year DCA 20/50/30 vs BTC/gold/SPY |
-| `docs/BTC_ALLOCATION.md` | Optimal BTC weight in the portfolio |
-| `docs/BTC_PAIRS.md` | BTC vs gold, bonds, cash and SPY |
-| `docs/BTC_TRIO.md` | BTC + gold + SPY trio |
-| `docs/TRIO_VALIDATION.md` | Walk-forward, bootstrap and sensitivity of the trio |
-| `docs/STRATEGY.md` | Active strategy, baseline, protections and limitations |
-| `research/README.md` | Baselines, costs, walk-forward, DSR/PBO |
-| `docs/DATA.md` | Sources, coverage and external data |
-| `docs/DATA_PIPELINE.md` | Direct Binance/Yahoo/FRED ETL |
-| `docs/DECISIONS.md` | Decisions and their rationale |
-| `docs/ROADMAP.md` | Alerts, dashboard and pending operations |
-| `docs/DCA_TEST.md` | DCA benchmark vs lump sum |
-| `docs/DONCHIAN_TEST.md` | Donchian entry-sized vs SMA50 |
-| `docs/REGIME_TEST.md` | SMA200/ADX filters on VT7.5 |
-| `docs/DOWNSIDE.md` | Conditional BTC drawdown analysis |
-| `docs/UPSIDE.md` | Conditional BTC rebounds |
-| `docs/DIRECTION.md` | Directional softmax: no skill |
-| `docs/EMA_RSI_TEST.md` | EMA + RSI direction/momentum |
-| `docs/FUNDING_CARRY.md` | Funding/basis carry: research |
-| `docs/VOLUME_PROFILE.md` | Approximate Volume Profile from OHLCV |
-| `docs/SUPPORT_CONFLUENCE.md` | Volume profile + swings + ATR confluence |
-| `docs/ALL_LEVELS.md` | Levels from 0 to max |
-| `docs/LEVEL_PROBABILITIES.md` | Probabilities by level (small sample) |
-| `docs/MONTECARLO.md` | BTC and VT7.5 Monte Carlo |
-| `docs/MONTECARLO_REGIME.md` | Regime-conditional Monte Carlo |
-| `docs/MONTECARLO_SOFT.md` | Soft regime + pooling + 1h |
-| `docs/MONTECARLO_NESTED.md` | Nested bootstrap + historical CIs |
-| `docs/RUIN_LEVERAGE.md` | Ruin and leverage |
-| `docs/TRADE_BOOTSTRAP.md` | VT7.5 trade bootstrap |
-| `docs/STRESS_TEST.md` | VT7.5 stress test by regime |
-| `docs/FUNDING_CARRY_SIM.md` | Funding carry simulation |
-| `docs/FNG_DCA_TEST.md` | DCA with extreme fear/greed |
-| `docs/FNG_DCA_BOOST_TEST.md` | Base DCA + boost on fear |
-| `docs/MARKET_MAKING.md` | Market making: not viable retail |
-| `docs/RUNBOOK.md` | Operations, watchdog, systemd and checklist |
-| `risk/README.md` | Risk rules and protections |
+| `docs/DATA_PIPELINE.md` | ETL, sources, storage |
+| `docs/DECISIONS.md` | Decisions and rationale |
+| `docs/ROADMAP.md` | Next steps |
+| `docs/dashboard.html` | Self-contained HTML dashboard |
+
+Full index: [docs/INDEX.md](docs/INDEX.md) — bot track, portfolio research, and historical archive.
 
 ## Requirements
 
@@ -303,7 +275,7 @@ NUPL/MVRV Z require realized value, which is not in the audit-only copy.
   > 20%, it attempts flatten via the local API, stops the bot and does not restart it. Alerts in
   `state/alerts.jsonl` and optionally Telegram/webhook. Resume after a kill: `make resume`.
 - Live: only after the validation and paper gates; trade-only keys, no withdrawal,
-  IP allowlist, subaccount and 2FA. See `docs/RUNBOOK.md`.
+  IP allowlist, subaccount and 2FA. See `docs/bot/RUNBOOK.md`.
 
 ## Reproducibility
 

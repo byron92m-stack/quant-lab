@@ -184,7 +184,7 @@ make test
 | `docs/METHODOLOGY.md` | Method, metrics and validation |
 | `docs/SELECTION_BIAS.md` | PBO, OOS rank and selection bias |
 | `docs/TRIO_VALIDATION.md` | Walk-forward, bootstrap and sensitivity |
-| `docs/BTC_TRIO.md` | Full grid and frontier |
-| `docs/DCA_TRIO.md` | 10-year DCA |
+| `docs/research/BTC_TRIO.md` | Full grid and frontier |
+| `docs/research/DCA_TRIO.md` | 10-year DCA |
 | `docs/PAPER_PORTFOLIO.md` | Paper bot (backfill + forward) |
 | `docs/EXECUTIVE_SUMMARY.md` | Summary for employers |

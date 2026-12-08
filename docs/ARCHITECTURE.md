@@ -130,7 +130,7 @@ Nothing moves to more risk unless it meets:
 
 - backtest with costs and without look-ahead;
 - walk-forward with an OOS window;
-- comparison against 60/40, 100 % BTC and equal weight;
+- comparison against 60/40, 100% BTC and equal weight;
 - max drawdown within budget;
 - stable paper and tested operations.
 

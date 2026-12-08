@@ -3,6 +3,24 @@
 This directory contains the baselines and the validation harnesses. It does not execute
 orders; it only measures.
 
+**Docs vs research:** `docs/` contains the writeups and results; `research/` contains
+the executable scripts that generate them. They are not duplicate folders. The full
+documentation index is `docs/INDEX.md`.
+
+## Portfolio research scripts
+
+| Script | Generates |
+|---|---|
+| `src/quantlab/cli/portfolio.py` | `docs/PORTFOLIO_RESULTS.md` |
+| `btc_trio.py` | `docs/research/BTC_TRIO.md` |
+| `validate_trio.py` | `docs/TRIO_VALIDATION.md` |
+| `attribution.py` | `docs/PORTFOLIO_RESULTS.md` |
+| `pbo_trio.py` | `docs/SELECTION_BIAS.md` |
+| `policy_optimum.py` | `docs/SELECTION_BIAS.md` |
+| `allocation_grid.py` | `docs/ALLOCATION_GRID.md` |
+| `dca_trio.py` | `docs/research/DCA_TRIO.md` |
+| `make_charts.py` / `make_dashboard.py` | `docs/dashboard.html` |
+
 ## Files
 
 | File | What it does |
@@ -40,7 +58,7 @@ starts on 2017-08-17; there is no 2016 from Binance. The on-chain holdout ends o
 - Anchored walk-forward with 5 folds.
 - DSR with N = 22 configurations.
 - PBO/CSCV with 8 blocks.
-- `oos_last` is the last 20 % of the same sample; **it is not a real holdout**.
+- `oos_last` is the last 20% of the same sample; **it is not a real holdout**.
 
 `validate_entry.py` (aligned with the strategy):
 
@@ -54,11 +72,11 @@ starts on 2017-08-17; there is no 2016 from Binance. The on-chain holdout ends o
 
 | Variant | Train Sharpe | Train max DD | Holdout Sharpe | Holdout ann_log | Holdout max DD |
 |---|---:|---:|---:|---:|---:|
-| SMA50_VT10 | 1.207 | -20.1 % | 0.507 | 0.045 | -9.7 % |
-| + CDD filter | 1.215 | -20.0 % | 0.529 | 0.047 | -9.4 % |
-| + Fees filter | 1.205 | -19.9 % | 0.507 | 0.045 | -9.7 % |
-| + CDD size | 1.190 | -18.5 % | 0.424 | 0.036 | -9.9 % |
-| + Hashrate filter | 1.198 | -20.2 % | 0.593 | 0.052 | -8.2 % |
+| SMA50_VT10 | 1.207 | -20.1% | 0.507 | 0.045 | -9.7% |
+| + CDD filter | 1.215 | -20.0% | 0.529 | 0.047 | -9.4% |
+| + Fees filter | 1.205 | -19.9% | 0.507 | 0.045 | -9.7% |
+| + CDD size | 1.190 | -18.5% | 0.424 | 0.036 | -9.9% |
+| + Hashrate filter | 1.198 | -20.2% | 0.593 | 0.052 | -8.2% |
 
 On-chain family PBO: **0.900**. No material improvement; not promoting.
 
@@ -68,11 +86,11 @@ On-chain family PBO: **0.900**. No material improvement; not promoting.
 
 | Variant | Train Sharpe | Train max DD | Holdout Sharpe | Holdout max DD | Verdict |
 |---|---:|---:|---:|---:|---|
-| SMA50_VT10 | 1.207 | -20.1 % | 0.507 | -9.7 % | ok, borderline |
-| SMA50_VT7.5 | 1.185 | -15.7 % | 0.513 | -7.4 % | ok |
-| SMA50_VT5 | 1.154 | -11.2 % | 0.518 | -5.0 % | weak (t 3.135 < 3.144) |
+| SMA50_VT10 | 1.207 | -20.1% | 0.507 | -9.7% | ok, borderline |
+| SMA50_VT7.5 | 1.185 | -15.7% | 0.513 | -7.4% | ok |
+| SMA50_VT5 | 1.154 | -11.2% | 0.518 | -5.0% | weak (t 3.135 < 3.144) |
 
-Family PBO: **0.371**. `VT7.5` is the best trade-off: it enters the 15-20 %
+Family PBO: **0.371**. `VT7.5` is the best trade-off: it enters the 15-20%
 budget and keeps the holdout Sharpe. `VT5` is too conservative (it does not pass the
 t-hurdle). `VT10` is borderline. Paper uses VT7.5 since 2026-11-13.
 
@@ -80,31 +98,31 @@ t-hurdle). `VT10` is borderline. Paper uses VT7.5 since 2026-11-13.
 
 | Strategy | Net Sharpe | Max DD | DSR | Last OOS | Verdict |
 |---|---:|---:|---:|---:|---|
-| SMA50_VT10 | 1.321 | -14.6 % | 0.973 | 0.264 | ok |
-| SMA50_VT15 | 1.303 | -21.1 % | 0.969 | 0.245 | ok |
-| SMA50_VT20 | 1.286 | -27.3 % | 0.964 | 0.227 | ok |
-| DONCH20_VT20 | 0.986 | -28.5 % | 0.797 | -0.764 | weak |
+| SMA50_VT10 | 1.321 | -14.6% | 0.973 | 0.264 | ok |
+| SMA50_VT15 | 1.303 | -21.1% | 0.969 | 0.245 | ok |
+| SMA50_VT20 | 1.286 | -27.3% | 0.964 | 0.227 | ok |
+| DONCH20_VT20 | 0.986 | -28.5% | 0.797 | -0.764 | weak |
 
 These results are from the variant with daily exposure, **not** from the strategy
-implemented in paper. The aligned harness shows more drawdown (-20.1 % train).
+implemented in paper. The aligned harness shows more drawdown (-20.1% train).
 
 ## Regime filters
 
 `validate_regime.py` tests SMA50_VT7.5 with SMA200 and ADX25 filters from 2018-03-05.
 The filters lower drawdown but worsen holdout; PBO 1.000. None is
-promoted. Details in `docs/REGIME_TEST.md`.
+promoted. Details in `docs/archive/REGIME_TEST.md`.
 
 ## Donchian entry-sized
 
 `validate_donchian.py` compares Donchian 20 + VT7.5/10 against SMA50_VT7.5, with
 metrics from 2017-10-16 to 2026-11-12. Donchian loses on holdout; the SMA50
-control remains better. Details in `docs/DONCHIAN_TEST.md`.
+control remains better. Details in `docs/archive/DONCHIAN_TEST.md`.
 
 ## DCA benchmark
 
 `dca.py` compares lump sum, weekly/monthly DCA and variants with SMA200. In 2017-2026
-lump sum wins (ROI 1,566 % vs 370 %), but DCA reduces the max drawdown (-68 % vs
--83 %). It is accumulation, not alpha. Details in `docs/DCA_TEST.md`.
+lump sum wins (ROI 1,566% vs 370%), but DCA reduces the max drawdown (-68% vs
+-83%). It is accumulation, not alpha. Details in `docs/archive/DCA_TEST.md`.
 
 ## On-chain
 

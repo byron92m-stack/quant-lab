@@ -3,7 +3,7 @@
 There are **two data tracks**:
 
 - **Research / portfolio:** direct ETL (Binance + Yahoo + FRED) → Parquet + manifests.
-- **Crypto bot:** Freqtrade `download-data` → feather (see `docs/DATA.md`).
+- **Crypto bot:** Freqtrade `download-data` → feather (see `docs/bot/DATA.md`).
 
 This document covers the research track. OpenBB is not used as a main dependency.
 
@@ -142,4 +142,4 @@ date, value, series
 ## Freqtrade track
 
 The crypto bot uses another path (`user_data/data/binance/*.feather`) and another command
-(`make download`). Details in `docs/DATA.md`.
+(`make download`). Details in `docs/bot/DATA.md`.

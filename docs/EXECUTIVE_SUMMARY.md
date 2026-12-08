@@ -20,7 +20,7 @@ and how to know whether the result holds out-of-sample instead of being overfitt
 | Layer | What it does | Where |
 |---|---|---|
 | ETL | Binance + Yahoo + FRED → Parquet + verified manifests | `src/quantlab/data/`, `docs/DATA_PIPELINE.md` |
-| Research | Pairs, trio, frontier, DCA, walk-forward, bootstrap, PBO | `research/`, `docs/BTC_TRIO.md`, `docs/TRIO_VALIDATION.md` |
+| Research | Pairs, trio, frontier, DCA, walk-forward, bootstrap, PBO | `research/`, `docs/research/BTC_TRIO.md`, `docs/TRIO_VALIDATION.md` |
 | Portfolio engine | Weights, rebalancing, costs, metrics | `src/quantlab/portfolio/backtest.py` |
 | Paper bot | 20/50/30 account in SQLite, monthly rebalancing, heartbeat | `src/quantlab/portfolio/paper.py`, `docs/PAPER_PORTFOLIO.md` |
 | Dashboard | Self-contained HTML with equity, DD, heatmap, trades and honest reading | `docs/dashboard.html` |

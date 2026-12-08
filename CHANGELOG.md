@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.29 — Docs structure and numeric normalization
+- Docs split into core, `bot/`, `research/`, and `archive/`; `docs/INDEX.md` added.
+- README documentation table curated; `docs/` vs `research/` clarified.
+- Historical docs normalized to US number formatting.
+
 ## v0.1.28 — English translation
 - Docs, dashboard, charts, CLI strings, comments, and docstrings translated to English.
 - Employer-facing docs use US number formatting; historical research docs keep their original values.

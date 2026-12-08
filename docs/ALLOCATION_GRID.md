@@ -1,4 +1,4 @@
-# Allocation grid — BTC / GLD / SPY (5 % steps)
+# Allocation grid — BTC / GLD / SPY (5% steps)
 
 Period: 2018-01-02 → 2026-12-07 · monthly rebalance · 10 bps.
 SPY = 100 − BTC − GLD. Holdout = 2025-2026.
@@ -7,7 +7,7 @@ SPY = 100 − BTC − GLD. Holdout = 2025-2026.
 
 - **Full:** 100 USD on 2018-01-02 → final value on 2026-12-07.
 - **OOS:** 100 USD on 2025-01-02 → final value on 2026-12-07.
-- This is not DCA: for 100 USD/month see `docs/DCA_TRIO.md`.
+- This is not DCA: for 100 USD/month see `docs/research/DCA_TRIO.md`.
 
 ## Minimum achievable DD
 
