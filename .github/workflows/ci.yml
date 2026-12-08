@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Compile Python sources
+        run: python3 -m compileall -q src research ops
       - name: Prepare local env
         run: cp .env.example .env
       - name: Validate compose
@@ -16,4 +18,4 @@ jobs:
       - name: Watchdog tests
         run: python3 ops/test_watchdog.py -v
       - name: Research tests in pinned image
-        run: docker compose run --rm research python -m unittest discover -s /freqtrade/tests -v
+        run: docker compose run --rm research -m unittest discover -s /freqtrade/tests -v

@@ -4,6 +4,24 @@ Laboratorio de investigación sistemática para BTC/USDT, construido sobre Freqt
 Alcance: spot, 1d, long/flat, una posición, sin apalancamiento. El objetivo no es
 “un bot que gana”, sino **construir, validar y descartar estrategias sin autoengaño**.
 
+## Cómo leer este repo (2 minutos)
+
+1. **[docs/PORTFOLIO_RESULTS.md](docs/PORTFOLIO_RESULTS.md)** — resultado principal:
+   cartera 20/50/30, gráficos, DCA y validación en una página.
+2. **[docs/TRIO_VALIDATION.md](docs/TRIO_VALIDATION.md)** — walk-forward, bootstrap
+   y sensibilidad.
+3. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)** — resumen del proyecto.
+4. **[docs/STRATEGY.md](docs/STRATEGY.md)** y **[docs/RUNBOOK.md](docs/RUNBOOK.md)** —
+   estrategia en paper y operación.
+
+### Resultado destacado
+
+**20 % BTC / 50 % GLD / 30 % SPY**, rebalanceo mensual: **17,0 % CAGR, Sharpe 0,93,
+max DD -29,8 %** (2018-2026). En DCA a 10 años: **12.100 → 34.003 USD, XIRR 19,7 %,
+DD de cuenta -24,4 %**. Validado con rolling windows, bootstrap y walk-forward.
+El holdout 2025-26 rinde 8,3 % y el bootstrap avisa de que el -30 % puede ser -40 %.
+Todo demo, sin live ni claves.
+
 ## Objetivo
 
 Construir un **laboratorio quant reproducible para BTC** que permita:
@@ -61,6 +79,7 @@ flowchart LR
 
 | Línea | Resultado |
 |---|---|
+| Cartera 20/50/30 | Full +17,0 % CAGR, Sharpe 0,93, DD -29,8 %; DCA 12.100→34.003, XIRR 19,7 % (`docs/PORTFOLIO_RESULTS.md`) |
 | VT7.5 paper | Full +15,1 % CAGR, DD -15,7 %; stress 2018/2020/2022 con DD ≤15,7 % |
 | Trade bootstrap | Histórico +300,8 %/DD -8,1 %; DD p5 -24,8 %, racha p95 21 |
 | Ruina/apalancamiento | BTC 2x: 20 % ruina a 1 año; VT7.5 10x: DD>50 % en 74 % |
@@ -90,6 +109,7 @@ ni se usan en paper.
 
 | Documento | Contenido |
 |---|---|
+| `docs/PORTFOLIO_RESULTS.md` | **Resultado principal en una página (con gráficos)** |
 | `docs/ARCHITECTURE.md` | Capas y frontera con `obm` |
 | `docs/CASE_STUDY.md` | Resumen de una página para portfolio |
 | `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
@@ -226,6 +246,7 @@ NUPL/MVRV Z requieren realized value, que no está en la copia audit-only.
 - `.env.example` sin secretos; `.env` local está ignorado.
 - Datos crudos, DBs, logs y backtests no se versionan.
 - `make test-watchdog` y `make test` validan piezas críticas.
+- `make charts` regenera `docs/img/` (instala matplotlib en el contenedor; el panel DCA usa Yahoo).
 - Los resultados están en `docs/` y los scripts en `research/`.
 
 ## Limitaciones

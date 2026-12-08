@@ -48,4 +48,5 @@ services:
       - ./research:/freqtrade/research
       - ./src:/freqtrade/src:ro
       - ./data:/freqtrade/data
+      - ./docs:/freqtrade/docs
       - ./tests:/freqtrade/tests:ro

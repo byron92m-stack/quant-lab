@@ -1,0 +1,3 @@
+# Only needed to regenerate docs/img/ charts.
+# The research image already ships pandas, numpy and scipy.
+matplotlib>=3.8
