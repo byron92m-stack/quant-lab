@@ -9,5 +9,6 @@
   "cost_bps": 10.0,
   "start_date": "2026-12-07",
   "db_path": "state/portfolio-paper.sqlite",
+  "backfill_db_path": "state/portfolio-paper-backfill-2018-2026.sqlite",
   "max_stale_days": 5
 }

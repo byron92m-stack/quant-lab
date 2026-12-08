@@ -108,8 +108,8 @@ en `docs/ALLOCATION_GRID.md`.
 - El 17 % depende del inicio: con datos desde 2017-08, ~20,5 %.
 - El -30 % puede ser -40 % en una secuencia mala (bootstrap).
 - Sin impuestos, sin slippage real, sin order book.
-- El dashboard live es un **forward limpio de $10.000 desde 2026-12-07**; el
-  backfill 2018-2026 queda como research.
+- El bot corre un **forward de $10.000 desde 2026-12-07**; el dashboard muestra
+  el backfill research 2018-2026 + una tarjeta forward.
 - No hay alpha direccional; es asignación de activos y gestión de riesgo.
 
 ## 7. Dónde mirar

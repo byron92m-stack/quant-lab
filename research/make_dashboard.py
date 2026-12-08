@@ -42,33 +42,50 @@ MAX_POINTS = 640
 # --------------------------------------------------------------------------- data
 def _config():
     config = load_config(CONFIG_PATH)
-    db = Path(config["db_path"])
-    if not db.is_absolute():
-        config["db_path"] = str(ROOT / db)
+    for key, default in (
+        ("db_path", "state/portfolio-paper.sqlite"),
+        ("backfill_db_path", "state/portfolio-paper-backfill-2018-2026.sqlite"),
+    ):
+        path = Path(config.get(key, default))
+        config[key] = str(path if path.is_absolute() else ROOT / path)
     return config
+
+
+def _load_portfolio(config, db_path):
+    db = Path(db_path)
+    if not db.exists():
+        return None
+    local = dict(config)
+    local["db_path"] = str(db)
+    portfolio = PaperPortfolio.from_config(local)
+    try:
+        if not portfolio.initialized():
+            return None
+        history = portfolio.history()
+        if history.empty:
+            return None
+        status = portfolio.status()
+        return {
+            "source": "paper",
+            "config": local,
+            "status": status,
+            "equity": history["equity"].astype(float),
+            "trades": portfolio.trades(),
+            "initial": float(status["initial_cash"]),
+        }
+    finally:
+        portfolio.close()
 
 
 def load_source():
     config = _config()
-    db = Path(config["db_path"])
-    if db.exists():
-        portfolio = PaperPortfolio.from_config(config)
-        try:
-            if portfolio.initialized():
-                history = portfolio.history()
-                if not history.empty:
-                    status = portfolio.status()
-                    trades = portfolio.trades()
-                    return {
-                        "source": "paper",
-                        "config": config,
-                        "status": status,
-                        "equity": history["equity"].astype(float),
-                        "trades": trades,
-                        "initial": float(status["initial_cash"]),
-                    }
-        finally:
-            portfolio.close()
+    backfill = _load_portfolio(config, config["backfill_db_path"])
+    forward = _load_portfolio(config, config["db_path"])
+    display = backfill or forward
+    if display is not None:
+        display["forward_status"] = forward["status"] if (forward and backfill) else None
+        display["display_kind"] = "backfill" if backfill else "forward"
+        return display
 
     # Fallback: backtest preview from the processed panel.
     prices = load_prices(str(ROOT / "data/processed/prices_daily.parquet"), ["BTCUSDT", "GLD", "SPY", "TLT"])
@@ -95,6 +112,8 @@ def load_source():
         "equity": equity,
         "trades": pd.DataFrame(),
         "initial": initial,
+        "forward_status": None,
+        "display_kind": "backtest",
     }
 
 
@@ -565,15 +584,16 @@ def build_html(source):
         created = (status.get("created_at") or "")[:10]
         start_year = (status.get("start_date") or "")[:4]
         last_year = (status.get("last_date") or "")[:4]
+        forward_status = source.get("forward_status") or {}
+        forward_since = forward_status.get("start_date") or status.get("start_date") or created
         if mode == "backfill":
-            source_label = f"Backfill {start_year}–{last_year} · forward desde {created}"
+            source_label = f"Research backfill {start_year}–{last_year}"
             track_note = (
-                f"Backfill {start_year}–{last_year}; forward track desde {created}. "
-                "El track forward real empieza en esa fecha."
+                f"Research backfill {start_year}–{last_year}. El forward $10k "
+                f"corre aparte desde {forward_since}."
             )
-            pill_label = "PAPER · BACKFILL"
+            pill_label = "RESEARCH · BACKFILL"
         else:
-            forward_since = status.get("start_date") or created
             source_label = f"Paper forward · desde {forward_since}"
             track_note = f"Forward track desde {forward_since}."
             pill_label = "PAPER · FORWARD"
@@ -622,6 +642,22 @@ def build_html(source):
             f'0/55/45 sin BTC: holdout {pct(policy["no_btc_holdout"]["cagr"],1)} / '
             f'{policy["no_btc_holdout"]["sharpe"]:.2f}. 20/50/30 no es el óptimo OOS.</p>'
         )
+
+    forward = source.get("forward_status")
+    forward_card = ""
+    if forward:
+        forward_days = forward.get("forward_days") or 0
+        forward_card = f"""
+<section class="section card">
+  <div class="card-head"><h2>Forward $10.000</h2><span>desde {forward.get('start_date')} · último cierre {forward.get('last_date')}</span></div>
+  <div class="stat-row">
+    <div class="stat"><div class="l">Equity</div><div class="v">{money(forward.get('equity'))}</div></div>
+    <div class="stat"><div class="l">Retorno</div><div class="v">{pct(forward.get('total_return'))}</div></div>
+    <div class="stat"><div class="l">Días forward</div><div class="v">{forward_days}</div></div>
+    <div class="stat"><div class="l">Cierres</div><div class="v">{forward_days + 1}</div></div>
+  </div>
+  <p class="sub" style="margin:12px 0 0">Track nuevo: CAGR/Sharpe aún no significativos. Los gráficos de arriba son el backfill research 2018-2026.</p>
+</section>"""
 
     allocation_map = """
 <section class="section card">
@@ -733,6 +769,8 @@ def build_html(source):
 
   {truth}
 
+  {forward_card}
+
   {allocation_map}
 
   {research}
@@ -766,6 +804,7 @@ def build_html(source):
         "trades": [] if trades is None or trades.empty else trades.tail(50).to_dict("records"),
         "validation": validation,
         "policy": policy,
+        "forward": source.get("forward_status"),
     }
     return html, data, metrics
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.25 — Dashboard híbrido
+- Vista principal: backfill research 2018-2026 (10 años).
+- Tarjeta separada: forward $10.000 desde 2026-12-07.
+
 ## v0.1.24 — Forward limpio $10.000
 - Paper reiniciado como forward desde 2026-12-07 con $10.000.
 - Dashboard `PAPER · FORWARD`, estado vacío explícito y backfill preservado.
