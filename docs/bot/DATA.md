@@ -45,7 +45,7 @@ official learning strategies.
 
 `data/external/obm_capa3/` contains the 23 daily series of the OBM audit:
 
-- Source: `<obm>/capa3`, commit `3efb1e0`
+- Source: external OBM audit, commit `3efb1e0`
 - Coverage: 2009-01-03 → 2026-10-08
 - Integrity: `SHA256SUMS`
 - Current use: `research/onchain.py` computes CDD/fees/hashrate z30; not used in paper

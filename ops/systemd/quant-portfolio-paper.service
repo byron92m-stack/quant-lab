@@ -1,3 +1,4 @@
+# Adjust /opt/quant and User=quant to your deployment.
 [Unit]
 Description=Quant 20/50/30 paper portfolio (daily close)
 After=docker.service

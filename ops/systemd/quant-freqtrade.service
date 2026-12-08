@@ -1,3 +1,4 @@
+# Adjust /opt/quant to your deployment path.
 [Unit]
 Description=Quant BTC Freqtrade paper trading
 After=docker.service

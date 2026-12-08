@@ -18,7 +18,7 @@ Respond in English. Be adversarial, specific and evidence-based.
 ## 1. Context
 
 - Project: local systematic BTC/USDT trading lab.
-- Path: `/opt/quant`
+- Path: `<repo>`
 - Status: **paper trading**, not live.
 - Owner's goal: trade BTC like a systematic quant desk, with honest
   validation and controlled risk.
@@ -218,7 +218,7 @@ all negative (-23% to -68%, drawdowns 34-74%). They are isolated in
 
 ## 8. Audit rules
 
-- **Do not modify** `/opt/quant` nor `<obm>` nor `<bitcoin-node>`.
+- **Do not modify** `<repo>` nor `<obm>` nor `<bitcoin-node>`.
 - **Do not** make commits, install packages, change systemd, change Docker.
 - **Do not** run `make backtest`, `make validate`, `ops/watchdog.py`,
   `docker compose up/down/restart`, `systemctl start/stop`, `freqtrade trade`,

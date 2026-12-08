@@ -14,7 +14,7 @@ import urllib.request
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-ROOT = Path("/opt/quant")
+ROOT = Path(os.environ.get("QUANT_ROOT", Path(__file__).resolve().parents[1]))
 LOG = ROOT / "user_data/logs/freqtrade.log"
 STATE = ROOT / "state/watchdog.json"
 KILLED = ROOT / "state/killed"

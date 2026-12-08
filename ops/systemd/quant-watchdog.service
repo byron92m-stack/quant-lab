@@ -1,3 +1,4 @@
+# Adjust /opt/quant and User=quant to your deployment.
 [Unit]
 Description=Quant Freqtrade watchdog
 After=quant-freqtrade.service docker.service

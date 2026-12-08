@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.30 — Security review and path sanitization
+- Removed local filesystem paths and usernames from docs, systemd units, and watchdog.
+- Translated the remaining data READMEs.
+- Verified: no secrets, tokens, keys, `.env`, databases, or raw data in the repo or history.
+
 ## v0.1.29 — Docs structure and numeric normalization
 - Docs split into core, `bot/`, `research/`, and `archive/`; `docs/INDEX.md` added.
 - README documentation table curated; `docs/` vs `research/` clarified.

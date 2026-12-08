@@ -269,7 +269,7 @@ installed in this phase.
 ## External data
 
 `data/external/obm_capa3/` contains the 23 daily series from the OBM audit,
-copied from `<obm>/capa3` at commit `3efb1e0`. `research/onchain.py`
+copied from the external OBM audit at commit `3efb1e0`. `research/onchain.py`
 computes CDD/fees/hashrate z30 point-in-time for research; they are not used in paper.
 NUPL/MVRV Z require realized value, which is not in the audit-only copy.
 

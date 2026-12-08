@@ -1,22 +1,21 @@
-# Datos externos
+# External data
 
-`obm_capa3/` contiene una copia de las 23 series diarias de la auditoría
-Open Bitcoin Metrics (OBM) generadas por `<obm>` en el commit
-`3efb1e0`.
+`obm_capa3/` contains a copy of the 23 daily series from the Open Bitcoin Metrics
+(OBM) audit at commit `3efb1e0`.
 
-- Fuente: `<obm>/capa3`
-- Cobertura: 2009-01-03 a 2026-10-08
-- Formato: CSV diario, esquema OBM
-- Uso actual: ninguno; el laboratorio es precio/TA
-- Uso previsto: features on-chain para una fase posterior
-- Integridad: `SHA256SUMS` cubre la copia local
-- `MANIFEST.sha256` y `VALIDATION.md` se conservan como procedencia de la auditoría
+- Source: external OBM audit (read-only)
+- Coverage: 2009-01-03 to 2026-10-08
+- Format: daily CSV, OBM schema
+- Current use: none; the lab is price/TA
+- Planned use: on-chain features in a later phase
+- Integrity: `SHA256SUMS` covers the local copy
+- `MANIFEST.sha256` and `VALIDATION.md` are kept as audit provenance
 
-Para refrescar la copia después de actualizar `obm`:
+To refresh after updating OBM:
 
 ```bash
-cp <obm>/capa3/*.csv /opt/quant/data/external/obm_capa3/
-cd /opt/quant/data/external/obm_capa3
+cp "$OBM_CAPA3"/*.csv data/external/obm_capa3/
+cd data/external/obm_capa3
 sha256sum *.csv VALIDATION.md > SHA256SUMS
 sha256sum -c SHA256SUMS
 ```

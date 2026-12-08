@@ -1,16 +1,16 @@
 # Data
 
-Los datos crudos y procesados no se versionan.
+Raw and processed data are not versioned.
 
-- `raw/`: descargas originales.
-- `processed/`: paneles Parquet listos para research.
-- `catalog/manifests/`: fuente, fecha, filas, checksum.
-- `external/`: F&G, funding y otros datos externos (gitignored).
+- `raw/`: original downloads.
+- `processed/`: Parquet panels ready for research.
+- `catalog/manifests/`: source, date, rows, checksum.
+- `external/`: F&G, funding, and other external data (gitignored).
 
-Generar:
+Generate:
 
 ```bash
 make ingest-data
 ```
 
-Ver `docs/DATA_PIPELINE.md`.
+See `docs/DATA_PIPELINE.md`.
