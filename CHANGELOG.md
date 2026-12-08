@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.20 — Remediación de auditoría externa
+- Manifests en `data/catalog/manifests` con verificación (`make verify-data`).
+- FRED: User-Agent por defecto, 3 reintentos y warning de cobertura.
+- Ventana de research fijada en `quantlab/config.py`; CLI y scripts filtran a 2018.
+- Atribución rebalanceo vs buy & hold y reality check OOS (`make attribution`).
+- PBO CSCV y rank OOS (`make pbo-trio`); 20/50/30 no es el ganador OOS.
+- Dashboard: etiqueta backfill/forward y sección "Lectura honesta".
+
 ## v0.1.19 — Publicación en GitHub
 - Repo público `byron92m-stack/quant-lab`, GitHub Pages live y CI verde.
 - README con dashboard live, badges, topics y enlaces de presentación.

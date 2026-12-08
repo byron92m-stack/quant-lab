@@ -44,6 +44,27 @@ drawdown, y el resultado aguanta fuera de muestra?
   rebalancea al cierre del primer día común del mes. Por eso puede diferir
   ligeramente del backtest.
 
+### 3.1 Ventana de research
+
+La ventana está fijada en `src/quantlab/config.py` (`RESEARCH_START = "2018-01-01"`),
+no en el flag de ingesta. Así, cambiar `make ingest-data --start` no cambia el
+resultado headline.
+
+¿Por qué 2018? Es el primer año completo tras el bull de BTC de 2017 y el inicio
+del ETL directo; evita que un solo año excepcional domine la conclusión. Es una
+**elección metodológica**, no un dato objetivo. Sensibilidad:
+
+| Inicio | CAGR 20/50/30 |
+|---|---:|
+| 2017-08 (auditoría externa) | ~20,5 % |
+| **2018-01** | **17,0 %** |
+| 2019-01 | 23,1 % |
+| 2020-01 | 20,9 % |
+| 2021-01 | 14,4 % |
+
+El resultado depende del inicio; por eso se reporta la ventana y la sensibilidad,
+y no se presenta el 17 % como una constante.
+
 ## 4. Métricas
 
 Con `E_t` la equity y `r_t` el retorno diario:
@@ -59,6 +80,18 @@ Con `E_t` la equity y `r_t` el retorno diario:
 
 El Sharpe es **diario anualizado**, no mensual. No se resta la tasa libre de riesgo;
 es un Sharpe relativo para comparar carteras, no un exceso absoluto.
+
+### 4.1 Atribución: rebalanceo vs buy & hold
+
+| Cartera | CAGR | Sharpe | Max DD |
+|---|---:|---:|---:|
+| 20/50/30 rebalanceado | 17,0 % | 0,93 | -29,8 % |
+| 20/50/30 buy & hold | 12,9 % | 0,69 | -39,7 % |
+| 20/50/30 sin costos | 17,1 % | 0,94 | -29,7 % |
+
+La diferencia (**+4,2 pp de CAGR, +0,24 Sharpe, +9,9 pp de DD**) es prima de
+rebalanceo/diversificación, no alpha. Los costos explican solo 0,09 pp.
+Script: `research/attribution.py`, `make attribution`.
 
 ## 5. Protocolo de validación
 
@@ -103,16 +136,46 @@ El resultado se considera frágil si:
 - el bootstrap muestra una cola de DD inaceptable;
 - la reselección anual no bate a los pesos fijos.
 
+### 5.6 Sesgo de selección (PBO)
+
+- El grid tiene **231 carteras**; 20/50/30 es el argmax con DD ≤ -30 % en train.
+- **PBO CSCV**: 0,60 (S=6), 0,50 (S=8), 0,55 (S=10). Es alto.
+- **20/50/30 queda 81º/231** por Sharpe OOS.
+- El mejor Sharpe de train es **10/55/35**, con holdout **13,2 % / 0,76 / -23,3 %**
+  (rank 38/231), mejor que 20/50/30.
+- Conclusión: 20/50/30 es un candidato in-sample, no un ganador OOS. Para una base
+  robusta, 5/50/45 o 10/50/40. Detalle: `docs/SELECTION_BIAS.md`.
+
+### 5.7 Óptimo por política
+
+El 12,9 % es buy & hold 20/50/30, no una caída del 17 % rebalanceado. Al separar
+políticas:
+
+| Política | Objetivo | Cartera | CAGR | Sharpe | DD | Holdout |
+|---|---|---|---:|---:|---:|---:|
+| Buy & hold | Max CAGR DD ≤ 30 % | 5/15/80 | 13,2 % | 0,80 | -29,3 % | 0,58 |
+| Buy & hold | Max Sharpe | 0/55/45 | 12,7 % | 0,94 | -21,7 % | 0,93 |
+| Rebalanceado | Max CAGR DD ≤ 30 % | 20/50/30 | 17,0 % | 0,93 | -29,8 % | 0,51 |
+| Rebalanceado | Max Sharpe | 5/50/45 | 14,4 % | 1,02 | -20,8 % | 0,89 |
+| Rebalanceado | Max Sharpe sin BTC | 0/55/45 | 13,2 % | 0,98 | -20,8 % | 1,01 |
+
+Script: `research/policy_optimum.py`, `make policy-optimum`.
+
 ## 6. Decisiones y descartes
 
 - **Macro overlay** (HY OAS +50 bp/20d, real yield +25 bp/20d, DXY +2 %/20d):
-  reduce DD (-19 % vs -21 %) pero también retorno/Sharpe y marca 994 de 2.245 días
-  risk-off. **No adoptado** sin más validación.
+  reduce DD (-19 % vs -21 %) pero también retorno/Sharpe. **No adoptado** sin más
+  validación. La serie pública `BAMLH0A0HYM2` de FRED solo cubre desde 2023-12, así
+  que la pata de HY OAS es parcial y el número de días risk-off cambia (387 en la
+  corrida actual, no 994). El overlay es exploratorio, no una señal de producción.
 - **TLT** no funcionó en la muestra (CAGR -2 %, DD -48 % por el shock de tasas 2022).
 - **AAPL** como satélite 5-10 % mejora Sharpe, pero añade concentración y earnings
   risk; no se usa en la cartera base.
 - **Más de 20-25 % BTC** sube el DD más rápido que el CAGR; el pico de CAGR está en
   50-55 % BTC pero con DD -54 % y holdout negativo.
+- **20/50/30** es el máximo CAGR in-sample con DD ≤ -30 % para la política
+  rebalanceada, no el máximo Sharpe ni el mejor OOS. **5/50/45** y **10/50/40**
+  son mejores bases robustas; 20/50/30 queda como candidato in-sample.
 
 ## 7. Limitaciones
 
@@ -121,7 +184,10 @@ El resultado se considera frágil si:
 - FRED entrega dato revisado, no vintage point-in-time.
 - BTC cotiza 24/7; los ETFs tienen feriados y horarios distintos.
 - El paper bot usa T+1 y no conoce festivos: el "primer día hábil" es aproximado.
+- El `paper bot` actual es un **backfill** 2018-2026; el track forward real empieza
+  en la fecha de creación de la cuenta.
 - El -30 % es un resultado de la muestra, no una garantía.
+- PBO ~0,5-0,6: la selección de pesos no es robusta fuera de muestra.
 
 ## 8. Reproducir
 
@@ -130,6 +196,9 @@ make ingest-data        # datos públicos a Parquet + manifests
 make portfolio-backtest # cartera multi-activo
 make btc-trio           # grid del trío
 make validate-trio      # walk-forward + bootstrap + sensibilidad
+make attribution        # rebalanceo vs buy & hold + OOS
+make pbo-trio           # PBO / rank de selección
+make policy-optimum     # óptimo buy & hold vs rebalanceado
 make dca-trio           # DCA 10 años
 make charts             # gráficos de docs/img/
 make paper-run          # paper bot al día

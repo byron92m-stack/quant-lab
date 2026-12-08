@@ -58,9 +58,19 @@ data/
 ```
 
 - **Parquet** para columnas y compresión.
-- **Manifests** con fuente, fecha, filas, rango y checksum.
+- **Manifests** en `data/catalog/manifests` con fuente, fecha, filas, rango y checksum.
 - `data/raw`, `processed` y `catalog` están gitignored.
 - No hay DuckDB; Parquet + pandas es suficiente para este volumen.
+
+Verificación de integridad:
+
+```bash
+make verify-data
+```
+
+Comprueba que cada archivo referenciado por un manifest siga existiendo y que su
+SHA-256 coincida. El ETL también verifica al final de cada corrida y falla si algo
+no cuadra.
 
 ## ETL
 
@@ -86,6 +96,9 @@ docker compose run --rm research -m quantlab.data.ingest --source fred
 el inicio configurado. Es simple y reproducible; para producción se añadiría un
 modo incremental con `start = last_date + 1`.
 
+El ETL avisa si un activo o serie empieza después de `RESEARCH_START` (2018-01-01).
+Eso ocurre hoy con `BAMLH0A0HYM2` (ver abajo).
+
 ## Esquema
 
 `prices_daily.parquet`:
@@ -108,6 +121,12 @@ date, value, series
 - BTC cotiza 24/7; ETFs tienen feriados y horarios distintos.
 - FRED entrega el dato **revisado**, no el vintage point-in-time. Para macro crítica
   haría falta ALFRED o una fuente vintage.
+- FRED se descarga con `urllib` por defecto (algunos User-Agent personalizados
+  reciben timeout) y con **3 reintentos**; si falla, el ETL lanza error claro.
+- **Cobertura de `BAMLH0A0HYM2`:** la descarga pública CSV de FRED solo devuelve
+  desde **2023-12-11** (~784 filas), no la historia completa. La pata de HY OAS del
+  macro overlay es, por tanto, parcial; el overlay es exploratorio y **no adoptado**.
+  El ETL imprime `WARN macro BAMLH0A0HYM2 starts 2023-12-11 after 2018-01-01`.
 - Yahoo puede cambiar formato o limitar; el ETL valida y cachea.
 - Los datos no se editan a mano.
 
@@ -117,6 +136,8 @@ date, value, series
   validaciones puntuales y manifests).
 - Sin order book ni datos intradía para el portfolio; es una estrategia diaria.
 - Sin costos de financiación ni impuestos.
+- `BAMLH0A0HYM2` solo cubre desde 2023-12 en la descarga pública; el macro overlay
+  no es reproducible con HY OAS completo desde 2018.
 
 ## Track Freqtrade
 

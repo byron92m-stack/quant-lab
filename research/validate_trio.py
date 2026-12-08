@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
 from btc_pairs import simulate
 
@@ -85,14 +86,15 @@ def main():
     parser.add_argument("--out", default="research/out/trio_validation.json")
     parser.add_argument("--cost-bps", type=float, default=10.0)
     parser.add_argument("--step", type=float, default=0.10)
+    parser.add_argument("--start", default=RESEARCH_START)
     args = parser.parse_args()
 
-    trio_prices = load_prices(args.prices, TRIO)
-    all_prices = load_prices(args.prices, ALL)
+    trio_prices = research_window(load_prices(args.prices, TRIO), args.start)
+    all_prices = research_window(load_prices(args.prices, ALL), args.start)
 
     ret = simulate(trio_prices, CANDIDATE, args.cost_bps)
     full = metrics(ret)
-    hold = metrics(ret[ret.index > pd.Timestamp("2024-12-31")])
+    hold = metrics(ret[ret.index > pd.Timestamp(TRAIN_END)])
 
     # Rolling 3-year windows (6-month step)
     dates = ret.index
@@ -159,7 +161,7 @@ def main():
                 continue
             w = {"BTCUSDT": btc, "GLD": gld, "SPY": spy}
             m = metrics(simulate(trio_prices, w, args.cost_bps))
-            h = metrics(simulate(trio_prices, w, args.cost_bps)[ret.index > pd.Timestamp("2024-12-31")])
+            h = metrics(simulate(trio_prices, w, args.cost_bps)[ret.index > pd.Timestamp(TRAIN_END)])
             weight_rows.append({"w": w, "full": m, "holdout": h})
 
     # Sensitivity: rebalance and costs

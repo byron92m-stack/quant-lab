@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pandas as pd
 
+from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_macro, load_prices, macro_risk_off, metrics, run
 
 ROOT = Path("/freqtrade")
 ASSETS = ["BTCUSDT", "GLD", "SHY", "SPY", "TLT", "AAPL"]
-TRAIN_END = pd.Timestamp("2024-12-31")
 
 
 def main():
@@ -17,10 +17,17 @@ def main():
     parser.add_argument("--macro", default=str(ROOT / "data/processed/macro_daily.parquet"))
     parser.add_argument("--out", default=str(ROOT / "research/out/portfolio_backtest.json"))
     parser.add_argument("--cost-bps", type=float, default=10.0)
+    parser.add_argument("--start", default=RESEARCH_START, help="first date of the research window")
     args = parser.parse_args()
 
-    prices = load_prices(args.prices, ASSETS)
+    prices = research_window(load_prices(args.prices, ASSETS), args.start)
+    if prices.empty:
+        raise SystemExit(
+            f"no prices from {args.start}; run `make ingest-data` first "
+            f"(or pass a --start covered by {args.prices})"
+        )
     macro = load_macro(args.macro)
+    macro = macro[macro.index >= pd.Timestamp(args.start)]
     risk = macro_risk_off(macro)
     specs = [
         ("btc", "100% BTC", 0.0, False),
@@ -41,8 +48,8 @@ def main():
             cost_bps=args.cost_bps,
             sat_weight=sat,
         )
-        train = result.returns[result.returns.index <= TRAIN_END]
-        holdout = result.returns[result.returns.index > TRAIN_END]
+        train = result.returns[result.returns.index <= pd.Timestamp(TRAIN_END)]
+        holdout = result.returns[result.returns.index > pd.Timestamp(TRAIN_END)]
         results.append(
             {
                 "name": name,

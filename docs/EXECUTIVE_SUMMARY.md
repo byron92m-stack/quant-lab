@@ -2,7 +2,8 @@
 
 **Para:** revisión de portfolio / entrevista técnica.
 **En una línea:** laboratorio reproducible que construye, valida y descarta carteras
-sistemáticas con datos públicos, y las ejecuta en paper con un bot y un dashboard.
+sistemáticas con datos públicos, las ejecuta en paper y documenta también lo que
+no funciona.
 
 **Dashboard live:** https://byron92m-stack.github.io/quant-lab/ ·
 **Repo:** https://github.com/byron92m-stack/quant-lab
@@ -18,14 +19,14 @@ y cómo saber si el resultado aguanta fuera de muestra en vez de ser overfitting
 
 | Capa | Qué hace | Dónde |
 |---|---|---|
-| ETL | Binance + Yahoo + FRED → Parquet + manifests | `src/quantlab/data/`, `docs/DATA_PIPELINE.md` |
-| Research | Pares, trío, frontera, DCA, walk-forward, bootstrap | `research/`, `docs/BTC_TRIO.md`, `docs/TRIO_VALIDATION.md` |
+| ETL | Binance + Yahoo + FRED → Parquet + manifests verificados | `src/quantlab/data/`, `docs/DATA_PIPELINE.md` |
+| Research | Pares, trío, frontera, DCA, walk-forward, bootstrap, PBO | `research/`, `docs/BTC_TRIO.md`, `docs/TRIO_VALIDATION.md` |
 | Portfolio engine | Pesos, rebalanceo, costos, métricas | `src/quantlab/portfolio/backtest.py` |
 | Paper bot | Cuenta 20/50/30 en SQLite, rebalanceo mensual, heartbeat | `src/quantlab/portfolio/paper.py`, `docs/PAPER_PORTFOLIO.md` |
-| Dashboard | HTML autocontenido con equity, DD, heatmap, trades | `docs/dashboard.html` |
+| Dashboard | HTML autocontenido con equity, DD, heatmap, trades y lectura honesta | `docs/dashboard.html` |
 | Operación | Docker, tests, CI, systemd timer | `Makefile`, `tests/`, `.github/`, `ops/systemd/` |
 
-## 3. Resultado principal
+## 3. Resultado principal (in-sample)
 
 Cartera **20 % BTC / 50 % GLD / 30 % SPY**, rebalanceo mensual, 10 bps, 2018-2026:
 
@@ -37,38 +38,77 @@ Cartera **20 % BTC / 50 % GLD / 30 % SPY**, rebalanceo mensual, 10 bps, 2018-202
 | 100 % SPY | 13,4 % | 0,75 | -33,7 % | 0,76 |
 | 60/40 SPY-TLT | 7,4 % | 0,65 | -27,7 % | 0,68 |
 
-**DCA 100 USD/mes, 10 años:** 12.100 → **34.003 USD**, XIRR **19,7 %**, drawdown de
-cuenta -24,4 %. BTC en la misma ventana: 66.523 USD, XIRR 32,1 %, pero -79,4 %.
+**Es in-sample.** No es una expectativa forward ni alpha demostrado.
 
-El trío **bate a BTC en Sharpe y drawdown** y **bate a oro y SPY en retorno y DD a la vez**.
-No bate a BTC en retorno absoluto; no es su objetivo.
+## 4. Lo que la muestra completa no dice
 
-## 4. ¿Aguanta fuera de muestra?
+### 4.1 El 17 % es, en buena parte, prima de rebalanceo
 
-- **Rolling 3 años:** 12 ventanas, **100 % con CAGR positivo**, peor DD -29,8 %.
-- **Bootstrap (1.500 remuestreos):** CAGR p5-p95 5,4 %-32,2 %; Sharpe mediana 0,95;
-  **~50 % de probabilidad de romper -30 %** y ~15-21 % de llegar a -40 %.
-- **Walk-forward con reselección anual:** 14,1 % OOS vs **15,0 % con pesos fijos**.
-  Re-optimizar cada año **empeora** el resultado.
+| Cartera | CAGR | Sharpe | Max DD |
+|---|---:|---:|---:|
+| 20/50/30 rebalanceado | 17,0 % | 0,93 | -29,8 % |
+| 20/50/30 buy & hold | 12,9 % | 0,69 | -39,7 % |
+| 20/50/30 sin costos | 17,1 % | 0,94 | -29,7 % |
 
-Conclusión honesta: el 17 % / -30 % se sostiene en la muestra, pero **el -30 % no es
-un límite duro**. Si la restricción es firme, la versión conservadora es **15/45/40**
-(DD -27 %, holdout 0,63) o **10/50/40** (DD -24 %, holdout 0,76).
+**+4,2 pp de CAGR, +0,24 Sharpe y +9,9 pp de DD** vienen del rebalanceo/diversificación,
+no de elegir activos. Los costos explican 0,09 pp.
+
+### 4.2 Out-of-sample 2025-26: el trío no gana
+
+| Cartera | CAGR | Sharpe | Max DD |
+|---|---:|---:|---:|
+| 20/50/30 | 8,3 % | 0,51 | -24,3 % |
+| 100 % SPY | **12,5 %** | **0,76** | **-18,8 %** |
+| 100 % GLD | **20,4 %** | **0,86** | -34,9 % |
+| 60/40 SPY-TLT | 7,7 % | 0,68 | -11,4 % |
+| 100 % BTC | -29,7 % | -0,60 | -63,5 % |
+
+En 2025-26 **SPY domina al trío en retorno, Sharpe y DD**. La frase "bate a oro y
+SPY en retorno y DD" solo es cierta in-sample.
+
+### 4.3 Sesgo de selección
+
+- 20/50/30 es el argmax de **231 carteras** con DD ≤ -30 % en train.
+- **PBO CSCV ≈ 0,50-0,60**; el trío queda **81º/231** por Sharpe OOS.
+- El mejor Sharpe de train es **10/55/35**, con holdout **13,2 % / 0,76 / -23,3 %**
+  (rank 38/231), mejor que 20/50/30.
+- Conclusión: 20/50/30 es un candidato in-sample; para una base robusta,
+  **5/50/45** (14,4 % / 1,02, holdout 0,89) o **10/50/40** (15,4 % / 1,02, holdout
+  0,76). Sin BTC, 0/55/45 tiene holdout 1,01.
+
+### 4.4 El óptimo depende de la política
+
+El 12,9 % es buy & hold 20/50/30, no una caída del 17 % rebalanceado.
+
+| Política | Objetivo | Cartera | CAGR | Sharpe | DD | Holdout |
+|---|---|---|---:|---:|---:|---:|
+| Buy & hold | Max CAGR DD ≤ 30 % | 5/15/80 | 13,2 % | 0,80 | -29,3 % | 0,58 |
+| Buy & hold | Max Sharpe | 0/55/45 | 12,7 % | 0,94 | -21,7 % | 0,93 |
+| Rebalanceado | Max CAGR DD ≤ 30 % | 20/50/30 | 17,0 % | 0,93 | -29,8 % | 0,51 |
+| Rebalanceado | Max Sharpe | 5/50/45 | 14,4 % | 1,02 | -20,8 % | 0,89 |
+
+Detalle: `docs/SELECTION_BIAS.md` y `docs/PORTFOLIO_RESULTS.md`.
 
 ## 5. Qué demuestra (para un empleador)
 
-- **Data engineering:** ETL directo, Parquet, manifests, chequeos y datos públicos.
-- **Portfolio & risk:** pesos, caps, vol target, drawdown, Calmar, DCA/XIRR.
-- **Validación:** train/holdout, walk-forward, bootstrap por bloques y sensibilidad.
+- **Data engineering:** ETL directo, Parquet, manifests con checksum, FRED con retry,
+  cobertura y warnings.
+- **Portfolio & risk:** pesos, caps, vol target, drawdown, Calmar, DCA/XIRR,
+  atribución rebalanceo vs buy & hold.
+- **Validación:** train/holdout, walk-forward, bootstrap por bloques, sensibilidad,
+  PBO y rank OOS.
 - **Software:** Docker, CLI, SQLite, tests, CI, systemd, HTML autocontenido.
-- **Criterio:** resultados negativos documentados y límites explícitos; no se vende
-  un edge que no existe.
+- **Criterio:** documenta resultados negativos, sesgo de selección, datos parciales
+  y límites; no vende un edge que no existe.
 
 ## 6. Límites
 
 - Backtest y paper, **no live**; una sola ventana histórica (2018-2026).
+- El 17 % depende del inicio: con datos desde 2017-08, ~20,5 %.
+- El -30 % puede ser -40 % en una secuencia mala (bootstrap).
 - Sin impuestos, sin slippage real, sin order book.
-- El -30 % puede ser -40 % en una secuencia mala.
+- El paper bot actual es un **backfill 2018-2026**; el forward track empieza en la
+  fecha de creación de la cuenta.
 - No hay alpha direccional; es asignación de activos y gestión de riesgo.
 
 ## 7. Dónde mirar
@@ -76,9 +116,10 @@ un límite duro**. Si la restricción es firme, la versión conservadora es **15
 | Documento | Para qué |
 |---|---|
 | [`docs/dashboard.html`](dashboard.html) | Vista visual del paper bot |
-| [`docs/PORTFOLIO_RESULTS.md`](PORTFOLIO_RESULTS.md) | Resultados con gráficos |
+| [`docs/PORTFOLIO_RESULTS.md`](PORTFOLIO_RESULTS.md) | Resultados, atribución y OOS |
 | [`docs/METHODOLOGY.md`](METHODOLOGY.md) | Método, métricas y validación |
+| [`docs/SELECTION_BIAS.md`](SELECTION_BIAS.md) | PBO, rank OOS y selección |
 | [`docs/TRIO_VALIDATION.md`](TRIO_VALIDATION.md) | Walk-forward, bootstrap y sensibilidad |
-| [`docs/PAPER_PORTFOLIO.md`](PAPER_PORTFOLIO.md) | Bot paper 20/50/30 |
+| [`docs/PAPER_PORTFOLIO.md`](PAPER_PORTFOLIO.md) | Bot paper (backfill + forward) |
 | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | Arquitectura y flujo de datos |
 | [`docs/DATA_PIPELINE.md`](DATA_PIPELINE.md) | ETL, fuentes y almacenamiento |

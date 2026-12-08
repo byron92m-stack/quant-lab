@@ -4,16 +4,16 @@ from pathlib import Path
 import pandas as pd
 
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 from btc_pairs import simulate
 
 ASSETS = ["BTCUSDT", "GLD", "TLT", "SHY", "SPY"]
 PAIRS = ["GLD", "TLT", "SHY", "SPY"]
 WEIGHTS = [round(i / 10, 1) for i in range(11)]
-TRAIN_END = pd.Timestamp("2024-12-31")
 
 
 def main():
-    prices = load_prices("data/processed/prices_daily.parquet", ASSETS)
+    prices = research_window(load_prices("data/processed/prices_daily.parquet", ASSETS))
     corr = prices.pct_change().corr()
     rets = prices.pct_change()
     rolling = {
@@ -31,7 +31,7 @@ def main():
             weights[asset] = 1.0 - btc_weight
             ret = simulate(prices, weights, 10.0)
             full = metrics(ret)
-            hold = metrics(ret[ret.index > TRAIN_END])
+            hold = metrics(ret[ret.index > pd.Timestamp(TRAIN_END)])
             rows.append(
                 {
                     "pair": f"BTC+{asset}",

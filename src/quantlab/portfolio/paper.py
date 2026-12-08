@@ -404,10 +404,18 @@ class PaperPortfolio:
         year, month = (anchor.year + 1, 1) if anchor.month == 12 else (anchor.year, anchor.month + 1)
         next_rebalance = _first_business_day(year, month).isoformat()
 
+        created_at = account["created_at"]
+        created_date = pd.Timestamp(created_at).date()
+        mode = "backfill" if created_date > pd.Timestamp(account["start_date"]).date() else "forward"
+        forward_days = max(0, (last_date - created_date).days) if last_date else 0
+
         return {
             "name": self.name,
             "db_path": str(self.db_path),
             "start_date": account["start_date"],
+            "created_at": created_at,
+            "mode": mode,
+            "forward_days": forward_days,
             "last_date": last_date.isoformat() if last_date else None,
             "stale_days": stale_days,
             "equity": equity,

@@ -5,11 +5,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
 from btc_pairs import simulate
 
 ASSETS = ["BTCUSDT", "GLD", "SPY"]
-TRAIN_END = pd.Timestamp("2024-12-31")
 
 
 def main():
@@ -18,9 +18,10 @@ def main():
     parser.add_argument("--out", default="research/out/btc_trio.json")
     parser.add_argument("--step", type=float, default=0.05)
     parser.add_argument("--cost-bps", type=float, default=10.0)
+    parser.add_argument("--start", default=RESEARCH_START)
     args = parser.parse_args()
 
-    prices = load_prices(args.prices, ASSETS)
+    prices = research_window(load_prices(args.prices, ASSETS), args.start)
     corr = prices.pct_change().corr()
     steps = int(round(1 / args.step))
     rows = []
@@ -30,8 +31,8 @@ def main():
             w = {"BTCUSDT": i / steps, "GLD": j / steps, "SPY": k / steps}
             ret = simulate(prices, w, args.cost_bps)
             full = metrics(ret)
-            train = metrics(ret[ret.index <= TRAIN_END])
-            hold = metrics(ret[ret.index > TRAIN_END])
+            train = metrics(ret[ret.index <= pd.Timestamp(TRAIN_END)])
+            hold = metrics(ret[ret.index > pd.Timestamp(TRAIN_END)])
             rows.append(
                 {
                     "w": w,

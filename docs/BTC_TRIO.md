@@ -1,5 +1,9 @@
 # BTC + GLD + SPY — trío
 
+> **Nota (auditoría 2026-12):** 20/50/30 es el óptimo **in-sample** bajo DD ≤ -30 %,
+> no el ganador OOS. PBO ≈ 0,50-0,60 y rank 81/231 por Sharpe OOS. Ver
+> `docs/SELECTION_BIAS.md` y `docs/PORTFOLIO_RESULTS.md`.
+
 Fecha: 2026-12-08. 2018-01-02 → 2026-12-07. Rebalanceo mensual, 10 bps.
 Grid de pesos en pasos de 5 % (231 combinaciones). Train ≤2024; holdout 2025-26.
 

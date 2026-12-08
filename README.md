@@ -39,16 +39,25 @@ Publicado con **GitHub Pages** desde `main` / `/docs`.
    la cartera día a día (SQLite, heartbeat, systemd).
 6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** y
    **[docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)** — arquitectura y ETL.
-7. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)**, **[docs/STRATEGY.md](docs/STRATEGY.md)**
+7. **[docs/SELECTION_BIAS.md](docs/SELECTION_BIAS.md)** — por qué 20/50/30 no es el
+   ganador OOS (PBO, rank, atribución).
+8. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)**, **[docs/STRATEGY.md](docs/STRATEGY.md)**
    y **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — track del bot cripto y operación.
 
 ### Resultado destacado
 
 **20 % BTC / 50 % GLD / 30 % SPY**, rebalanceo mensual: **17,0 % CAGR, Sharpe 0,93,
-max DD -29,8 %** (2018-2026). En DCA a 10 años: **12.100 → 34.003 USD, XIRR 19,7 %,
-DD de cuenta -24,4 %**. Validado con rolling windows, bootstrap y walk-forward.
-El holdout 2025-26 rinde 8,3 % y el bootstrap avisa de que el -30 % puede ser -40 %.
-Todo demo, sin live ni claves.
+max DD -29,8 %** (2018-2026, **in-sample**). Pero:
+
+- **~4,2 pp del CAGR son prima de rebalanceo** (buy & hold: 12,9 %). No es alpha.
+- **OOS 2025-26:** el trío hace 8,3 % / Sharpe 0,51; **SPY 12,5 % / 0,76**.
+- **PBO ≈ 0,50-0,60** y el trío queda **81º/231** por Sharpe OOS.
+- Base robusta: **5/50/45** (14,4 % / 1,02, holdout 0,89) o **10/50/40**
+  (15,4 % / 1,02, holdout 0,76). 20/50/30 solo si el objetivo es máximo CAGR
+  in-sample con DD -30 %.
+
+En DCA a 10 años: 12.100 → 34.003 USD, XIRR 19,7 %, DD de cuenta -24,4 % (backfill).
+Todo demo, sin live ni claves. Detalle: [`docs/SELECTION_BIAS.md`](docs/SELECTION_BIAS.md).
 
 ## Objetivo
 
@@ -84,7 +93,7 @@ de investigación y validación.
 ## Qué demuestra
 
 - Datos, backtesting y paper trading reproducibles con Docker/Freqtrade.
-- Validación honesta: train/holdout, costos, walk-forward, DSR/PBO.
+- Validación honesta: train/holdout, costos, walk-forward, bootstrap y PBO.
 - Simulación: Monte Carlo, bootstrap de trades, ruina/apalancamiento, regímenes.
 - Research de niveles: volume profile, swings, ATR, confluencia.
 - Operación: watchdog, flatten vía API, alertas, systemd.
@@ -141,6 +150,7 @@ ni se usan en paper.
 | `docs/EXECUTIVE_SUMMARY.md` | **Resumen ejecutivo para empleadores** |
 | `docs/PORTFOLIO_RESULTS.md` | **Resultado principal en una página (con gráficos)** |
 | `docs/METHODOLOGY.md` | **Método, métricas y validación** |
+| `docs/SELECTION_BIAS.md` | **PBO, rank OOS y sesgo de selección** |
 | `docs/PAPER_PORTFOLIO.md` | **Bot paper de cartera 20/50/30** |
 | `docs/dashboard.html` | Dashboard HTML autocontenido |
 | `docs/ARCHITECTURE.md` | Dos tracks y flujo de datos |
@@ -223,6 +233,10 @@ docker compose logs -f freqtrade
 
 Simulador de cartera independiente de Freqtrade: precios públicos (Binance + Yahoo),
 rebalanceo mensual, costos, estado SQLite y heartbeat. Sin claves ni ejecución real.
+El `start_date` por defecto es 2018: la primera corrida es un **backfill** y el
+dashboard lo etiqueta como `PAPER · BACKFILL`. El forward track real empieza en la
+fecha de creación de la cuenta; para empezar hoy, usa `start_date = hoy` y
+`make paper-reset`.
 
 ```bash
 make paper-init

@@ -31,6 +31,20 @@ pesos objetivo. Este bot es un pequeño motor de cartera aparte:
 La primera ejecución hace *backfill* desde `start_date` (2018-01-01 por defecto),
 así que el bot arranca con un track record completo y luego sigue día a día.
 
+### Backfill vs forward
+
+- Si `created_at` es posterior a `start_date`, el estado es **backfill**: la
+  historia 2018-2026 se simuló al crear la cuenta, no se vivió día a día.
+- Si `start_date` es la fecha de creación, el estado es **forward**: track real
+  desde ese día.
+- `status.mode` expone `"backfill"` o `"forward"`; `forward_days` cuenta los días
+  desde `created_at`.
+- El dashboard lo etiqueta: `PAPER · BACKFILL` con "forward desde ..." o
+  `PAPER · FORWARD`.
+- **El 17,2 % actual es un backfill**, no un track forward. Para empezar un
+  forward real: pon `start_date` en la fecha de hoy, `make paper-reset` y
+  `make paper-run`; el dashboard pasará a `PAPER · FORWARD`.
+
 ## Arranque rápido
 
 ```bash
@@ -163,7 +177,7 @@ research. También deja `docs/index.html` como redirect para GitHub Pages y
 
 El bot reproduce el backtest de `docs/PORTFOLIO_RESULTS.md`:
 
-| Métrica | Backtest | Paper bot |
+| Métrica | Backtest | Paper bot (backfill) |
 |---|---:|---:|
 | CAGR | 17,0 % | 17,2 % |
 | Max DD | -29,8 % | -29,7 % |
@@ -171,6 +185,7 @@ El bot reproduce el backtest de `docs/PORTFOLIO_RESULTS.md`:
 
 Diferencias esperadas: T+1, precios ajustados de Yahoo y el día exacto del
 rebalanceo. Es una validación de implementación, no una promesa de retorno.
+El track forward empieza en `created_at`; no lo mezcles con el backfill.
 
 ## Siguiente paso
 

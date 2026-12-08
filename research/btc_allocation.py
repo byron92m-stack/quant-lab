@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 
 from quantlab.portfolio.backtest import load_prices, metrics, run
+from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 
 ASSETS = ["BTCUSDT", "GLD", "SHY", "SPY", "TLT", "AAPL"]
-TRAIN_END = pd.Timestamp("2024-12-31")
 
 
 def overlay(btc_ret, sleeve_ret, btc_weight, cost_bps=10.0):
@@ -44,7 +44,7 @@ def main():
     parser.add_argument("--cost-bps", type=float, default=10.0)
     args = parser.parse_args()
 
-    prices = load_prices(args.prices, ASSETS)
+    prices = research_window(load_prices(args.prices, ASSETS))
     btc_ret = prices["BTCUSDT"].pct_change().dropna()
     sleeves = {
         "60_40": run(prices, "60_40", cost_bps=args.cost_bps).returns,
@@ -55,8 +55,8 @@ def main():
     for sleeve_name, sleeve_ret in sleeves.items():
         for weight in weights:
             ret, w = overlay(btc_ret, sleeve_ret, weight, args.cost_bps)
-            train = ret[ret.index <= TRAIN_END]
-            holdout = ret[ret.index > TRAIN_END]
+            train = ret[ret.index <= pd.Timestamp(TRAIN_END)]
+            holdout = ret[ret.index > pd.Timestamp(TRAIN_END)]
             rows.append(
                 {
                     "sleeve": sleeve_name,

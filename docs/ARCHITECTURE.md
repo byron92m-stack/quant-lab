@@ -63,8 +63,9 @@ data/processed/*.parquet + data/catalog/manifests
 | Componente | Responsabilidad | Ruta |
 |---|---|---|
 | ETL | Descarga Binance/Yahoo/FRED y escribe Parquet + manifests | `src/quantlab/data/` |
+| Config | Ventana de research (`RESEARCH_START`, `TRAIN_END`) | `src/quantlab/config.py` |
 | Portfolio engine | Pesos, rebalanceo, costos, métricas | `src/quantlab/portfolio/backtest.py` |
-| Research | Pares, trío, frontera, DCA, validación | `research/` |
+| Research | Pares, trío, frontera, DCA, validación, atribución, PBO | `research/` |
 | Paper bot | Cuenta 20/50/30, estado SQLite, heartbeat | `src/quantlab/portfolio/paper.py` |
 | CLI paper | `init / run / status / reset` | `src/quantlab/cli/paper_portfolio.py` |
 | Dashboard | HTML autocontenido desde SQLite | `research/make_dashboard.py` |
@@ -101,6 +102,10 @@ Reglas:
 | Freqtrade paper | `make up` / `make logs` | `dry_run`, sin claves |
 | Research | `docker compose run --rm research …` | Imagen fijada por digest |
 | Paper portfolio | `make paper-run` o timer systemd | Escribe `state/` |
+| Atribución | `make attribution` | Rebalanceo vs buy & hold + OOS |
+| Selección | `make pbo-trio` | PBO CSCV y rank OOS |
+| Política | `make policy-optimum` | Óptimo buy & hold vs rebalanceado |
+| Datos | `make verify-data` | Checksums de manifests |
 | Dashboard | `make dashboard` | HTML estático en `docs/` |
 | Tests | `make test` | Watchdog + research unittest |
 

@@ -8,11 +8,11 @@ import numpy as np
 import pandas as pd
 
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 from btc_pairs import simulate
 from dca_monthly import fetch_yahoo
 
 ASSETS = ["BTCUSDT", "GLD", "SPY", "TLT", "SHY"]
-TRAIN_END = pd.Timestamp("2024-12-31")
 WEIGHTS = [round(i / 10, 1) for i in range(11)]
 
 
@@ -49,7 +49,7 @@ def main():
     parser.add_argument("--cost-bps", type=float, default=10.0)
     args = parser.parse_args()
 
-    prices = load_prices(args.prices, ASSETS)
+    prices = research_window(load_prices(args.prices, ASSETS))
     uup = fetch_yahoo("UUP", "2017-06-01", "2026-12-08")
     prices = prices.join(uup.rename("UUP"), how="inner").dropna()
     cpi = fetch_cpi(str(prices.index.min().date()), str(prices.index.max().date()))
@@ -77,7 +77,7 @@ def main():
         weights["UUP"] = 1 - btc_weight
         ret = simulate(prices, weights, args.cost_bps)
         full = metrics(ret)
-        hold = metrics(ret[ret.index > TRAIN_END])
+        hold = metrics(ret[ret.index > pd.Timestamp(TRAIN_END)])
         rows.append(
             {
                 "btc": btc_weight,

@@ -98,6 +98,22 @@ Sharpe 0,92–0,93, DD -29/-31 %. El resultado no depende de un peso exacto.
 Costos irrelevantes (turnover bajo). Trimestral mejora, pero es un solo camino: no lo
 tomaría como garantía. El CAGR depende del inicio; el DD siempre lo ancla 2022 (-29,8 %).
 
+## 5. Sesgo de selección (PBO)
+
+20/50/30 es el argmax de **231 carteras** con DD ≤ -30 % en train. Eso infla el
+Sharpe. Medición:
+
+| Métrica | Valor |
+|---|---:|
+| PBO CSCV S=6 / 8 / 10 | 0,60 / 0,50 / 0,55 |
+| Rank de 20/50/30 por Sharpe OOS | 81 / 231 |
+| Mejor Sharpe de train | 10/55/35 |
+| Holdout de 10/55/35 | 13,2 % / 0,76 / -23,3 % |
+| Rank OOS de 10/55/35 | 38 / 231 |
+
+PBO ≈ 0,5-0,6: el ganador in-sample no es fiable OOS. El mejor Sharpe de train
+(10/55/35) tuvo mejor holdout que 20/50/30. Detalle: `docs/SELECTION_BIAS.md`.
+
 ## Veredicto
 
 **¿Se sostiene el 17 % con -30 %?** Parcialmente:
@@ -106,27 +122,34 @@ tomaría como garantía. El CAGR depende del inicio; el DD siempre lo ancla 2022
   robusto a pesos y costos.
 - **No como promesa:** el bootstrap da ~50 % de probabilidad de romper -30 % y
   ~20 % de llegar a -40 %. El holdout 2025-26 rinde 8,3 %, no 17 %.
+- **No como ganador OOS:** PBO ≈ 0,5-0,6 y rank 81/231 por Sharpe OOS. En 2025-26
+  SPY (12,5 % / 0,76) supera al trío.
 - **No re-optimizar:** la reselección anual hizo peor (14,1 % / -33,5 %) que los
   pesos fijos (15,0 % / -29,8 %).
 
 ## Recomendación
 
 1. **Si -30 % es un límite duro**, el 20/50/30 está justo en el borde y el bootstrap
-   lo rompe la mitad de las veces. Bajaría a **15/45/40** (DD -27 %, holdout 0,63)
-   o **10/50/40** (DD -23 %, holdout 0,76).
+   lo rompe la mitad de las veces. Bajaría a **5/50/45** (14,4 % / 1,02 / -20,8 %,
+   holdout 0,89) o **10/50/40** (15,4 % / 1,02 / -23,5 %, holdout 0,76).
 2. **Planifica para -40 %**, no -30 %. Si no lo aguantas, reduce BTC.
 3. **Fija los pesos y no los re-optimices** cada año; el walk-forward mostró que
    reseleccionar añade ruido.
 4. **Espera 8-14 % forward**, no 17 %. El 17 % está cargado en 2018-2024.
 5. **Rebalanceo mensual o trimestral**; costos no son el problema.
+6. **No presentes 20/50/30 como el ganador**. Es el óptimo in-sample bajo una
+   restricción de DD; el OOS y el PBO no lo respaldan como cartera superior.
 
-Conclusión: el 20/50/30 es un candidato **válido y robusto in-sample**, pero **no
-garantiza -30 %**. Si tu restricción es firme, 15/45/40 es la versión honesta.
+Conclusión: el 20/50/30 es un candidato **válido in-sample**, pero **no garantiza
+-30 % ni es el mejor OOS**. Si tu restricción es firme, 5/50/45 o 10/50/40 son
+las versiones honestas.
 
 ## Reproducir
 
 ```bash
 make validate-trio
+make pbo-trio
+make attribution
 ```
 
 Salida: `research/out/trio_validation.json`.

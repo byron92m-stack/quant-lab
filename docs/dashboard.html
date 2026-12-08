@@ -107,13 +107,13 @@ footer b{color:var(--text)}
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow"><span class="dot"></span> Quant Lab · Paper bot · SQLite</div>
+      <div class="eyebrow"><span class="dot"></span> Quant Lab · Backfill 2018–2026 · forward desde 2026-12-08</div>
       <h1>20 / 50 / 30 <span>BTC · GLD · SPY · rebalanceo mensual</span></h1>
-      <p class="sub">Cartera paper con cierres diarios públicos, costos de 10 bps y sin ejecución real. Demo de investigación, no asesoría financiera.</p>
+      <p class="sub">Cartera paper con cierres diarios públicos, costos de 10 bps y sin ejecución real. Backfill 2018–2026; forward track desde 2026-12-08. El track forward real empieza en esa fecha. Demo de investigación, no asesoría financiera.</p>
     </div>
     <div class="meta">
-      <span class="pill">PAPER</span>
-      <span>generado 2026-12-08 19:23 UTC</span>
+      <span class="pill">PAPER · BACKFILL</span>
+      <span>generado 2026-12-08 20:59 UTC</span>
       <a class="btn" href="dashboard_data.json">JSON</a>
     </div>
   </header>
@@ -240,7 +240,7 @@ footer b{color:var(--text)}
     </section>
     <section class="card">
       <div class="card-head"><h2>Últimos trades</h2><span>rebalanceos</span></div>
-      
+
 <table class="trades">
   <thead><tr><th>Fecha</th><th>Activo</th><th>Lado</th><th>Notional</th><th>Precio</th></tr></thead>
   <tbody><tr>
@@ -308,7 +308,20 @@ footer b{color:var(--text)}
     </section>
   </div>
 
-  
+
+<section class="section card">
+  <div class="card-head"><h2>Lectura honesta</h2><span>lo que la muestra completa no dice</span></div>
+  <div class="stat-row">
+    <div class="stat"><div class="l">Rebalanceo vs buy &amp; hold</div><div class="v pos">+4.2%</div></div>
+    <div class="stat"><div class="l">OOS 2025-26 · trío</div><div class="v">+8.3% <span class="muted">/ 0.51</span></div></div>
+    <div class="stat"><div class="l">OOS 2025-26 · SPY</div><div class="v pos">+12.5% <span class="muted">/ 0.76</span></div></div>
+    <div class="stat"><div class="l">PBO · rank OOS</div><div class="v neg">0.50 · 81/231</div></div>
+  </div>
+  <p class="sub" style="margin:12px 0 0">El 17 % es <b>in-sample</b> y una parte importante es prima de rebalanceo. En 2025-26 el trío hizo +8.3% / Sharpe 0.51; SPY hizo +12.5% / 0.76 y oro +20.4% / 0.86. La selección de pesos tiene PBO ≈ 0.50. No es alpha demostrado.</p>
+  <p class="sub" style="margin:8px 0 0">Máximo Sharpe rebalanceado: <b>0.05/0.50/0.45</b> · +14.4% / 1.02, holdout +15.0% / 0.89. 0/55/45 sin BTC: holdout +17.6% / 1.01. 20/50/30 no es el óptimo OOS.</p>
+</section>
+
+
 <section class="section card">
   <div class="card-head"><h2>Validación research</h2><span>walk-forward · bootstrap · sensibilidad</span></div>
   <div class="research-grid">
@@ -316,7 +329,7 @@ footer b{color:var(--text)}
     <figure><img src="img/validation.png" alt="Bootstrap y walk-forward"><figcaption>Bootstrap y walk-forward</figcaption></figure>
     <figure><img src="img/dca.png" alt="DCA 10 años"><figcaption>DCA 100 USD/mes · 10 años</figcaption></figure>
   </div>
-  
+
 <div class="stat-row">
   <div class="stat"><div class="l">Bootstrap · CAGR &gt; 10%</div><div class="v pos">86%</div></div>
   <div class="stat"><div class="l">Bootstrap · DD peor que -30%</div><div class="v neg">50%</div></div>

@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 
 ASSETS = ["BTCUSDT", "GLD", "TLT", "SHY", "SPY"]
-TRAIN_END = pd.Timestamp("2024-12-31")
 
 
 def compositions(total, parts):
@@ -52,7 +52,7 @@ def main():
     parser.add_argument("--cost-bps", type=float, default=10.0)
     args = parser.parse_args()
 
-    prices = load_prices(args.prices, ASSETS)
+    prices = research_window(load_prices(args.prices, ASSETS))
     rows = []
     for size in (2, 3, 4):
         for assets in itertools.combinations(ASSETS, size):
@@ -65,8 +65,8 @@ def main():
                 if abs(sum(weights.values()) - 1.0) > 1e-9:
                     continue
                 ret = simulate(prices, weights, args.cost_bps)
-                train = ret[ret.index <= TRAIN_END]
-                holdout = ret[ret.index > TRAIN_END]
+                train = ret[ret.index <= pd.Timestamp(TRAIN_END)]
+                holdout = ret[ret.index > pd.Timestamp(TRAIN_END)]
                 rows.append(
                     {
                         "assets": "+".join(assets),

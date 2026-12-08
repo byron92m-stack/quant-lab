@@ -318,6 +318,44 @@ def trades_table(trades, source):
 </table>"""
 
 
+def attribution_stats():
+    path = ROOT / "research/out/attribution.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    return {
+        "premium_cagr": data["rebalancing_premium"]["cagr"],
+        "oos": data["oos_2025_2026"],
+    }
+
+
+def policy_stats():
+    path = ROOT / "research/out/policy_optimum.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    best = data["rebalanced"]["max_sharpe"]
+    no_btc = data["finalists"]["0.00/0.55/0.45"]["rebalanced"]
+    return {
+        "best_name": best["name"],
+        "best_full": best["full"],
+        "best_holdout": best["holdout"],
+        "no_btc_holdout": no_btc["holdout"],
+    }
+
+
+def pbo_stats():
+    path = ROOT / "research/out/pbo_trio.json"
+    if not path.exists():
+        return None
+    data = json.loads(path.read_text())
+    return {
+        "pbo8": data.get("pbo", {}).get("8", {}).get("pbo"),
+        "rank": data.get("selected_holdout_rank"),
+        "n": data.get("n"),
+    }
+
+
 def validation_stats():
     path = ROOT / "research/out/trio_validation.json"
     if not path.exists():
@@ -476,6 +514,9 @@ def build_html(source):
     drawdown = metrics["drawdown"]
     returns = monthly_returns(equity)
     validation = validation_stats()
+    attribution = attribution_stats()
+    pbo = pbo_stats()
+    policy = policy_stats()
 
     idx = _indices(len(equity))
     eq_values = [float(equity.iloc[i]) for i in idx]
@@ -489,7 +530,26 @@ def build_html(source):
         "drawdown": {"dates": eq_dates, "values": dd_values, "labels": dd_labels},
     }
 
-    source_label = "Paper bot · SQLite" if source["source"] == "paper" else "Backtest preview"
+    if source["source"] == "paper":
+        mode = status.get("mode", "forward")
+        created = (status.get("created_at") or "")[:10]
+        start_year = (status.get("start_date") or "")[:4]
+        last_year = (status.get("last_date") or "")[:4]
+        if mode == "backfill":
+            source_label = f"Backfill {start_year}–{last_year} · forward desde {created}"
+            track_note = (
+                f"Backfill {start_year}–{last_year}; forward track desde {created}. "
+                "El track forward real empieza en esa fecha."
+            )
+            pill_label = "PAPER · BACKFILL"
+        else:
+            source_label = f"Paper forward · desde {created}"
+            track_note = f"Forward track desde {created}."
+            pill_label = "PAPER · FORWARD"
+    else:
+        source_label = "Backtest preview"
+        track_note = "Preview de backtest; no es el paper bot."
+        pill_label = "BACKTEST"
     stale = status.get("stale_days")
     stale_text = "n/a" if stale is None else f"{stale}d"
     generated = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
@@ -516,6 +576,36 @@ def build_html(source):
   <div class="stat"><div class="l">Bootstrap · DD peor que -40%</div><div class="v neg">{pct(validation['p_dd_40'],0,False)}</div></div>
   <div class="stat"><div class="l">OOS fijo vs reselección</div><div class="v">{pct(validation['fixed_oos'],1)} <span class="muted">/ {pct(validation['wf_oos'],1)}</span></div></div>
 </div>"""
+
+    policy_note = ""
+    if policy:
+        bf, bh = policy["best_full"], policy["best_holdout"]
+        policy_note = (
+            f'<p class="sub" style="margin:8px 0 0">Máximo Sharpe rebalanceado: '
+            f'<b>{policy["best_name"]}</b> · {pct(bf["cagr"],1)} / {bf["sharpe"]:.2f}, '
+            f'holdout {pct(bh["cagr"],1)} / {bh["sharpe"]:.2f}. '
+            f'0/55/45 sin BTC: holdout {pct(policy["no_btc_holdout"]["cagr"],1)} / '
+            f'{policy["no_btc_holdout"]["sharpe"]:.2f}. 20/50/30 no es el óptimo OOS.</p>'
+        )
+
+    truth = ""
+    if attribution and pbo:
+        oos = attribution["oos"]
+        trio = oos["20/50/30 rebalanced"]
+        spy = oos["100% SPY"]
+        gld = oos["100% GLD"]
+        truth = f"""
+<section class="section card">
+  <div class="card-head"><h2>Lectura honesta</h2><span>lo que la muestra completa no dice</span></div>
+  <div class="stat-row">
+    <div class="stat"><div class="l">Rebalanceo vs buy &amp; hold</div><div class="v pos">{pct(attribution['premium_cagr'],1)}</div></div>
+    <div class="stat"><div class="l">OOS 2025-26 · trío</div><div class="v">{pct(trio['cagr'],1)} <span class="muted">/ {trio['sharpe']:.2f}</span></div></div>
+    <div class="stat"><div class="l">OOS 2025-26 · SPY</div><div class="v pos">{pct(spy['cagr'],1)} <span class="muted">/ {spy['sharpe']:.2f}</span></div></div>
+    <div class="stat"><div class="l">PBO · rank OOS</div><div class="v neg">{pbo['pbo8']:.2f} · {pbo['rank']}/{pbo['n']}</div></div>
+  </div>
+  <p class="sub" style="margin:12px 0 0">El 17 % es <b>in-sample</b> y una parte importante es prima de rebalanceo. En 2025-26 el trío hizo {pct(trio['cagr'],1)} / Sharpe {trio['sharpe']:.2f}; SPY hizo {pct(spy['cagr'],1)} / {spy['sharpe']:.2f} y oro {pct(gld['cagr'],1)} / {gld['sharpe']:.2f}. La selección de pesos tiene PBO ≈ {pbo['pbo8']:.2f}. No es alpha demostrado.</p>
+  {policy_note}
+</section>"""
 
     research = ""
     if validation:
@@ -544,10 +634,10 @@ def build_html(source):
     <div>
       <div class="eyebrow"><span class="dot"></span> Quant Lab · {source_label}</div>
       <h1>20 / 50 / 30 <span>BTC · GLD · SPY · rebalanceo mensual</span></h1>
-      <p class="sub">Cartera paper con cierres diarios públicos, costos de 10 bps y sin ejecución real. Demo de investigación, no asesoría financiera.</p>
+      <p class="sub">Cartera paper con cierres diarios públicos, costos de 10 bps y sin ejecución real. {track_note} Demo de investigación, no asesoría financiera.</p>
     </div>
     <div class="meta">
-      <span class="pill">PAPER</span>
+      <span class="pill">{pill_label}</span>
       <span>generado {generated}</span>
       <a class="btn" href="dashboard_data.json">JSON</a>
     </div>
@@ -596,6 +686,8 @@ def build_html(source):
     </section>
   </div>
 
+  {truth}
+
   {research}
 
   <footer>
@@ -612,6 +704,9 @@ def build_html(source):
     data = {
         "generated_at": generated,
         "source": source["source"],
+        "mode": status.get("mode"),
+        "created_at": status.get("created_at"),
+        "forward_days": status.get("forward_days"),
         "name": status.get("name"),
         "last_date": status.get("last_date"),
         "next_rebalance": status.get("next_rebalance"),
@@ -623,6 +718,7 @@ def build_html(source):
         "cash": status.get("cash"),
         "trades": [] if trades is None or trades.empty else trades.tail(50).to_dict("records"),
         "validation": validation,
+        "policy": policy,
     }
     return html, data, metrics
 
@@ -630,6 +726,7 @@ def build_html(source):
 def main():
     source = load_source()
     html, data, metrics = build_html(source)
+    html = "\n".join(line.rstrip() for line in html.splitlines()).rstrip() + "\n"
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(html)
     OUT_INDEX.write_text(

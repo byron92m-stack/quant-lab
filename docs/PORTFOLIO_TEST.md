@@ -1,5 +1,11 @@
 # Portfolio backtest — BTC, GLD, SHY, SPY, TLT, AAPL
 
+> **Nota de cobertura (2026-12):** la descarga pública de `BAMLH0A0HYM2` solo
+> devuelve desde 2023-12, así que la pata de HY OAS del macro overlay es parcial.
+> El número de días risk-off cambia (387 en la corrida actual; 994 con la serie
+> histórica que se usó al escribir este doc). El overlay es exploratorio y **no
+> está adoptado**. Ver `docs/DATA_PIPELINE.md`.
+
 Fecha: 2026-12-08. Datos directos: Binance BTC; Yahoo GLD/SPY/TLT/SHY/AAPL.
 Periodo común: 2018-01-02 → 2026-12-07 (2.245 días). Costos 10 bps.
 Rebalanceo mensual. Train ≤2024-12-31; holdout 2025-2026.
@@ -29,7 +35,8 @@ reduce riesgo 50 %.
 - AAPL como satélite 5–10 % mejora el Sharpe, pero añade concentración y
   earnings risk; no debe crecer más de 10 %.
 - El macro overlay reduce DD (-19,1 %) pero también retorno/Sharpe; la señal
-  risk-off es sensible (994 de 2.245 días). No lo adoptaría sin más validación.
+  risk-off es sensible (387 de 2.245 días con la cobertura actual de FRED; 994 con
+  la serie histórica). No lo adoptaría sin más validación.
 - No hay ganador absoluto; la decisión depende de tolerancia a DD.
 
 ## Reproducir
