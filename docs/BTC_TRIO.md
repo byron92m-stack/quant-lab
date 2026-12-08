@@ -31,12 +31,35 @@ Referencias: 100 % BTC 14,0 % / -81,0 % / Sharpe 0,53 / holdout -0,60;
 
 ## Frontera por presupuesto de DD
 
-| DD máximo | Mejor asignación | CAGR | Vol | Sharpe | Hold. Sharpe |
-|---|---|---:|---:|---:|---:|
-| -25 % | BTC 10 / GLD 50 / SPY 40 | 15,4 % | 15,3 % | 1,02 | 0,76 |
-| -30 % | BTC 20 / GLD 50 / SPY 30 | 17,0 % | 18,8 % | 0,93 | 0,51 |
-| -35 % | BTC 25 / GLD 35 / SPY 40 | 17,8 % | 21,3 % | 0,88 | 0,35 |
-| -40 % | BTC 30 / GLD 30 / SPY 40 | 18,4 % | 23,9 % | 0,83 | 0,22 |
+Máximo CAGR para cada límite de DD:
+
+| DD máximo | Mejor asignación | CAGR | Sharpe | Hold. Sharpe |
+|---|---|---:|---:|---:|
+| -25 % | BTC 10 / GLD 35 / SPY 55 | 15,5 % | 0,99 | 0,74 |
+| -30 % | BTC 20 / GLD 50 / SPY 30 | 17,0 % | 0,93 | 0,51 |
+| -35 % | BTC 25 / GLD 35 / SPY 40 | 17,8 % | 0,88 | 0,35 |
+| -40 % | BTC 30 / GLD 30 / SPY 40 | 18,4 % | 0,83 | 0,22 |
+| -45 % | BTC 35 / GLD 30 / SPY 35 | 18,8 % | 0,79 | 0,12 |
+| -50 % | BTC 45 / GLD 30 / SPY 25 | 19,4 % | 0,72 | -0,06 |
+| -53,5 % (pico) | BTC 50 / GLD 30 / SPY 20 | **19,5 %** | 0,70 | -0,13 |
+
+## Mejor CAGR por peso de BTC
+
+| BTC | Mejor combo | CAGR | DD | Hold. Sharpe |
+|---:|---|---:|---:|---:|
+| 0 % | — | 13,5 % | -28,1 % | 0,93 |
+| 10 % | 10/25/65 | 15,5 % | -26,7 % | 0,70 |
+| 20 % | 20/25/55 | 17,2 % | -32,4 % | 0,43 |
+| 30 % | 30/30/40 | 18,4 % | -39,0 % | 0,22 |
+| 40 % | 40/30/30 | 19,2 % | -45,7 % | 0,03 |
+| 50 % | 50/30/20 | **19,5 %** | **-53,5 %** | -0,13 |
+| 60 % | 60/35/5 | 19,4 % | -60,6 % | -0,23 |
+| 70 % | 70/30/0 | 18,8 % | -66,8 % | -0,34 |
+| 80 % | 80/20/0 | 17,7 % | -72,2 % | -0,45 |
+| 100 % | — | 14,0 % | -81,0 % | -0,60 |
+
+El CAGR máximo está en **50–55 % BTC**; por encima, más BTC reduce el CAGR. Pero ese
+pico paga -53,5 % de DD y holdout negativo: es un techo de retorno, no de riesgo.
 
 ## Lectura
 
