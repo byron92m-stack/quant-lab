@@ -100,6 +100,69 @@ Train ≤2024; holdout 2025-26.
   Para máximo CAGR puro (aceptando -45/-60 % DD), **40–60 % BTC + GLD/SPY**.
   100 % BTC no es óptimo ni en retorno ni en riesgo.
 
+## Retornos reales y DXY
+
+CAGR nominal y real (deflactado por CPI, 2018-01 → 2026-10), misma ventana:
+
+| Activo | CAGR nominal | CAGR real | Vol | Sharpe | Max DD |
+|---|---:|---:|---:|---:|---:|
+| BTC | 14,0 % | **10,2 %** | 63,7 % | 0,53 | -81,0 % |
+| GLD | 12,1 % | 8,4 % | 17,3 % | 0,75 | -34,9 % |
+| SPY | 13,4 % | 9,6 % | 19,1 % | 0,75 | -33,7 % |
+| TLT | -2,0 % | **-5,3 %** | 15,3 % | -0,06 | -48,4 % |
+| SHY | 1,9 % | **-1,5 %** | 1,7 % | 1,15 | -5,7 % |
+| UUP (dólar) | 2,5 % | **-0,9 %** | 7,5 % | 0,37 | -14,2 % |
+
+Correlación BTC-UUP: **-0,10** (ligero hedge).
+
+### BTC + UUP (dólar)
+
+| BTC | CAGR | Vol | Sharpe | DD | Calmar | Holdout Sharpe |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 % | 2,5 % | 7,5 % | 0,37 | -14,2 % | 0,18 | 0,16 |
+| 10 % | 5,8 % | 8,8 % | **0,69** | -14,1 % | 0,41 | -0,19 |
+| 20 % | 8,7 % | 13,6 % | 0,68 | -20,0 % | **0,43** | -0,41 |
+| 30 % | 11,1 % | 19,3 % | 0,64 | -31,1 % | 0,36 | -0,50 |
+| 40 % | 13,0 % | 25,4 % | 0,61 | -41,3 % | 0,32 | -0,54 |
+| 50 % | 14,5 % | 31,6 % | 0,59 | -50,4 % | 0,29 | -0,56 |
+| 60 % | 15,5 % | 37,9 % | 0,57 | -58,4 % | 0,26 | -0,57 |
+| 70 % | **15,9 %** | 44,2 % | 0,56 | -65,4 % | 0,24 | -0,58 |
+| 80 % | 15,8 % | 50,7 % | 0,55 | -71,4 % | 0,22 | -0,59 |
+| 90 % | 15,2 % | 57,1 % | 0,54 | -76,6 % | 0,20 | -0,59 |
+| 100 % | 14,0 % | 63,7 % | 0,53 | -81,0 % | 0,17 | -0,60 |
+
+### ¿“Papel mojado” es una ley o un régimen?
+
+TLT y SHY por régimen:
+
+| Activo | 2002-07 → 2020-08 | 2020-08 → 2026-12 |
+|---|---:|---:|
+| TLT nominal | 4,2 % | -11,2 % |
+| TLT real | **+2,1 %** | **-14,8 %** |
+| SHY nominal | 0,4 % | -1,0 % |
+| SHY real | -1,6 % | -5,0 % |
+
+- **Cash/T-bills (SHY):** estructuralmente ~0 o negativo real. Es liquidez/seguro,
+  no inversión. “Papel mojado” como store of value es correcto.
+- **Bonos largos (TLT):** **depende del régimen.** 2002-2020 dio +2,1 % real;
+  2020-2026 dio -14,8 % real. No es una propiedad permanente del activo.
+- **Dólar (UUP/DXY):** es un precio relativo, no un activo que compone; -0,9 % real
+  en la muestra. Hedge, no motor.
+
+### Por qué el óptimo de BTC pasa de 50 %
+
+No es “oro/SPY buenos” vs “bonos/dólar malos”. Es aritmética de la mezcla:
+
+- Si el compañero rinde **parecido a BTC** (GLD 12,1 %, SPY 13,4 % vs BTC 14,0 %),
+  pasar de 50 % BTC no añade retorno y sí añade volatilidad → el CAGR geométrico cae.
+- Si el compañero rinde **mucho menos** (TLT -2 %, SHY 1,9 %, UUP 2,5 %), cada punto
+  que pasas a BTC sube el retorno aritmético más de lo que sube el drag → el pico se
+  mueve a 70-90 % BTC.
+- Pero fíjate en el precio: con UUP, el “óptimo” 70 % BTC da 15,9 % CAGR con DD **-65 %**,
+  solo +1,9 puntos sobre 100 % BTC. Con TLT/SHY pasa lo mismo. Un compañero de bajo
+  retorno **no diversifica el retorno**; solo pone un colchón pequeño de cola.
+- En 2022 bonos y BTC cayeron juntos: el hedge falló justo cuando se necesitaba.
+
 ## Próximo paso
 
 Tríos con los dos mejores socios: **BTC+GLD+SHY** (retorno + hedge de cola) y
