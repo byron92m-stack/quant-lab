@@ -89,11 +89,14 @@ def target_weights(history, columns, method, risk_off=False, satellite="AAPL", s
             zero[asset] = 1.0 / len(present)
         return zero
 
-    risky = ["BTCUSDT", "GLD", "SPY", "TLT"]
-    if sat_weight > 0:
-        risky.append(satellite)
+    if method == "risk_budget_nobtc":
+        risky = ["GLD", "SPY", "TLT", "AAPL"]
+    else:
+        risky = ["BTCUSDT", "GLD", "SPY", "TLT"]
+        if sat_weight > 0:
+            risky.append(satellite)
     raw = _inverse_vol(history, risky)
-    if sat_weight > 0:
+    if sat_weight > 0 and method != "risk_budget_nobtc":
         others = [asset for asset in risky if asset != satellite]
         other = raw[others] / raw[others].sum() * (1 - sat_weight)
         raw = pd.concat([other, pd.Series({satellite: sat_weight})])

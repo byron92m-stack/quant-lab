@@ -58,6 +58,7 @@
 - Cartera BTC+GLD+SHY+SPY+TLT (+AAPL satélite): risk budget + AAPL 10 % Sharpe 0,81/DD -20,8 %; 60/40 holdout 0,68; macro overlay no mejora claro (`docs/PORTFOLIO_TEST.md`).
 - DCA mensual BTC 10 años: 12.100 USD → 65.585 USD, XIRR 31,8 %, DD BTC -83,4 % (`docs/DCA_10Y.md`).
 - DCA 10y: risk budget + AAPL 10 % XIRR 8,2 %/DD -15,2 %, mejor que 60/40 5,0 %/-18,9 %; BTC 32,1 %/-79,4 % (`docs/DCA_PORTFOLIOS_10Y.md`).
+- Peso BTC: máximo Sharpe full con 5 % BTC + risk budget ex-BTC; holdout favorece 0 %; >20 % empeora DD/Sharpe (`docs/BTC_ALLOCATION.md`).
 - Probabilidades por nivel: 2R antes de stop; muestras 2-7, sin edge robusto (`docs/LEVEL_PROBABILITIES.md`).
 - Monte Carlo 90d: BTC p5 26k/p95 82k; VT7.5 DD p5 -11,5 % vs BTC -49,9 % (`docs/MONTECARLO.md`).
 - Monte Carlo condicionado bear_highvol: BTC p5 32,8k/mediana 48,9k; VT7.5 flat, DD ~-0,7 % (`docs/MONTECARLO_REGIME.md`).
