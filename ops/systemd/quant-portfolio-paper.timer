@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the 20/50/30 paper portfolio bot hourly
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+Persistent=true
+Unit=quant-portfolio-paper.service
+
+[Install]
+WantedBy=timers.target

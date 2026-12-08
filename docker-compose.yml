@@ -49,4 +49,6 @@ services:
       - ./src:/freqtrade/src:ro
       - ./data:/freqtrade/data
       - ./docs:/freqtrade/docs
+      - ./config:/freqtrade/config:ro
+      - ./state:/freqtrade/state
       - ./tests:/freqtrade/tests:ro

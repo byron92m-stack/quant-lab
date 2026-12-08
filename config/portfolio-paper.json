@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-20-50-30",
+  "weights": {
+    "BTCUSDT": 0.20,
+    "GLD": 0.50,
+    "SPY": 0.30
+  },
+  "initial_cash": 10000.0,
+  "cost_bps": 10.0,
+  "start_date": "2018-01-01",
+  "db_path": "state/portfolio-paper.sqlite",
+  "max_stale_days": 5
+}

@@ -13,6 +13,8 @@ Alcance: spot, 1d, long/flat, una posición, sin apalancamiento. El objetivo no 
 3. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)** — resumen del proyecto.
 4. **[docs/STRATEGY.md](docs/STRATEGY.md)** y **[docs/RUNBOOK.md](docs/RUNBOOK.md)** —
    estrategia en paper y operación.
+5. **[docs/PAPER_PORTFOLIO.md](docs/PAPER_PORTFOLIO.md)** — el bot paper que ejecuta
+   la cartera día a día (SQLite, heartbeat, systemd).
 
 ### Resultado destacado
 
@@ -60,6 +62,7 @@ de investigación y validación.
 - Simulación: Monte Carlo, bootstrap de trades, ruina/apalancamiento, regímenes.
 - Research de niveles: volume profile, swings, ATR, confluencia.
 - Operación: watchdog, flatten vía API, alertas, systemd.
+- Paper portfolio bot multi-activo: 20/50/30 con SQLite, heartbeat y systemd.
 - Resultados negativos documentados: grid, DCA, Donchian, filtros, EMA/RSI, softmax.
 
 ## Arquitectura
@@ -110,6 +113,7 @@ ni se usan en paper.
 | Documento | Contenido |
 |---|---|
 | `docs/PORTFOLIO_RESULTS.md` | **Resultado principal en una página (con gráficos)** |
+| `docs/PAPER_PORTFOLIO.md` | **Bot paper de cartera 20/50/30** |
 | `docs/ARCHITECTURE.md` | Capas y frontera con `obm` |
 | `docs/CASE_STUDY.md` | Resumen de una página para portfolio |
 | `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
@@ -183,6 +187,19 @@ docker compose run --rm research /freqtrade/research/validate_entry.py
 docker compose up -d
 docker compose logs -f freqtrade
 ```
+
+## Paper portfolio bot (20/50/30)
+
+Simulador de cartera independiente de Freqtrade: precios públicos (Binance + Yahoo),
+rebalanceo mensual, costos, estado SQLite y heartbeat. Sin claves ni ejecución real.
+
+```bash
+make paper-init
+make paper-run
+make paper-status
+```
+
+Detalle, configuración y timer de systemd: `docs/PAPER_PORTFOLIO.md`.
 
 ## Estrategias
 

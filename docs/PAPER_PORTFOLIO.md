@@ -1,0 +1,168 @@
+# Paper portfolio bot — 20/50/30
+
+Bot de **simulación** de la cartera 20 % BTC / 50 % GLD / 30 % SPY. No coloca
+órdenes, no usa claves de exchange y no toca dinero real. Mantiene una cuenta
+virtual en SQLite, la marca a mercado con cierres diarios públicos y rebalancea
+el primer día hábil de cada mes.
+
+## Por qué no Freqtrade
+
+Freqtrade opera por par y asigna stake por trade; no es un motor de cartera con
+pesos objetivo. Este bot es un pequeño motor de cartera aparte:
+
+- Binance (BTC) + Yahoo (GLD, SPY) para precios diarios.
+- Pesos objetivo, rebalanceo mensual, costos y deriva entre rebalanceos.
+- Estado auditable: historial diario, trades y heartbeat.
+- Sin claves: solo APIs públicas.
+
+## Cómo funciona
+
+1. **Datos T+1.** Solo procesa velas diarias cerradas. Si hoy es 2026-12-08,
+   procesa hasta el cierre del 2026-12-07. Es el comportamiento honesto para una
+   estrategia diaria.
+2. **Rebalanceo mensual.** El primer día común con precios de los tres activos de
+   cada mes vuelve a 20/50/30.
+3. **Costos.** `turnover × equity × cost_bps / 1e4`, igual que el backtest.
+   Por defecto 10 bps.
+4. **Deriva.** Entre rebalanceos los pesos flotan con los precios; el `status`
+   muestra la deriva frente al objetivo.
+5. **Persistencia.** Todo va a `state/portfolio-paper.sqlite` (ignorado por Git).
+
+La primera ejecución hace *backfill* desde `start_date` (2018-01-01 por defecto),
+así que el bot arranca con un track record completo y luego sigue día a día.
+
+## Arranque rápido
+
+```bash
+make paper-init      # crea la cuenta (10.000 USD por defecto)
+make paper-run       # backfill + último cierre disponible
+make paper-status    # equity, CAGR, DD, pesos, deriva, próximo rebalanceo
+```
+
+Salida típica:
+
+```text
+portfolio-20-50-30  ·  paper portfolio
+last date       2026-12-07  ·  stale 1d (max 5d)
+equity          41,307.23 USD  (+313.07% since inception)
+cash            0.00 USD
+CAGR            +17.23%
+max drawdown    -29.70%
+weights         BTCUSDT 16.3% | GLD 53.7% | SPY 30.0%
+target          BTCUSDT 20.0% | GLD 50.0% | SPY 30.0%
+drift           BTCUSDT -3.7% | GLD +3.7% | SPY +0.0%
+last rebalance  2026-12-01
+next rebalance  2027-01-01
+```
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `make paper-init` | Crea la cuenta con `start_date` y `initial_cash` del config |
+| `make paper-run` | Procesa los cierres nuevos (idempotente) |
+| `make paper-loop` | Igual, pero en bucle cada hora (foreground) |
+| `make paper-status` | Snapshot legible; sale con código 1 si está stale |
+| `make paper-reset` | Borra el estado y recrea la cuenta |
+
+Directo en el contenedor:
+
+```bash
+docker compose run --rm research -m quantlab.cli.paper_portfolio status --json
+docker compose run --rm research -m quantlab.cli.paper_portfolio run --as-of 2026-12-08
+```
+
+`--as-of` permite simular "como si hoy fuera" una fecha, útil para pruebas.
+
+## Configuración
+
+`config/portfolio-paper.json`:
+
+```json
+{
+  "name": "portfolio-20-50-30",
+  "weights": {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30},
+  "initial_cash": 10000.0,
+  "cost_bps": 10.0,
+  "start_date": "2018-01-01",
+  "db_path": "state/portfolio-paper.sqlite",
+  "max_stale_days": 5
+}
+```
+
+Para empezar de cero **hoy** en vez de hacer backfill:
+
+```bash
+make paper-reset                      # vuelve a 2018
+# o edita start_date y ejecuta:
+make paper-reset
+make paper-run
+```
+
+Cambiar pesos: edita `weights`, `make paper-reset`, `make paper-run`.
+
+## Dejarlo corriendo solo
+
+Con `systemd` (recomendado), usando los archivos de `ops/systemd/`:
+
+```bash
+sudo cp ops/systemd/quant-portfolio-paper.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now quant-portfolio-paper.timer
+systemctl list-timers | grep quant-portfolio
+journalctl -u quant-portfolio-paper -f
+```
+
+El timer ejecuta `make paper-run` cada hora; como es idempotente, solo procesa
+días nuevos. También puedes usar `nohup make paper-loop &` si no usas systemd.
+
+## Salud y estado
+
+- `state/portfolio-paper.heartbeat.json` se escribe en cada ejecución:
+
+```json
+{
+  "name": "portfolio-20-50-30",
+  "updated_at": "2026-12-08T18:54:34+00:00",
+  "last_date": "2026-12-07",
+  "stale_days": 1,
+  "equity": 41307.23,
+  "ok": true
+}
+```
+
+- `make paper-status` devuelve **código 1** si `stale_days > max_stale_days`.
+  Eso permite usarlo en un cron/watchdog sin parsear texto.
+- La base SQLite contiene `account`, `positions`, `history`, `trades` y `meta`.
+
+## Limitaciones
+
+- **Es una simulación**, no un broker. No hay órdenes, fills ni slippage real.
+- **Datos T+1** y sin intradía: una cartera diaria no necesita ticks.
+- **Sin calendario de festivos**: el "primer día hábil" es una aproximación de
+  lunes a viernes; si el mercado está cerrado, el rebalanceo ocurre al siguiente
+  día con datos.
+- **Sin impuestos** ni retenciones.
+- **Sin leverage** y sin short.
+- El track record del backfill puede diferir ligeramente del backtest por el
+  lag T+1 y por el momento exacto del rebalanceo.
+- No es asesoría financiera.
+
+## Relación con los resultados
+
+El bot reproduce el backtest de `docs/PORTFOLIO_RESULTS.md`:
+
+| Métrica | Backtest | Paper bot |
+|---|---:|---:|
+| CAGR | 17,0 % | 17,2 % |
+| Max DD | -29,8 % | -29,7 % |
+| Sharpe | 0,93 | ≈0,93 |
+
+Diferencias esperadas: T+1, precios ajustados de Yahoo y el día exacto del
+rebalanceo. Es una validación de implementación, no una promesa de retorno.
+
+## Siguiente paso
+
+- Añadir una vista/dashboard (Streamlit o HTML estático) sobre `history`.
+- Comparar el paper bot contra el backtest mes a mes.
+- Alertas si el heartbeat queda stale o si la deriva supera un umbral.

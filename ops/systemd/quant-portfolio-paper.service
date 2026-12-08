@@ -1,0 +1,12 @@
+[Unit]
+Description=Quant 20/50/30 paper portfolio (daily close)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=300
+User=quant
+SupplementaryGroups=docker
+WorkingDirectory=/opt/quant
+ExecStart=/usr/bin/docker compose run --rm research -m quantlab.cli.paper_portfolio run
