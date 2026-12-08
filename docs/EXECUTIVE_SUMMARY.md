@@ -87,7 +87,8 @@ El 12,9 % es buy & hold 20/50/30, no una caída del 17 % rebalanceado.
 | Rebalanceado | Max CAGR DD ≤ 30 % | 20/50/30 | 17,0 % | 0,93 | -29,8 % | 0,51 |
 | Rebalanceado | Max Sharpe | 5/50/45 | 14,4 % | 1,02 | -20,8 % | 0,89 |
 
-Detalle: `docs/SELECTION_BIAS.md` y `docs/PORTFOLIO_RESULTS.md`.
+Detalle: `docs/SELECTION_BIAS.md`, `docs/PORTFOLIO_RESULTS.md` y la malla completa
+en `docs/ALLOCATION_GRID.md`.
 
 ## 5. Qué demuestra (para un empleador)
 

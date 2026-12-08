@@ -25,7 +25,7 @@ Publicado con **GitHub Pages** desde `main` / `/docs`.
 
 ## Cómo leer este repo (2 minutos)
 
-**Vista rápida:** [dashboard](docs/dashboard.html) · [resumen ejecutivo](docs/EXECUTIVE_SUMMARY.md) · [resultados](docs/PORTFOLIO_RESULTS.md).
+**Vista rápida:** [dashboard](docs/dashboard.html) · [resumen ejecutivo](docs/EXECUTIVE_SUMMARY.md) · [resultados](docs/PORTFOLIO_RESULTS.md) · [malla 5 %](docs/ALLOCATION_GRID.md).
 
 1. **[docs/EXECUTIVE_SUMMARY.md](docs/EXECUTIVE_SUMMARY.md)** — problema, qué construí,
    resultado y límites en una página.
@@ -41,7 +41,9 @@ Publicado con **GitHub Pages** desde `main` / `/docs`.
    **[docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)** — arquitectura y ETL.
 7. **[docs/SELECTION_BIAS.md](docs/SELECTION_BIAS.md)** — por qué 20/50/30 no es el
    ganador OOS (PBO, rank, atribución).
-8. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)**, **[docs/STRATEGY.md](docs/STRATEGY.md)**
+8. **[docs/ALLOCATION_GRID.md](docs/ALLOCATION_GRID.md)** — malla completa 5 % de
+   BTC/GLD/SPY con heatmaps y holdout.
+9. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)**, **[docs/STRATEGY.md](docs/STRATEGY.md)**
    y **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — track del bot cripto y operación.
 
 ### Resultado destacado
@@ -151,6 +153,7 @@ ni se usan en paper.
 | `docs/PORTFOLIO_RESULTS.md` | **Resultado principal en una página (con gráficos)** |
 | `docs/METHODOLOGY.md` | **Método, métricas y validación** |
 | `docs/SELECTION_BIAS.md` | **PBO, rank OOS y sesgo de selección** |
+| `docs/ALLOCATION_GRID.md` | **Malla 5 % BTC/GLD/SPY + heatmaps** |
 | `docs/PAPER_PORTFOLIO.md` | **Bot paper de cartera 20/50/30** |
 | `docs/dashboard.html` | Dashboard HTML autocontenido |
 | `docs/ARCHITECTURE.md` | Dos tracks y flujo de datos |

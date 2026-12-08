@@ -1,4 +1,4 @@
-.PHONY: policy-optimum verify-data attribution pbo-trio help dashboard paper-init paper-run paper-loop paper-status paper-reset charts dca-trio validate-trio btc-trio btc-dxy btc-pairs btc-allocation dca-portfolios dca-monthly portfolio-backtest ingest-data timeframe-sweep test test-watchdog test-research montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
+.PHONY: allocation-grid policy-optimum verify-data attribution pbo-trio help dashboard paper-init paper-run paper-loop paper-status paper-reset charts dca-trio validate-trio btc-trio btc-dxy btc-pairs btc-allocation dca-portfolios dca-monthly portfolio-backtest ingest-data timeframe-sweep test test-watchdog test-research montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -214,6 +214,7 @@ help:
 	@echo "  make attribution         Rebalanceo vs buy & hold + OOS"
 	@echo "  make pbo-trio            PBO / rank de seleccion"
 	@echo "  make policy-optimum      Optimo buy & hold vs rebalanceado"
+	@echo "  make allocation-grid     Malla 5% BTC/GLD/SPY + heatmaps"
 	@echo "  make test                Tests"
 	@echo "  make up / make logs      Freqtrade paper + logs"
 
@@ -228,3 +229,6 @@ verify-data:
 
 policy-optimum:
 	docker compose run --rm research /freqtrade/research/policy_optimum.py
+
+allocation-grid:
+	docker compose run --rm --entrypoint sh research -c "pip install --quiet -r /freqtrade/research/requirements-charts.txt && python /freqtrade/research/allocation_grid.py --plots"

@@ -588,6 +588,16 @@ def build_html(source):
             f'{policy["no_btc_holdout"]["sharpe"]:.2f}. 20/50/30 no es el óptimo OOS.</p>'
         )
 
+    allocation_map = """
+<section class="section card">
+  <div class="card-head"><h2>Mapa de asignación</h2><span>BTC × GLD · SPY = resto · pasos de 5 %</span></div>
+  <div class="research-grid">
+    <figure><img src="img/grid_dd.png" alt="Mapa de max drawdown"><figcaption>Max DD · verde = menos drawdown</figcaption></figure>
+    <figure><img src="img/grid_sharpe.png" alt="Mapa de Sharpe"><figcaption>Sharpe full</figcaption></figure>
+    <figure><img src="img/grid_holdout.png" alt="Mapa de Sharpe OOS"><figcaption>Sharpe OOS 2025-26</figcaption></figure>
+  </div>
+</section>"""
+
     truth = ""
     if attribution and pbo:
         oos = attribution["oos"]
@@ -687,6 +697,8 @@ def build_html(source):
   </div>
 
   {truth}
+
+  {allocation_map}
 
   {research}
 

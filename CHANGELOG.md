@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.21 — Malla de asignación 5 %
+- `docs/ALLOCATION_GRID.md`: 231 carteras BTC/GLD/SPY en pasos de 5 %.
+- Tablas por DD, por peso de BTC y por Sharpe OOS; heatmaps de DD/Sharpe/OOS.
+- `make allocation-grid`; mapa de asignación en el dashboard.
+
 ## v0.1.20 — Remediación de auditoría externa
 - Manifests en `data/catalog/manifests` con verificación (`make verify-data`).
 - FRED: User-Agent por defecto, 3 reintentos y warning de cobertura.

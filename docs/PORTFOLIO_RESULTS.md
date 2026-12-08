@@ -111,6 +111,8 @@ Lectura:
 El CAGR máximo está en **50-55 % BTC**, pero paga -54 % de DD y holdout negativo.
 El 50 % es un techo de retorno, no de riesgo.
 
+Tabla completa en pasos de 5 % y heatmaps: [ALLOCATION_GRID.md](ALLOCATION_GRID.md).
+
 ## 5. DCA 100 USD/mes durante 10 años
 
 ![DCA](img/dca.png)
