@@ -103,13 +103,13 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
 
-    print("\nActivo   CAGR   CAGR real   vol   Sharpe    DD")
+    print("\nAsset    CAGR   real CAGR   vol   Sharpe    DD")
     for a, s in stats.items():
         print(
             f"{a:<8} {s['cagr']*100:6.1f}% {s['cagr_real']*100:9.1f}% "
             f"{s['vol']*100:5.1f}% {s['sharpe']:6.2f} {s['max_dd']*100:6.1f}%"
         )
-    print("\nCorrelación con BTC:", {a: round(v, 3) for a, v in report["corr_btc"].items()})
+    print("\nCorrelation with BTC:", {a: round(v, 3) for a, v in report["corr_btc"].items()})
     print("\nBTC+UUP")
     print("BTC  CAGR   vol  Sharpe  DD     Calmar holdSharpe holdDD")
     for r in rows:

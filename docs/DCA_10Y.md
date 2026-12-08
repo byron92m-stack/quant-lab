@@ -1,46 +1,47 @@
-# DCA mensual BTC — 10 años
+# Monthly BTC DCA — 10 years
 
-Fecha: 2026-12-08. BTC-USD diario (Yahoo), 2016-12-01 → 2026-12-08.
-Compra de **100 USD** el primer día hábil de cada mes, spot, sin ventas.
-Fee 0,1 % por compra. Sin impuestos ni slippage.
+Date: 2026-12-08. BTC-USD daily (Yahoo), 2016-12-01 → 2026-12-08.
+Buying **100 USD** on the first business day of each month, spot, no sells.
+Fee 0,1 % per buy. No taxes or slippage.
 
-| Métrica | DCA mensual |
+| Metric | Monthly DCA |
 |---|---:|
-| Meses | 121 |
-| Invertido | 12.100 USD |
-| BTC acumulado | 1,4155 BTC |
-| Costo promedio | **8.548 USD/BTC** |
-| Precio final | 46.333 |
-| Valor final | **65.585 USD** |
-| Ganancia | 53.485 USD |
+| Months | 121 |
+| Invested | 12.100 USD |
+| BTC accumulated | 1,4155 BTC |
+| Average cost | **8.548 USD/BTC** |
+| Final price | 46.333 |
+| Final value | **65.585 USD** |
+| Gain | 53.485 USD |
 | ROI | **442 %** |
 | XIRR | **31,8 %** |
-| Max DD de BTC | **-83,4 %** |
+| BTC max DD | **-83,4 %** |
 
-## Lump sum comparable
+## Comparable lump sum
 
-Invertir los 12.100 USD completos al inicio (dic-2016, ~756 USD/BTC):
+Investing the full 12.100 USD at the start (Dec-2016, ~756 USD/BTC):
 
-- Valor final: **740.078 USD**
+- Final value: **740.078 USD**
 - ROI: **6.016 %**
 
-## Lectura
+## Reading
 
-- DCA convierte 12.100 USD en 65.585 USD; XIRR 31,8 %. Es un buen resultado,
-  pero es **beta de BTC en una ventana excepcional** (precio inicial ~756).
-- Lump sum gana muchísimo más porque invirtió todo en el mínimo de 2016.
-  Con otro inicio (2018, 2021), el resultado cambia por completo.
-- DCA reduce el riesgo de entrar todo en el peor día, pero **no elimina el
-  drawdown**: BTC cayó -83,4 % en el camino.
-- No es alpha ni edge; es acumulación. No garantiza 31,8 % futuro.
-- El costo promedio 8.548 vs precio final 46.333 muestra el beneficio de comprar
-  durante bear markets.
-- Sin ventas, sin rebalanceo, sin apalancamiento.
+- DCA turns 12.100 USD into 65.585 USD; XIRR 31,8 %. It is a good result,
+  but it is **BTC beta in an exceptional window** (initial price ~756).
+- Lump sum wins far more because it invested everything at the 2016 low.
+  With another start (2018, 2021), the result changes completely.
+- DCA reduces the risk of entering everything on the worst day, but **it does
+  not eliminate drawdown**: BTC fell -83,4 % along the way.
+- It is not alpha or edge; it is accumulation. It does not guarantee 31,8 % in
+  the future.
+- The average cost 8.548 vs final price 46.333 shows the benefit of buying
+  during bear markets.
+- No sells, no rebalancing, no leverage.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make dca-monthly
 ```
 
-Salida: `research/out/dca_monthly_10y.json`.
+Output: `research/out/dca_monthly_10y.json`.

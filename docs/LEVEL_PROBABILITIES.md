@@ -1,28 +1,28 @@
-# Probabilidades por nivel
+# Probabilities by level
 
-Fecha: 2026-12-06. Precio: **43.078,71**. ATR(14): **3.887,63**.
+Date: 2026-12-06. Price: **43.078,71**. ATR(14): **3.887,63**.
 
-## Definición del evento
+## Event definition
 
-Para cada zona de 5k:
+For each 5k zone:
 
-- Entrada long cuando el precio **entra desde arriba** (low previo > high de zona, low actual ≤ high).
-- Entrada al `min(open, high)` de la vela.
-- Stop: `low de zona − 0,5 ATR`.
+- Long entry when the price **enters from above** (previous low > zone high, current low ≤ high).
+- Entry at the `min(open, high)` of the candle.
+- Stop: `zone low − 0,5 ATR`.
 - Target: **2R**.
-- Horizonte: 60 días.
-- Un evento cada 60 días para reducir solapamiento.
-- Si target y stop tocan el mismo día, cuenta como pérdida.
-- `p_win = wins / (wins + losses)`; `unresolved` no entra.
-- IC 95 % de Wilson.
-- `E[R] = p*2 − (1−p)*1 − 0,05` (costo aproximado).
+- Horizon: 60 days.
+- One event every 60 days to reduce overlap.
+- If target and stop are hit on the same day, it counts as a loss.
+- `p_win = wins / (wins + losses)`; `unresolved` does not enter.
+- 95 % Wilson CI.
+- `E[R] = p*2 − (1−p)*1 − 0,05` (approximate cost).
 
-**Importante:** es `P(ganar | tocar la zona)`, no `P(tocar la zona desde hoy)`.
-La probabilidad de que el precio llegue a la zona es otro modelo.
+**Important:** it is `P(win | touching the zone)`, not `P(touching the zone from today)`.
+The probability that the price reaches the zone is another model.
 
-## Tabla (solo zonas con ≥2 trades resueltos)
+## Table (only zones with ≥2 resolved trades)
 
-| Zona | Tipo | P(win) | n | IC 95 % | E[R] | Conf. |
+| Zone | Type | P(win) | n | 95 % CI | E[R] | Conf. |
 |---|---|---:|---:|---:|---:|---:|
 | 110-115k | resistance | 0 % | 2 | 0–66 % | -1.05 | 3 |
 | 105-110k | resistance | 50 % | 2 | 9–91 % | +0.45 | 3 |
@@ -45,31 +45,31 @@ La probabilidad de que el precio llegue a la zona es otro modelo.
 | 20-25k | support | 50 % | 2 | 9–91 % | +0.45 | 2 |
 | 10-15k | support | 50 % | 2 | 9–91 % | +0.45 | 1 |
 
-## Lectura
+## Read
 
-- La muestra es **diminuta**: la mayoría de zonas tiene 2–7 trades. Los IC son enormes.
-- **40–45k**: p ≈ 33 % (n=6), E[R] ≈ −0,05 → sin edge después de costos.
-- **45–50k**: p ≈ 17 % (n=6), E[R] ≈ −0,55 → malo para long.
-- **50–55k** y **55–60k**: p 33 %/29 %, E[R] ≈ −0,05/−0,19.
-- **60–65k** y **65–70k**: p 0 %/17 %, E[R] negativo; mejor como resistencia que como soporte.
-- **30–35k** y **25–30k**: p 67 %, pero n=3; no es evidencia.
-- La confluencia no es probabilidad; el score solo ordena zonas.
+- The sample is **tiny**: most zones have 2–7 trades. The CIs are huge.
+- **40–45k**: p ≈ 33 % (n=6), E[R] ≈ −0,05 → no edge after costs.
+- **45–50k**: p ≈ 17 % (n=6), E[R] ≈ −0,55 → bad for longs.
+- **50–55k** and **55–60k**: p 33 %/29 %, E[R] ≈ −0,05/−0,19.
+- **60–65k** and **65–70k**: p 0 %/17 %, negative E[R]; better as resistance than as support.
+- **30–35k** and **25–30k**: p 67 %, but n=3; it is not evidence.
+- Confluence is not probability; the score only ranks zones.
 
-## Cómo convertirlo en estrategia
+## How to turn it into a strategy
 
-1. Definir `P(touch)` desde el precio actual (modelo de volatilidad o análogos).
-2. Estimar `P(win | touch)` con más datos o agrupando zonas.
-3. Calcular `EV = P(touch) × (p_win × 2R − (1−p_win) × 1R) − costos`.
-4. Exigir IC inferior de `p_win × 2R > 1 + costos`.
-5. Walk-forward fuera de muestra; mínimo 20–30 eventos por zona.
-6. Position size = riesgo / distancia al stop.
+1. Define `P(touch)` from the current price (volatility model or analogues).
+2. Estimate `P(win | touch)` with more data or by grouping zones.
+3. Compute `EV = P(touch) × (p_win × 2R − (1−p_win) × 1R) − costs`.
+4. Require the lower CI of `p_win × 2R > 1 + costs`.
+5. Walk-forward out-of-sample; minimum 20–30 events per zone.
+6. Position size = risk / distance to stop.
 
-Hoy **no hay evidencia suficiente** para usar esta tabla como estrategia. Es un mapa de niveles y un marco para seguir midiendo.
+Today there is **not enough evidence** to use this table as a strategy. It is a map of levels and a framework to keep measuring.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make level-probabilities
 ```
 
-Salida: `research/out/level_probabilities.csv`.
+Output: `research/out/level_probabilities.csv`.

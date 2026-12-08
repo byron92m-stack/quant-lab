@@ -1,46 +1,46 @@
-# Estrategia
+# Strategy
 
-## SmaVolTargetStrategy (activa en paper)
+## SmaVolTargetStrategy (active in paper)
 
-Archivo: `user_data/strategies/SmaVolTargetStrategy.py`
+File: `user_data/strategies/SmaVolTargetStrategy.py`
 Config: `config/freqtrade-paper-sma50-vol.json`
 
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
-| Mercado | BTC/USDT spot |
+| Market | BTC/USDT spot |
 | Timeframe | 1d |
-| Dirección | long/flat |
-| Posiciones | 1 |
-| Apalancamiento | 1x |
-| Entrada | cierre > SMA50 |
-| Salida | cierre < SMA50 |
-| Sizing | vol targeting 7.5 % anual al entrar; sin rebalanceo diario |
-| Volatilidad | std 30d de log-returns × √365 |
-| Cap de exposición | 1.0 |
-| Stoploss | -50 % (catastrófico) |
-| ROI mínimo | desactivado (1000 %) |
-| Órdenes | market |
+| Direction | long/flat |
+| Positions | 1 |
+| Leverage | 1x |
+| Entry | close > SMA50 |
+| Exit | close < SMA50 |
+| Sizing | 7.5 % annual vol targeting on entry; no daily rebalancing |
+| Volatility | 30d std of log-returns × √365 |
+| Exposure cap | 1.0 |
+| Stoploss | -50 % (catastrophic) |
+| Minimum ROI | disabled (1000 %) |
+| Orders | market |
 
-## Backtest Freqtrade (paper actual, VT7.5)
+## Freqtrade backtest (current paper, VT7.5)
 
-Periodo 2017-10-16 → 2026-11-12, con protecciones:
+Period 2017-10-16 → 2026-11-12, with protections:
 
 - 89 trades
 - +300.80 %
-- Sharpe diario de wallet 1.21
-- max underwater de wallet 15.27 %
-- drawdown absoluto 12.94 %
+- daily wallet Sharpe 1.21
+- max wallet underwater 15.27 %
+- absolute drawdown 12.94 %
 - win rate 23.6 %
 
-VT10 histórico: +477.68 %, Sharpe 1.24, 18.38 % underwater. Se cambió a VT7.5
-el 2026-11-13 para respetar el presupuesto 15-20 %. Sin slippage. Paper, no live.
+Historical VT10: +477.68 %, Sharpe 1.24, 18.38 % underwater. Changed to VT7.5
+on 2026-11-13 to respect the 15-20 % budget. No slippage. Paper, not live.
 
-## Harness alineado (entry-sized)
+## Aligned harness (entry-sized)
 
-Train 2017-08-17 → 2024-12-31. Holdout 2025-01-01 → 2026-10-08 (cobertura on-chain).
-Selección solo con train; holdout no usado para elegir. 10 bps/lado.
+Train 2017-08-17 → 2024-12-31. Holdout 2025-01-01 → 2026-10-08 (on-chain coverage).
+Selection only with train; holdout not used for choosing. 10 bps/side.
 
-| Variante | Train Sharpe | Train max DD | Holdout Sharpe | Holdout ann_log | Holdout max DD |
+| Variant | Train Sharpe | Train max DD | Holdout Sharpe | Holdout ann_log | Holdout max DD |
 |---|---:|---:|---:|---:|---:|
 | SMA50_VT10 | 1.207 | -20.1 % | 0.507 | 0.045 | -9.7 % |
 | + CDD filter | 1.215 | -20.0 % | 0.529 | 0.047 | -9.4 % |
@@ -48,64 +48,64 @@ Selección solo con train; holdout no usado para elegir. 10 bps/lado.
 | + CDD size | 1.190 | -18.5 % | 0.424 | 0.036 | -9.9 % |
 | + Hashrate filter | 1.198 | -20.2 % | 0.593 | 0.052 | -8.2 % |
 
-- PBO de la familia: **0.900**. No hay mejora material con on-chain; no se promueve.
-- El train max DD del baseline es **-20.1 %**, justo por encima del presupuesto 15-20 %.
-- El harness diario-rebalanceado anterior (`SMA50_VT10` 1.321, DD 14.6 %) es una
-  variante distinta; no es la estrategia implementada. Se conserva como referencia.
+- Family PBO: **0.900**. There is no material improvement with on-chain; not promoted.
+- The baseline train max DD is **-20.1 %**, just above the 15-20 % budget.
+- The previous daily-rebalanced harness (`SMA50_VT10` 1.321, DD 14.6 %) is a
+  different variant; it is not the implemented strategy. It is kept as a reference.
 
-### Variantes de vol target entry-sized
+### Entry-sized vol target variants
 
-| Variante | Train Sharpe | Train max DD | Holdout Sharpe | Holdout max DD | Veredicto |
+| Variant | Train Sharpe | Train max DD | Holdout Sharpe | Holdout max DD | Verdict |
 |---|---:|---:|---:|---:|---|
-| SMA50_VT10 | 1.207 | -20.1 % | 0.507 | -9.7 % | ok, en el borde |
+| SMA50_VT10 | 1.207 | -20.1 % | 0.507 | -9.7 % | ok, borderline |
 | SMA50_VT7.5 | 1.185 | -15.7 % | 0.513 | -7.4 % | ok |
 | SMA50_VT5 | 1.154 | -11.2 % | 0.518 | -5.0 % | weak (t 3.135 < 3.144) |
 
-PBO de la familia: 0.371. `VT7.5` es el mejor compromiso riesgo/retorno: entra en
-15-20 % de drawdown y mantiene el holdout Sharpe. `VT5` es demasiado conservador.
-El paper usa VT7.5 desde 2026-11-13.
+Family PBO: 0.371. `VT7.5` is the best risk/return trade-off: it enters the
+15-20 % drawdown budget and keeps the holdout Sharpe. `VT5` is too conservative.
+Paper uses VT7.5 since 2026-11-13.
 
 ## On-chain features
 
-Fuente: `data/external/obm_capa3/` (auditoría `obm` commit `3efb1e0`), 2009-2026-10-08.
+Source: `data/external/obm_capa3/` (`obm` audit commit `3efb1e0`), 2009-2026-10-08.
 
-- `cdd_z30`: z-score 30d de Coin Days Destroyed.
-- `fees_z30`: z-score 30d de fees.
-- `hashrate_z30`: z-score 30d de hashrate estimado.
-- Todas usan el valor del día anterior (`shift(1)`) para evitar look-ahead.
-- NUPL y MVRV Z requieren realized value, que no está en la copia audit-only; no se usaron.
+- `cdd_z30`: 30d z-score of Coin Days Destroyed.
+- `fees_z30`: 30d z-score of fees.
+- `hashrate_z30`: 30d z-score of estimated hashrate.
+- All use the previous day's value (`shift(1)`) to avoid look-ahead.
+- NUPL and MVRV Z require realized value, which is not in the audit-only copy; they were not used.
 
-Resultado: filtros/sizing probados en 1d, sin mejora material y con PBO 0.900.
-No se añaden al paper.
+Result: filters/sizing tested on 1d, with no material improvement and PBO 0.900.
+They are not added to paper.
 
-## Protecciones
+## Protections
 
-Definidas en la estrategia:
+Defined in the strategy:
 
-- `DailyLossGuard`: bloquea entradas hasta el siguiente día UTC si la pérdida realizada
-  del día supera el 3 % del balance inicial.
-- `MaxDrawdown`: bloquea entradas 30 días si el drawdown de equity supera el 20 % en
-  365 días.
-- `StoplossGuard`: bloquea entradas 30 días tras 3 stoplosses en 365 días.
+- `DailyLossGuard`: blocks entries until the next UTC day if the day's realized
+  loss exceeds 3 % of the initial balance.
+- `MaxDrawdown`: blocks entries for 30 days if the equity drawdown exceeds 20 % in
+  365 days.
+- `StoplossGuard`: blocks entries for 30 days after 3 stoplosses in 365 days.
 
-Bloquean entradas; no liquidan posiciones abiertas. El kill switch externo del watchdog
-intenta flatten vía API local y detiene el contenedor si se superan los límites duros.
+They block entries; they do not liquidate open positions. The watchdog's external kill
+switch attempts to flatten via the local API and stops the container if hard limits are exceeded.
 
 ## SmaTrendStrategy (baseline)
 
-Archivo: `user_data/strategies/SmaTrendStrategy.py`
+File: `user_data/strategies/SmaTrendStrategy.py`
 
-Cruce SMA50/200. Backtest 2018-2026: 10 trades, +213.47 %, max underwater 65.87 %,
-Sharpe 0.52. Se conserva solo como comparación (`make backtest-trend`).
+SMA50/200 crossover. Backtest 2018-2026: 10 trades, +213.47 %, max underwater 65.87 %,
+Sharpe 0.52. It is kept only as a comparison (`make backtest-trend`).
 
-## Limitaciones
+## Limitations
 
-- Un solo activo y long-only.
-- Sin slippage ni impacto de mercado.
-- Estrategia elegida de una familia previa de 22 configuraciones; el harness alineado
-  usa 5 variantes y DSR con 27 trials. El PBO de la familia on-chain es 0.900.
-- Sin features on-chain promovidas; las probadas no mejoraron.
-- Donchian entry-sized: holdout negativo; no promovido (`docs/DONCHIAN_TEST.md`).
-- Filtros SMA200/ADX: bajan DD pero empeoran holdout; PBO 1.000 (`docs/REGIME_TEST.md`).
-- EMA/RSI (dirección + momento): holdout negativo en las 4 variantes; PBO 0.786 (`docs/EMA_RSI_TEST.md`).
-- Sin ML.
+- A single asset and long-only.
+- No slippage or market impact.
+- Strategy chosen from a prior family of 22 configurations; the aligned harness
+  uses 5 variants and DSR with 27 trials. The on-chain family PBO is 0.900.
+- No promoted on-chain features; the tested ones did not improve.
+- Donchian entry-sized: negative holdout; not promoted (`docs/DONCHIAN_TEST.md`).
+- SMA200/ADX filters: lower DD but worsen holdout; PBO 1.000 (`docs/REGIME_TEST.md`).
+- EMA/RSI (direction + momentum): negative holdout in all 4 variants; PBO 0.786 (`docs/EMA_RSI_TEST.md`).
+- No ML.

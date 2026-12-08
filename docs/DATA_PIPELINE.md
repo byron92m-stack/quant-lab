@@ -1,13 +1,13 @@
-# Data pipeline — directo, sin OpenBB
+# Data pipeline — direct, no OpenBB
 
-Hay **dos tracks de datos**:
+There are **two data tracks**:
 
-- **Research / portfolio:** ETL directo (Binance + Yahoo + FRED) → Parquet + manifests.
-- **Bot cripto:** Freqtrade `download-data` → feather (ver `docs/DATA.md`).
+- **Research / portfolio:** direct ETL (Binance + Yahoo + FRED) → Parquet + manifests.
+- **Crypto bot:** Freqtrade `download-data` → feather (see `docs/DATA.md`).
 
-Este documento cubre el track de research. No se usa OpenBB como dependencia principal.
+This document covers the research track. OpenBB is not used as a main dependency.
 
-## Flujo
+## Flow
 
 ```mermaid
 flowchart LR
@@ -17,32 +17,32 @@ flowchart LR
     E --> RAW[data/raw/*.parquet]
     E --> PROC[data/processed/*.parquet]
     E --> MAN[data/catalog/manifests/*.json]
-    RAW --> AUD[auditoría / checksum]
-    PROC --> BT[backtest de cartera]
-    PROC --> RES[research: pares, trío, DCA]
+    RAW --> AUD[audit / checksum]
+    PROC --> BT[portfolio backtest]
+    PROC --> RES[research: pairs, trio, DCA]
     PROC --> PB[paper portfolio bot]
 ```
 
-## Fuentes
+## Sources
 
-| Activo | Fuente | Frecuencia | Periodo | Rol |
+| Asset | Source | Frequency | Period | Role |
 |---|---|---|---|---|
-| BTCUSDT | Binance API | 1d | 2017-08 → hoy | retorno / cola |
-| ETHUSDT | Binance API | 1d | 2017-08 → hoy | research |
-| GLD | Yahoo Finance | 1d | 2004 → hoy | diversificador real |
-| SPY | Yahoo Finance | 1d | 1993 → hoy | beta equity |
-| TLT | Yahoo Finance | 1d | 2002 → hoy | control / comparación |
-| SHY | Yahoo Finance | 1d | 2002 → hoy | cash / colchón |
-| AAPL | Yahoo Finance | 1d | 1980 → hoy | satélite single-stock |
-| DFII10 | FRED CSV | diaria | 2003 → hoy | real yield |
-| BAMLH0A0HYM2 | FRED CSV | diaria/semanal | 2023-12 → hoy (serie original 1996; CSV público recortado) | HY OAS |
-| DTWEXBGS | FRED CSV | diaria | 2006 → hoy | dólar amplio |
-| WALCL | FRED CSV | semanal | 2002 → hoy | balance Fed |
+| BTCUSDT | Binance API | 1d | 2017-08 → today | return / tail |
+| ETHUSDT | Binance API | 1d | 2017-08 → today | research |
+| GLD | Yahoo Finance | 1d | 2004 → today | real diversifier |
+| SPY | Yahoo Finance | 1d | 1993 → today | equity beta |
+| TLT | Yahoo Finance | 1d | 2002 → today | control / comparison |
+| SHY | Yahoo Finance | 1d | 2002 → today | cash / buffer |
+| AAPL | Yahoo Finance | 1d | 1980 → today | single-stock satellite |
+| DFII10 | FRED CSV | daily | 2003 → today | real yield |
+| BAMLH0A0HYM2 | FRED CSV | daily/weekly | 2023-12 → today (original series 1996; public CSV truncated) | HY OAS |
+| DTWEXBGS | FRED CSV | daily | 2006 → today | broad dollar |
+| WALCL | FRED CSV | weekly | 2002 → today | Fed balance sheet |
 
-Periodo de research: **2018-01-01 → hoy**. Train ≤2024-12-31; holdout 2025-2026.
-DCA usa 2016-12 → 2026-12 (Yahoo BTC-USD, GLD, SPY).
+Research period: **2018-01-01 → today**. Train ≤2024-12-31; holdout 2025-2026.
+DCA uses 2016-12 → 2026-12 (Yahoo BTC-USD, GLD, SPY).
 
-## Almacenamiento
+## Storage
 
 ```text
 data/
@@ -57,20 +57,20 @@ data/
     └── manifests/*.json
 ```
 
-- **Parquet** para columnas y compresión.
-- **Manifests** en `data/catalog/manifests` con fuente, fecha, filas, rango y checksum.
-- `data/raw`, `processed` y `catalog` están gitignored.
-- No hay DuckDB; Parquet + pandas es suficiente para este volumen.
+- **Parquet** for columns and compression.
+- **Manifests** in `data/catalog/manifests` with source, date, rows, range and checksum.
+- `data/raw`, `processed` and `catalog` are gitignored.
+- There is no DuckDB; Parquet + pandas is enough for this volume.
 
-Verificación de integridad:
+Integrity check:
 
 ```bash
 make verify-data
 ```
 
-Comprueba que cada archivo referenciado por un manifest siga existiendo y que su
-SHA-256 coincida. El ETL también verifica al final de cada corrida y falla si algo
-no cuadra.
+It checks that every file referenced by a manifest still exists and that its
+SHA-256 matches. The ETL also verifies at the end of each run and fails if anything
+does not add up.
 
 ## ETL
 
@@ -78,13 +78,13 @@ no cuadra.
 make ingest-data
 ```
 
-o:
+or:
 
 ```bash
 docker compose run --rm research -m quantlab.data.ingest --source all --start 2018-01-01
 ```
 
-Fuentes por separado:
+Sources separately:
 
 ```bash
 docker compose run --rm research -m quantlab.data.ingest --source binance
@@ -92,14 +92,14 @@ docker compose run --rm research -m quantlab.data.ingest --source yahoo
 docker compose run --rm research -m quantlab.data.ingest --source fred
 ```
 
-`make ingest-data` es un **full refresh**, no incremental: reescribe el panel desde
-el inicio configurado. Es simple y reproducible; para producción se añadiría un
-modo incremental con `start = last_date + 1`.
+`make ingest-data` is a **full refresh**, not incremental: it rewrites the panel from
+the configured start. It is simple and reproducible; for production an incremental
+mode with `start = last_date + 1` would be added.
 
-El ETL avisa si un activo o serie empieza después de `RESEARCH_START` (2018-01-01).
-Eso ocurre hoy con `BAMLH0A0HYM2` (ver abajo).
+The ETL warns if an asset or series starts after `RESEARCH_START` (2018-01-01).
+That happens today with `BAMLH0A0HYM2` (see below).
 
-## Esquema
+## Schema
 
 `prices_daily.parquet`:
 
@@ -113,33 +113,33 @@ date, open, high, low, close, adj_close, volume, asset, source
 date, value, series
 ```
 
-## Calidad y supuestos
+## Quality and assumptions
 
-- Fechas normalizadas a día UTC.
-- ETFs usan `adj_close` (splits/dividendos); BTC usa `close`.
-- Portfolio alinea por **fechas comunes** (inner join); sin forward-fill para trading.
-- BTC cotiza 24/7; ETFs tienen feriados y horarios distintos.
-- FRED entrega el dato **revisado**, no el vintage point-in-time. Para macro crítica
-  haría falta ALFRED o una fuente vintage.
-- FRED se descarga con `urllib` por defecto (algunos User-Agent personalizados
-  reciben timeout) y con **3 reintentos**; si falla, el ETL lanza error claro.
-- **Cobertura de `BAMLH0A0HYM2`:** la descarga pública CSV de FRED solo devuelve
-  desde **2023-12-11** (~784 filas), no la historia completa. La pata de HY OAS del
-  macro overlay es, por tanto, parcial; el overlay es exploratorio y **no adoptado**.
-  El ETL imprime `WARN macro BAMLH0A0HYM2 starts 2023-12-11 after 2018-01-01`.
-- Yahoo puede cambiar formato o limitar; el ETL valida y cachea.
-- Los datos no se editan a mano.
+- Dates normalized to UTC day.
+- ETFs use `adj_close` (splits/dividends); BTC uses `close`.
+- Portfolio aligns by **common dates** (inner join); no forward-fill for trading.
+- BTC trades 24/7; ETFs have holidays and different hours.
+- FRED delivers the **revised** value, not the vintage point-in-time. For critical macro
+  ALFRED or a vintage source would be needed.
+- FRED is downloaded with `urllib` by default (some custom User-Agents
+  get a timeout) and with **3 retries**; if it fails, the ETL raises a clear error.
+- **Coverage of `BAMLH0A0HYM2`:** the public FRED CSV download only returns
+  from **2023-12-11** (~784 rows), not the full history. The HY OAS leg of the
+  macro overlay is therefore partial; the overlay is exploratory and **not adopted**.
+  The ETL prints `WARN macro BAMLH0A0HYM2 starts 2023-12-11 after 2018-01-01`.
+- Yahoo may change format or rate-limit; the ETL validates and caches.
+- Data is not edited by hand.
 
-## Limitaciones
+## Limitations
 
-- Sin chequeo automático de gaps/duplicados en todos los archivos locales (hay
-  validaciones puntuales y manifests).
-- Sin order book ni datos intradía para el portfolio; es una estrategia diaria.
-- Sin costos de financiación ni impuestos.
-- `BAMLH0A0HYM2` solo cubre desde 2023-12 en la descarga pública; el macro overlay
-  no es reproducible con HY OAS completo desde 2018.
+- No automatic gap/duplicate check across all local files (there are
+  one-off validations and manifests).
+- No order book or intraday data for the portfolio; it is a daily strategy.
+- No financing costs or taxes.
+- `BAMLH0A0HYM2` only covers from 2023-12 in the public download; the macro overlay
+  is not reproducible with full HY OAS from 2018.
 
-## Track Freqtrade
+## Freqtrade track
 
-El bot cripto usa otra ruta (`user_data/data/binance/*.feather`) y otro comando
-(`make download`). Detalle en `docs/DATA.md`.
+The crypto bot uses another path (`user_data/data/binance/*.feather`) and another command
+(`make download`). Details in `docs/DATA.md`.

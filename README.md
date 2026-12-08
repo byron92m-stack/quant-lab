@@ -6,212 +6,212 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Demo only](https://img.shields.io/badge/trading-demo--only-76b900)
 
-Laboratorio de investigación sistemática para BTC/USDT, construido sobre Freqtrade.
-Alcance: spot, 1d, long/flat, una posición, sin apalancamiento. El objetivo no es
-“un bot que gana”, sino **construir, validar y descartar estrategias sin autoengaño**.
+Systematic research lab for BTC/USDT, built on Freqtrade.
+Scope: spot, 1d, long/flat, one position, no leverage. The goal is not
+"a bot that wins", but **to build, validate, and discard strategies without self-deception**.
 
 ## Dashboard
 
-[![Dashboard del paper portfolio](docs/img/dashboard_preview.png)](docs/dashboard.html)
+[![Paper portfolio dashboard](docs/img/dashboard_preview.png)](docs/dashboard.html)
 
-HTML autocontenido generado desde el paper bot: equity, drawdown, asignación,
-retornos mensuales, trades y validación.
+Self-contained HTML generated from the paper bot: equity, drawdown, allocation,
+monthly returns, trades, and validation.
 
-**Live:** https://byron92m-stack.github.io/quant-lab/ · fuente:
-[`docs/dashboard.html`](docs/dashboard.html) · captura completa:
+**Live:** https://byron92m-stack.github.io/quant-lab/ · source:
+[`docs/dashboard.html`](docs/dashboard.html) · full screenshot:
 [`docs/img/dashboard.png`](docs/img/dashboard.png).
 
-Publicado con **GitHub Pages** desde `main` / `/docs`.
+Published with **GitHub Pages** from `main` / `/docs`.
 
-## Cómo leer este repo (2 minutos)
+## How to read this repo (2 minutes)
 
-**Vista rápida:** [dashboard](docs/dashboard.html) · [resumen ejecutivo](docs/EXECUTIVE_SUMMARY.md) · [resultados](docs/PORTFOLIO_RESULTS.md) · [malla 5 %](docs/ALLOCATION_GRID.md).
+**Quick view:** [dashboard](docs/dashboard.html) · [executive summary](docs/EXECUTIVE_SUMMARY.md) · [results](docs/PORTFOLIO_RESULTS.md) · [5% grid](docs/ALLOCATION_GRID.md).
 
-1. **[docs/EXECUTIVE_SUMMARY.md](docs/EXECUTIVE_SUMMARY.md)** — problema, qué construí,
-   resultado y límites en una página.
-2. **[docs/PORTFOLIO_RESULTS.md](docs/PORTFOLIO_RESULTS.md)** — resultados con gráficos,
-   DCA y validación.
-3. **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)** — método, métricas y protocolo de
-   validación.
+1. **[docs/EXECUTIVE_SUMMARY.md](docs/EXECUTIVE_SUMMARY.md)** — problem, what I built,
+   result and limits in one page.
+2. **[docs/PORTFOLIO_RESULTS.md](docs/PORTFOLIO_RESULTS.md)** — results with charts,
+   DCA and validation.
+3. **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)** — method, metrics and validation
+   protocol.
 4. **[docs/TRIO_VALIDATION.md](docs/TRIO_VALIDATION.md)** — walk-forward, bootstrap
-   y sensibilidad.
-5. **[docs/PAPER_PORTFOLIO.md](docs/PAPER_PORTFOLIO.md)** — el bot paper que ejecuta
-   la cartera día a día (SQLite, heartbeat, systemd).
-6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** y
-   **[docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)** — arquitectura y ETL.
-7. **[docs/SELECTION_BIAS.md](docs/SELECTION_BIAS.md)** — por qué 20/50/30 no es el
-   ganador OOS (PBO, rank, atribución).
-8. **[docs/ALLOCATION_GRID.md](docs/ALLOCATION_GRID.md)** — malla completa 5 % de
-   BTC/GLD/SPY con heatmaps y holdout.
+   and sensitivity.
+5. **[docs/PAPER_PORTFOLIO.md](docs/PAPER_PORTFOLIO.md)** — the paper bot that runs
+   the portfolio day to day (SQLite, heartbeat, systemd).
+6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** and
+   **[docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)** — architecture and ETL.
+7. **[docs/SELECTION_BIAS.md](docs/SELECTION_BIAS.md)** — why 20/50/30 is not the
+   OOS winner (PBO, rank, attribution).
+8. **[docs/ALLOCATION_GRID.md](docs/ALLOCATION_GRID.md)** — full 5% grid of
+   BTC/GLD/SPY with heatmaps and holdout.
 9. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)**, **[docs/STRATEGY.md](docs/STRATEGY.md)**
-   y **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — track del bot cripto y operación.
+   and **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — crypto bot track and operations.
 
-### Resultado destacado
+### Highlighted result
 
-**20 % BTC / 50 % GLD / 30 % SPY**, rebalanceo mensual: **17,0 % CAGR, Sharpe 0,93,
-max DD -29,8 %** (2018-2026, **in-sample**). Pero:
+**20% BTC / 50% GLD / 30% SPY**, monthly rebalancing: **17.0% CAGR, Sharpe 0.93,
+max DD -29.8%** (2018-2026, **in-sample**). But:
 
-- **~4,2 pp del CAGR son prima de rebalanceo** (buy & hold: 12,9 %). No es alpha.
-- **OOS 2025-26:** el trío hace 8,3 % / Sharpe 0,51; **SPY 12,5 % / 0,76**.
-- **PBO ≈ 0,50-0,60** y el trío queda **81º/231** por Sharpe OOS.
-- Base robusta: **5/50/45** (14,4 % / 1,02, holdout 0,89) o **10/50/40**
-  (15,4 % / 1,02, holdout 0,76). 20/50/30 solo si el objetivo es máximo CAGR
-  in-sample con DD -30 %.
+- **~4.2 pp of the CAGR is rebalancing premium** (buy & hold: 12.9%). It is not alpha.
+- **OOS 2025-26:** the trio returns 8.3% / Sharpe 0.51; **SPY 12.5% / 0.76**.
+- **PBO ≈ 0.50-0.60** and the trio ranks **81st/231** by OOS Sharpe.
+- Robust base: **5/50/45** (14.4% / 1.02, holdout 0.89) or **10/50/40**
+  (15.4% / 1.02, holdout 0.76). 20/50/30 only if the objective is maximum in-sample
+  CAGR with -30% DD.
 
-En DCA a 10 años: 12.100 → 34.003 USD, XIRR 19,7 %, DD de cuenta -24,4 % (backfill).
-Todo demo, sin live ni claves. Detalle: [`docs/SELECTION_BIAS.md`](docs/SELECTION_BIAS.md).
+In 10-year DCA: 12,100 → 34,003 USD, XIRR 19.7%, account DD -24.4% (backfill).
+All demo, no live and no keys. Details: [`docs/SELECTION_BIAS.md`](docs/SELECTION_BIAS.md).
 
-## Objetivo
+## Objective
 
-Construir un **laboratorio quant reproducible para BTC** que permita:
+Build a **reproducible quant lab for BTC** that makes it possible to:
 
-- formular hipótesis de trading medibles;
-- validarlas fuera de muestra después de costos;
-- descartar las que no tienen edge;
-- mantener en paper las que sobrevivan;
-- operar con controles de riesgo y trazabilidad.
+- formulate measurable trading hypotheses;
+- validate them out-of-sample after costs;
+- discard those without edge;
+- keep in paper those that survive;
+- operate with risk controls and traceability.
 
-No es un producto de ejecución ni una fuente de ingresos. Es una infraestructura
-de investigación y validación.
+It is not an execution product nor an income source. It is research and validation
+infrastructure.
 
 ## Non-goals
 
-- No es una terminal Bloomberg ni un producto multi-activo.
-- No es un bot para “recuperar” pérdidas ni para hacer trading discrecional.
-- No es HFT, market making ni arbitraje de latencia.
-- No es una plataforma de ML direccional.
-- No es live con dinero real hasta completar los gates de validación y paper.
-- No promete rentabilidad ni un edge que no esté demostrado fuera de muestra.
+- Not a Bloomberg terminal nor a multi-asset product.
+- Not a bot to "recover" losses nor for discretionary trading.
+- Not HFT, market making nor latency arbitrage.
+- Not a directional ML platform.
+- Not live with real money until the validation and paper gates are complete.
+- Does not promise profitability nor an edge that is not proven out-of-sample.
 
-## Criterio de éxito
+## Success criteria
 
-- Research reproducible con `make` y datos públicos.
-- Estrategias descartadas con evidencia, no con opiniones.
-- VT7.5 en paper durante 3–6 meses sin cambios discrecionales.
-- Drawdown dentro del presupuesto (≤20 %).
-- Watchdog, flatten, backups y reconciliación probados.
-- Ningún pase a live sin holdout positivo, paper estable y revisión de riesgo.
+- Reproducible research with `make` and public data.
+- Strategies discarded with evidence, not opinions.
+- VT7.5 in paper for 3–6 months without discretionary changes.
+- Drawdown within budget (≤20%).
+- Watchdog, flatten, backups and reconciliation tested.
+- No move to live without positive holdout, stable paper and risk review.
 
-## Qué demuestra
+## What it demonstrates
 
-- Datos, backtesting y paper trading reproducibles con Docker/Freqtrade.
-- Validación honesta: train/holdout, costos, walk-forward, bootstrap y PBO.
-- Simulación: Monte Carlo, bootstrap de trades, ruina/apalancamiento, regímenes.
-- Research de niveles: volume profile, swings, ATR, confluencia.
-- Operación: watchdog, flatten vía API, alertas, systemd.
-- Paper portfolio bot multi-activo: 20/50/30 con SQLite, heartbeat y systemd.
-- Resultados negativos documentados: grid, DCA, Donchian, filtros, EMA/RSI, softmax.
+- Reproducible data, backtesting and paper trading with Docker/Freqtrade.
+- Honest validation: train/holdout, costs, walk-forward, bootstrap and PBO.
+- Simulation: Monte Carlo, trade bootstrap, ruin/leverage, regimes.
+- Level research: volume profile, swings, ATR, confluence.
+- Operations: watchdog, flatten via API, alerts, systemd.
+- Multi-asset paper portfolio bot: 20/50/30 with SQLite, heartbeat and systemd.
+- Documented negative results: grid, DCA, Donchian, filters, EMA/RSI, softmax.
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    B[Binance / datos públicos] --> F[Freqtrade]
+    B[Binance / public data] --> F[Freqtrade]
     F --> P[Paper trading]
-    F --> R[Research / validación]
+    F --> R[Research / validation]
     R --> M[Monte Carlo / bootstrap]
     P --> W[Watchdog]
-    W --> A[Alertas / flatten]
-    R --> D[docs / resultados]
+    W --> A[Alerts / flatten]
+    R --> D[docs / results]
 ```
 
-## Resultados principales
+## Main results
 
-| Línea | Resultado |
+| Line | Result |
 |---|---|
-| Cartera 20/50/30 | Full +17,0 % CAGR, Sharpe 0,93, DD -29,8 %; DCA 12.100→34.003, XIRR 19,7 % (`docs/PORTFOLIO_RESULTS.md`) |
-| VT7.5 paper | Full +15,1 % CAGR, DD -15,7 %; stress 2018/2020/2022 con DD ≤15,7 % |
-| Trade bootstrap | Histórico +300,8 %/DD -8,1 %; DD p5 -24,8 %, racha p95 21 |
-| Ruina/apalancamiento | BTC 2x: 20 % ruina a 1 año; VT7.5 10x: DD>50 % en 74 % |
-| Funding carry | 6,93 % anualizado neto a 3x, DD -1,55 %; no es Freqtrade |
-| Dirección/softmax | Sin skill fuera de muestra; no se usa |
+| 20/50/30 portfolio | Full +17.0% CAGR, Sharpe 0.93, DD -29.8%; DCA 12,100→34,003, XIRR 19.7% (`docs/PORTFOLIO_RESULTS.md`) |
+| VT7.5 paper | Full +15.1% CAGR, DD -15.7%; 2018/2020/2022 stress with DD ≤15.7% |
+| Trade bootstrap | Historical +300.8%/DD -8.1%; DD p5 -24.8%, streak p95 21 |
+| Ruin/leverage | BTC 2x: 20% ruin at 1 year; VT7.5 10x: DD>50% in 74% |
+| Funding carry | 6.93% annualized net at 3x, DD -1.55%; it is not Freqtrade |
+| Direction/softmax | No out-of-sample skill; not used |
 
-## Resultados negativos
+## Negative results
 
-Grid 1h/4h, DCA activo, Donchian, filtros SMA200/ADX, EMA/RSI y softmax
-direccional fallaron en holdout. Se conservan como documentación; no se promueven
-ni se usan en paper.
+Grid 1h/4h, active DCA, Donchian, SMA200/ADX filters, EMA/RSI and directional
+softmax failed in holdout. They are kept as documentation; they are not promoted
+nor used in paper.
 
-## Estructura
+## Structure
 
-| Ruta | Contenido |
+| Path | Contents |
 |---|---|
-| `config/` | Configuración de Freqtrade (paper/live) |
-| `user_data/strategies/` | Estrategias de Freqtrade |
-| `user_data/data/` | OHLCV descargado por Freqtrade |
-| `research/` | Baselines y harness de validación |
-| `data/external/obm_capa3/` | Series on-chain de la auditoría `obm` (solo lectura) |
-| `risk/` | Reglas y documentación de riesgo |
-| `ops/` | Servicio systemd y operación |
-| `docs/` | Arquitectura y runbook |
+| `config/` | Freqtrade configuration (paper/live) |
+| `user_data/strategies/` | Freqtrade strategies |
+| `user_data/data/` | OHLCV downloaded by Freqtrade |
+| `research/` | Baselines and validation harness |
+| `data/external/obm_capa3/` | On-chain series from the `obm` audit (read-only) |
+| `risk/` | Risk rules and documentation |
+| `ops/` | systemd service and operations |
+| `docs/` | Architecture and runbook |
 
-## Documentación
+## Documentation
 
-| Documento | Contenido |
+| Document | Contents |
 |---|---|
-| `docs/EXECUTIVE_SUMMARY.md` | **Resumen ejecutivo para empleadores** |
-| `docs/PORTFOLIO_RESULTS.md` | **Resultado principal en una página (con gráficos)** |
-| `docs/METHODOLOGY.md` | **Método, métricas y validación** |
-| `docs/SELECTION_BIAS.md` | **PBO, rank OOS y sesgo de selección** |
-| `docs/ALLOCATION_GRID.md` | **Malla 5 % BTC/GLD/SPY + heatmaps** |
-| `docs/PAPER_PORTFOLIO.md` | **Bot paper de cartera 20/50/30** |
-| `docs/dashboard.html` | Dashboard HTML autocontenido |
-| `docs/ARCHITECTURE.md` | Dos tracks y flujo de datos |
-| `docs/CASE_STUDY.md` | Case study del track BTC/Freqtrade |
-| `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
-| `docs/PORTFOLIO_TEST.md` | Backtest multi-activo |
-| `docs/DCA_10Y.md` | DCA mensual BTC 10 años |
-| `docs/DCA_PORTFOLIOS_10Y.md` | DCA 10 años BTC vs 60/40 vs risk budget |
-| `docs/DCA_TRIO.md` | DCA 10 años 20/50/30 vs BTC/oro/SPY |
-| `docs/BTC_ALLOCATION.md` | Peso óptimo de BTC en cartera |
-| `docs/BTC_PAIRS.md` | BTC vs oro, bonos, cash y SPY |
-| `docs/BTC_TRIO.md` | Trío BTC + oro + SPY |
-| `docs/TRIO_VALIDATION.md` | Walk-forward, bootstrap y sensibilidad del trío |
-| `docs/STRATEGY.md` | Estrategia activa, baseline, protecciones y limitaciones |
-| `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
-| `docs/DATA.md` | Fuentes, cobertura y datos externos |
-| `docs/DATA_PIPELINE.md` | ETL directo Binance/Yahoo/FRED |
-| `docs/DECISIONS.md` | Decisiones y su razón |
-| `docs/ROADMAP.md` | Alertas, dashboard y operación pendiente |
-| `docs/DCA_TEST.md` | Benchmark DCA vs lump sum |
+| `docs/EXECUTIVE_SUMMARY.md` | **Executive summary for employers** |
+| `docs/PORTFOLIO_RESULTS.md` | **Main result in one page (with charts)** |
+| `docs/METHODOLOGY.md` | **Method, metrics and validation** |
+| `docs/SELECTION_BIAS.md` | **PBO, OOS rank and selection bias** |
+| `docs/ALLOCATION_GRID.md` | **5% BTC/GLD/SPY grid + heatmaps** |
+| `docs/PAPER_PORTFOLIO.md` | **20/50/30 portfolio paper bot** |
+| `docs/dashboard.html` | Self-contained HTML dashboard |
+| `docs/ARCHITECTURE.md` | Two tracks and data flow |
+| `docs/CASE_STUDY.md` | Case study of the BTC/Freqtrade track |
+| `docs/TIMEFRAME_TEST.md` | 1d/4h/1h test |
+| `docs/PORTFOLIO_TEST.md` | Multi-asset backtest |
+| `docs/DCA_10Y.md` | 10-year monthly BTC DCA |
+| `docs/DCA_PORTFOLIOS_10Y.md` | 10-year DCA BTC vs 60/40 vs risk budget |
+| `docs/DCA_TRIO.md` | 10-year DCA 20/50/30 vs BTC/gold/SPY |
+| `docs/BTC_ALLOCATION.md` | Optimal BTC weight in the portfolio |
+| `docs/BTC_PAIRS.md` | BTC vs gold, bonds, cash and SPY |
+| `docs/BTC_TRIO.md` | BTC + gold + SPY trio |
+| `docs/TRIO_VALIDATION.md` | Walk-forward, bootstrap and sensitivity of the trio |
+| `docs/STRATEGY.md` | Active strategy, baseline, protections and limitations |
+| `research/README.md` | Baselines, costs, walk-forward, DSR/PBO |
+| `docs/DATA.md` | Sources, coverage and external data |
+| `docs/DATA_PIPELINE.md` | Direct Binance/Yahoo/FRED ETL |
+| `docs/DECISIONS.md` | Decisions and their rationale |
+| `docs/ROADMAP.md` | Alerts, dashboard and pending operations |
+| `docs/DCA_TEST.md` | DCA benchmark vs lump sum |
 | `docs/DONCHIAN_TEST.md` | Donchian entry-sized vs SMA50 |
-| `docs/REGIME_TEST.md` | Filtros SMA200/ADX sobre VT7.5 |
-| `docs/DOWNSIDE.md` | Análisis condicional de caída de BTC |
-| `docs/UPSIDE.md` | Rebotes condicionales de BTC |
-| `docs/DIRECTION.md` | Softmax direccional: sin skill |
-| `docs/EMA_RSI_TEST.md` | EMA + RSI dirección/momento |
-| `docs/FUNDING_CARRY.md` | Funding/basis carry: investigación |
-| `docs/VOLUME_PROFILE.md` | Volume Profile aproximado desde OHLCV |
-| `docs/SUPPORT_CONFLUENCE.md` | Confluencia volume profile + swings + ATR |
-| `docs/ALL_LEVELS.md` | Niveles de 0 al máximo |
-| `docs/LEVEL_PROBABILITIES.md` | Probabilidades por nivel (muestra chica) |
-| `docs/MONTECARLO.md` | Monte Carlo BTC y VT7.5 |
-| `docs/MONTECARLO_REGIME.md` | Monte Carlo condicionado por régimen |
+| `docs/REGIME_TEST.md` | SMA200/ADX filters on VT7.5 |
+| `docs/DOWNSIDE.md` | Conditional BTC drawdown analysis |
+| `docs/UPSIDE.md` | Conditional BTC rebounds |
+| `docs/DIRECTION.md` | Directional softmax: no skill |
+| `docs/EMA_RSI_TEST.md` | EMA + RSI direction/momentum |
+| `docs/FUNDING_CARRY.md` | Funding/basis carry: research |
+| `docs/VOLUME_PROFILE.md` | Approximate Volume Profile from OHLCV |
+| `docs/SUPPORT_CONFLUENCE.md` | Volume profile + swings + ATR confluence |
+| `docs/ALL_LEVELS.md` | Levels from 0 to max |
+| `docs/LEVEL_PROBABILITIES.md` | Probabilities by level (small sample) |
+| `docs/MONTECARLO.md` | BTC and VT7.5 Monte Carlo |
+| `docs/MONTECARLO_REGIME.md` | Regime-conditional Monte Carlo |
 | `docs/MONTECARLO_SOFT.md` | Soft regime + pooling + 1h |
-| `docs/MONTECARLO_NESTED.md` | Bootstrap anidado + CI históricos |
-| `docs/RUIN_LEVERAGE.md` | Ruina y apalancamiento |
-| `docs/TRADE_BOOTSTRAP.md` | Bootstrap de trades VT7.5 |
-| `docs/STRESS_TEST.md` | Stress test VT7.5 por regímenes |
-| `docs/FUNDING_CARRY_SIM.md` | Simulación de funding carry |
-| `docs/FNG_DCA_TEST.md` | DCA con miedo/avaricia extrema |
-| `docs/FNG_DCA_BOOST_TEST.md` | DCA base + boost en miedo |
-| `docs/MARKET_MAKING.md` | Market making: no viable retail |
-| `docs/RUNBOOK.md` | Operación, watchdog, systemd y checklist |
-| `risk/README.md` | Reglas de riesgo y protecciones |
+| `docs/MONTECARLO_NESTED.md` | Nested bootstrap + historical CIs |
+| `docs/RUIN_LEVERAGE.md` | Ruin and leverage |
+| `docs/TRADE_BOOTSTRAP.md` | VT7.5 trade bootstrap |
+| `docs/STRESS_TEST.md` | VT7.5 stress test by regime |
+| `docs/FUNDING_CARRY_SIM.md` | Funding carry simulation |
+| `docs/FNG_DCA_TEST.md` | DCA with extreme fear/greed |
+| `docs/FNG_DCA_BOOST_TEST.md` | Base DCA + boost on fear |
+| `docs/MARKET_MAKING.md` | Market making: not viable retail |
+| `docs/RUNBOOK.md` | Operations, watchdog, systemd and checklist |
+| `risk/README.md` | Risk rules and protections |
 
-## Requisitos
+## Requirements
 
-- Docker y Docker Compose.
-- La imagen de Freqtrade está fijada por digest en `docker-compose.yml`.
-- No se necesitan claves de exchange para paper trading: los datos son públicos y Freqtrade corre en `dry_run`.
-- Crear `.env` desde `.env.example`; contiene las credenciales de la API local del watchdog.
+- Docker and Docker Compose.
+- The Freqtrade image is pinned by digest in `docker-compose.yml`.
+- No exchange keys are needed for paper trading: the data is public and Freqtrade runs in `dry_run`.
+- Create `.env` from `.env.example`; it contains the credentials for the local watchdog API.
 
-## Arranque rápido
+## Quickstart
 
-`make help` lista los comandos principales.
+`make help` lists the main commands.
 
 ```bash
-cp .env.example .env   # local, ignorado por Git; necesario para docker compose
+cp .env.example .env   # local, ignored by Git; needed for docker compose
 make download
 make backtest
 make baselines
@@ -221,7 +221,7 @@ make up
 make logs
 ```
 
-Equivalente sin `make`:
+Equivalent without `make`:
 
 ```bash
 docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -235,96 +235,96 @@ docker compose logs -f freqtrade
 
 ## Paper portfolio bot (20/50/30)
 
-Simulador de cartera independiente de Freqtrade: precios públicos (Binance + Yahoo),
-rebalanceo mensual, costos, estado SQLite y heartbeat. Sin claves ni ejecución real.
-El bot corre un **forward limpio de $10.000 desde 2026-12-07**, separado del
-dashboard. El dashboard muestra solo el **backfill research 2018-2026** (10 años).
+Portfolio simulator independent of Freqtrade: public prices (Binance + Yahoo),
+monthly rebalancing, costs, SQLite state and heartbeat. No keys and no real execution.
+The bot runs a **clean forward of $10,000 since 2026-12-07**, separate from the
+dashboard. The dashboard shows only the **2018-2026 research backfill** (10 years).
 
 ```bash
 make paper-init
 make paper-run
 make paper-status
-make dashboard     # regenera docs/dashboard.html
+make dashboard     # regenerates docs/dashboard.html
 ```
 
-Detalle, configuración y timer de systemd: `docs/PAPER_PORTFOLIO.md`.
+Details, configuration and systemd timer: `docs/PAPER_PORTFOLIO.md`.
 
-## Estrategias
+## Strategies
 
-- `SmaVolTargetStrategy` (activa en paper): long cuando el cierre está sobre la SMA50;
-  sizing por volatilidad (target 7.5 % anual al entrar, cap 1x, sin rebalanceo diario). Es la combinación `SMA50 + VT7.5`.
-- `SmaTrendStrategy` (baseline): cruce SMA50/200. Se conserva para comparar con
+- `SmaVolTargetStrategy` (active in paper): long when the close is above SMA50;
+  volatility sizing (target 7.5% annual on entry, cap 1x, no daily rebalancing). It is the `SMA50 + VT7.5` combination.
+- `SmaTrendStrategy` (baseline): SMA50/200 crossover. It is kept for comparison with
   `make backtest-trend`.
 
-## Estado actual
+## Current status
 
-- Harness alineado (entry-sized): VT7.5 train 2017-08-17 → 2024-12-31 Sharpe 1.185,
-  max DD -15.7 %, holdout 2025-01-01 → 2026-10-08 Sharpe 0.513, ann_log 0.034,
-  max DD -7.4 %. VT10 queda en el borde (-20.1 %).
-- On-chain CDD/fees/hashrate z30: probados como filtro/sizing; sin mejora material y
-  PBO 0.900; no se promueven.
-- Donchian entry-sized (2017-10-16 → 2026-11-12): holdout negativo; no promovido.
-- Filtros SMA200/ADX sobre VT7.5: bajan DD pero empeoran holdout; PBO 1.000; no promovidos.
-- Variantes entry-sized: VT7.5 train DD -15.7 %, holdout Sharpe 0.513/-7.4 %; VT5
-  -11.2 %/0.518 pero weak; VT10 -20.1 % en el borde. El paper usa VT7.5 desde
+- Harness aligned (entry-sized): VT7.5 train 2017-08-17 → 2024-12-31 Sharpe 1.185,
+  max DD -15.7%, holdout 2025-01-01 → 2026-10-08 Sharpe 0.513, ann_log 0.034,
+  max DD -7.4%. VT10 sits on the edge (-20.1%).
+- On-chain CDD/fees/hashrate z30: tested as filter/sizing; no material improvement and
+  PBO 0.900; not promoted.
+- Donchian entry-sized (2017-10-16 → 2026-11-12): negative holdout; not promoted.
+- SMA200/ADX filters on VT7.5: they lower DD but worsen holdout; PBO 1.000; not promoted.
+- Entry-sized variants: VT7.5 train DD -15.7%, holdout Sharpe 0.513/-7.4%; VT5
+  -11.2%/0.518 but weak; VT10 -20.1% on the edge. Paper uses VT7.5 since
   2026-11-13.
-- Freqtrade backtest de `SmaVolTargetStrategy` VT7.5 (2017-10-16 a 2026-11-12,
-  con protecciones): 89 trades, +300.80 %, Sharpe diario de wallet 1.21,
-  max underwater de wallet 15.27 %, drawdown absoluto 12.94 %, win rate 23.6 %.
+- Freqtrade backtest of `SmaVolTargetStrategy` VT7.5 (2017-10-16 to 2026-11-12,
+  with protections): 89 trades, +300.80%, wallet daily Sharpe 1.21,
+  wallet max underwater 15.27%, absolute drawdown 12.94%, win rate 23.6%.
 - Baselines 2017-2026: `DONCH20` Sharpe 0.773, `VOLTGT20` 0.674, `MOM90` 0.502,
   `SMA200` 0.496, `HODL` 0.453.
-- Protecciones activas: `DailyLossGuard` (3 % diario), `MaxDrawdown` (20 %, 30 días),
-  `StoplossGuard` (3 stops, 30 días) y kill switch duro del watchdog (data stale > 3d,
-  daily loss > 3 %, drawdown > 20 %).
-- Conclusión: **paper trading solamente**. El candidato no tiene evidencia suficiente
-  para live. Siguiente paso: 3-6 meses de paper y revisión de drawdown/operación.
+- Active protections: `DailyLossGuard` (3% daily), `MaxDrawdown` (20%, 30 days),
+  `StoplossGuard` (3 stops, 30 days) and the watchdog hard kill switch (stale data > 3d,
+  daily loss > 3%, drawdown > 20%).
+- Conclusion: **paper trading only**. The candidate does not have enough evidence
+  for live. Next step: 3-6 months of paper and a drawdown/operations review.
 
-## Estrategias oficiales de aprendizaje
+## Official learning strategies
 
-En `user_data/strategies/learning/` están `Strategy001` a `Strategy005` del
-repositorio oficial de Freqtrade. Backtest 5m 2024-2026: todas pierden
-(-23 % a -68 %) con drawdowns de 34-74 %. No se usan en paper/live; se conservan
-como material de estudio. `make official` las reproduce. No se instala DeepAlpha
-ni FreqAI en esta fase.
+In `user_data/strategies/learning/` are `Strategy001` to `Strategy005` from the
+official Freqtrade repository. 5m backtest 2024-2026: all lose
+(-23% to -68%) with drawdowns of 34-74%. They are not used in paper/live; they are kept
+as study material. `make official` reproduces them. DeepAlpha and FreqAI are not
+installed in this phase.
 
-## Datos externos
+## External data
 
-`data/external/obm_capa3/` contiene las 23 series diarias de la auditoría OBM,
-copiadas desde `<obm>/capa3` en el commit `3efb1e0`. `research/onchain.py`
-calcula CDD/fees/hashrate z30 point-in-time para research; no se usan en paper.
-NUPL/MVRV Z requieren realized value, que no está en la copia audit-only.
+`data/external/obm_capa3/` contains the 23 daily series from the OBM audit,
+copied from `<obm>/capa3` at commit `3efb1e0`. `research/onchain.py`
+computes CDD/fees/hashrate z30 point-in-time for research; they are not used in paper.
+NUPL/MVRV Z require realized value, which is not in the audit-only copy.
 
-## Paper y live
+## Paper and live
 
-- Paper: `dry_run: true`, SQLite `tradesv3.sma50vol.dryrun.sqlite`, sin claves.
-- Watchdog externo: `ops/watchdog.py`, timer systemd cada 5 minutos; estado en
-  `state/watchdog.json`. Revisa heartbeat, `data_through`, API local, equity, drawdown y pérdida
-  diaria. Kill switch duro: si hay data stale > 3 días, pérdida diaria > 3 % o drawdown
-  > 20 %, intenta flatten vía API local, detiene el bot y no lo reinicia. Alertas en
-  `state/alerts.jsonl` y opcionalmente Telegram/webhook. Reanudar tras un kill: `make resume`.
-- Live: solo después de los gates de validación y paper; claves trade-only, sin retiro,
-  IP allowlist, subcuenta y 2FA. Ver `docs/RUNBOOK.md`.
+- Paper: `dry_run: true`, SQLite `tradesv3.sma50vol.dryrun.sqlite`, no keys.
+- External watchdog: `ops/watchdog.py`, systemd timer every 5 minutes; state in
+  `state/watchdog.json`. It checks heartbeat, `data_through`, local API, equity, drawdown and daily
+  loss. Hard kill switch: if there is stale data > 3 days, daily loss > 3% or drawdown
+  > 20%, it attempts flatten via the local API, stops the bot and does not restart it. Alerts in
+  `state/alerts.jsonl` and optionally Telegram/webhook. Resume after a kill: `make resume`.
+- Live: only after the validation and paper gates; trade-only keys, no withdrawal,
+  IP allowlist, subaccount and 2FA. See `docs/RUNBOOK.md`.
 
-## Reproducibilidad
+## Reproducibility
 
-- Imagen de Freqtrade fijada por digest.
-- `.env.example` sin secretos; `.env` local está ignorado.
-- Datos crudos, DBs, logs y backtests no se versionan.
-- `make test-watchdog` y `make test` validan piezas críticas.
-- `make charts` regenera `docs/img/` (instala matplotlib en el contenedor; el panel DCA usa Yahoo).
-- `make check-research` valida attribution + PBO contra `docs/data/expected.json`
-  (requiere datos; ventana 2018-01-02 → 2026-12-07).
-- Workflow `research-check` manual/semanal en `.github/workflows/research-check.yml`.
-- Los resultados están en `docs/` y los scripts en `research/`.
+- Freqtrade image pinned by digest.
+- `.env.example` without secrets; local `.env` is ignored.
+- Raw data, DBs, logs and backtests are not versioned.
+- `make test-watchdog` and `make test` validate critical pieces.
+- `make charts` regenerates `docs/img/` (installs matplotlib in the container; the DCA panel uses Yahoo).
+- `make check-research` validates attribution + PBO against `docs/data/expected.json`
+  (requires data; window 2018-01-02 → 2026-12-07).
+- `research-check` workflow manual/weekly in `.github/workflows/research-check.yml`.
+- Results are in `docs/` and scripts in `research/`.
 
-## Limitaciones
+## Limitations
 
-- Muestra histórica finita y regímenes cambiantes.
-- Costos/slippage simplificados; sin order book.
-- Sin edge direccional demostrado.
-- Paper trading solamente; no live.
+- Finite historical sample and changing regimes.
+- Simplified costs/slippage; no order book.
+- No proven directional edge.
+- Paper trading only; no live.
 
-## Aviso
+## Disclaimer
 
-Este repositorio es un laboratorio de investigación. No es asesoría financiera.
-No se pasa a dinero real sin backtest honesto, walk-forward, costos y paper trading.
+This repository is a research lab. It is not financial advice.
+It is not moved to real money without an honest backtest, walk-forward, costs and paper trading.

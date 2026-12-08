@@ -105,7 +105,7 @@ def main():
 
     show("Top Sharpe full", "sharpe")
     show("Top Calmar full", "calmar")
-    show("Min DD con CAGR >=10%", "max_dd", reverse=False)
+    show("Min DD with CAGR >=10%", "max_dd", reverse=False)
     print(f"\n-> {out}")
 
 

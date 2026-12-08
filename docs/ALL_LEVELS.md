@@ -1,17 +1,17 @@
-# Niveles BTC de 0 al máximo
+# BTC levels from 0 to the max
 
-Fecha: 2026-12-06. Precio: **43.078,71**. ATR(14): **3.887,63**.
-Máximo histórico: **126.199,63**.
+Date: 2026-12-06. Price: **43.078,71**. ATR(14): **3.887,63**.
+All-time high: **126.199,63**.
 
-Volume Profile aproximado desde OHLCV 1h. Ventanas: **all** (2017-2026)
-para 0-15k, **5y** para 15-35k, **3y** para ≥35k. Los porcentajes de volumen
-no son directamente comparables entre ventanas.
+Approximate Volume Profile from 1h OHLCV. Windows: **all** (2017-2026)
+for 0-15k, **5y** for 15-35k, **3y** for ≥35k. The volume percentages
+are not directly comparable across windows.
 
-`Tipo`: soporte, pivot (contiene el precio) o resistencia.
-`ATR`: distancia absoluta al centro / ATR.
-`Conf`: volumen ≥1 % + swing + nivel redondo + ≤4 ATR (0-4, no probabilidad).
+`Type`: support, pivot (contains the price) or resistance.
+`ATR`: absolute distance to the center / ATR.
+`Conf`: volume ≥1 % + swing + round level + ≤4 ATR (0-4, not a probability).
 
-| Zona | Tipo | Centro | Dist. | ATR | Swings | Últ. swing | Vol | Ventana | Conf |
+| Zone | Type | Center | Dist. | ATR | Swings | Last swing | Vol | Window | Conf |
 |---|---|---:|---:|---:|---:|---|---:|---|---:|
 | 125-126.2k | resistance | 125,600 | +191.6% | 21.23 | 1 | 2025-10-06 | 0.08% | 3y | 2 |
 | 120-125k | resistance | 122,500 | +184.4% | 20.43 | 2 | 2025-08-14 | 1.01% | 3y | 3 |
@@ -40,24 +40,24 @@ no son directamente comparables entre ventanas.
 | 5-10k | support | 7,500 | -82.6% | 9.15 | 14 | 2020-09-05 | 17.66% | all | 2 |
 | 0-5k | support | 2,500 | -94.2% | 10.44 | 5 | 2020-03-13 | 3.36% | all | 2 |
 
-## Lectura
+## Read
 
-- **40–45k** es el pivot actual: 8,44 % del volumen de 3y y 5 swings.
-- **45–50k** es la primera resistencia; **50–55k** y **55–60k** añaden
-  confluencia. **60–70k** es la gran oferta (POC de 3y ~63,5k).
-- **70–75k** tiene 8,36 % de volumen y 4 swings; **75–100k** tiene volumen
-  pero está a 9–15 ATR.
-- Debajo: **35–40k** tiene poco volumen (0,55 %); **30–35k** es el primer
-  nodo relevante; **25–30k** y **20–25k** son nodos fuertes de 5y.
-- **15–20k**, **10–15k**, **5–10k** y **0–5k** son contexto histórico; el
-  perfil all-history muestra valor en 5–10k (17,66 %) y 20–25k (33,72 % 5y).
-- Con ATR ~3.900, 45–50k está a 1,1 ATR y 60–65k a 5 ATR. Son zonas, no
-  precios exactos.
+- **40–45k** is the current pivot: 8,44 % of the 3y volume and 5 swings.
+- **45–50k** is the first resistance; **50–55k** and **55–60k** add
+  confluence. **60–70k** is the big supply (3y POC ~63,5k).
+- **70–75k** has 8,36 % volume and 4 swings; **75–100k** has volume
+  but is 9–15 ATR away.
+- Below: **35–40k** has little volume (0,55 %); **30–35k** is the first
+  relevant node; **25–30k** and **20–25k** are strong 5y nodes.
+- **15–20k**, **10–15k**, **5–10k** and **0–5k** are historical context; the
+  all-history profile shows value at 5–10k (17,66 %) and 20–25k (33,72 % 5y).
+- With ATR ~3.900, 45–50k is 1,1 ATR away and 60–65k is 5 ATR. They are zones, not
+  exact prices.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make all-levels
 ```
 
-Salida: `research/out/all_levels.csv`.
+Output: `research/out/all_levels.csv`.

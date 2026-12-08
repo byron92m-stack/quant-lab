@@ -1,38 +1,38 @@
-# Arquitectura
+# Architecture
 
-El repo tiene **dos tracks** que comparten datos públicos, Docker y tests:
+The repo has **two tracks** that share public data, Docker and tests:
 
-1. **Research / portfolio:** ETL directo → Parquet → backtest y validación →
+1. **Research / portfolio:** direct ETL → Parquet → backtest and validation →
    paper portfolio bot → dashboard.
-2. **Bot cripto (Freqtrade):** OHLCV → estrategia VT7.5 → dry-run → watchdog.
+2. **Crypto bot (Freqtrade):** OHLCV → VT7.5 strategy → dry-run → watchdog.
 
-Separarlos evita mezclar un motor de cartera multi-activo con un bot por par.
+Keeping them separate avoids mixing a multi-asset portfolio engine with a per-pair bot.
 
-## Vista general
+## Overview
 
 ```mermaid
 flowchart LR
-    subgraph S["Datos públicos"]
+    subgraph S["Public data"]
         B[Binance]
         Y[Yahoo Finance]
         F[FRED]
     end
 
     subgraph R["Research / portfolio"]
-        ETL["ETL directo<br/>quantlab.data.ingest"] --> P[("Parquet<br/>+ manifests")]
+        ETL["Direct ETL<br/>quantlab.data.ingest"] --> P[("Parquet<br/>+ manifests")]
         P --> BT["Portfolio backtest<br/>quantlab.portfolio.backtest"]
-        P --> RES["Research<br/>pares · trío · DCA · validación"]
+        P --> RES["Research<br/>pairs · trio · DCA · validation"]
         RES --> PB["Paper portfolio bot<br/>SQLite + heartbeat"]
-        PB --> DASH["Dashboard HTML"]
+        PB --> DASH["HTML dashboard"]
         BT --> DOCS["docs/*.md + charts"]
         RES --> DOCS
     end
 
-    subgraph Q["Bot cripto (Freqtrade)"]
+    subgraph Q["Crypto bot (Freqtrade)"]
         FD["download-data"] --> OH[("OHLCV<br/>feather")]
-        OH --> ST["Estrategia VT7.5"]
+        OH --> ST["VT7.5 strategy"]
         ST --> DRY["dry-run / paper"]
-        DRY --> WD["Watchdog + alertas"]
+        DRY --> WD["Watchdog + alerts"]
     end
 
     B --> ETL
@@ -41,39 +41,39 @@ flowchart LR
     B --> FD
 ```
 
-Texto equivalente del track de research:
+Equivalent text for the research track:
 
 ```text
 Binance / Yahoo / FRED
         │
         ▼
-ETL directo (src/quantlab/data)
+Direct ETL (src/quantlab/data)
         │
         ▼
 data/processed/*.parquet + data/catalog/manifests
         │
-        ├── backtest de cartera (src/quantlab/portfolio/backtest.py)
-        ├── research (pares, trío, DCA, walk-forward, bootstrap)
+        ├── portfolio backtest (src/quantlab/portfolio/backtest.py)
+        ├── research (pairs, trio, DCA, walk-forward, bootstrap)
         ├── paper portfolio bot (src/quantlab/portfolio/paper.py → SQLite)
         └── dashboard (research/make_dashboard.py → docs/dashboard.html)
 ```
 
-## Componentes
+## Components
 
-| Componente | Responsabilidad | Ruta |
+| Component | Responsibility | Path |
 |---|---|---|
-| ETL | Descarga Binance/Yahoo/FRED y escribe Parquet + manifests | `src/quantlab/data/` |
-| Config | Ventana de research (`RESEARCH_START`, `TRAIN_END`) | `src/quantlab/config.py` |
-| Portfolio engine | Pesos, rebalanceo, costos, métricas | `src/quantlab/portfolio/backtest.py` |
-| Research | Pares, trío, frontera, DCA, validación, atribución, PBO | `research/` |
-| Paper bot | Cuenta 20/50/30, estado SQLite, heartbeat | `src/quantlab/portfolio/paper.py` |
-| CLI paper | `init / run / status / reset` | `src/quantlab/cli/paper_portfolio.py` |
-| Dashboard | HTML autocontenido desde SQLite | `research/make_dashboard.py` |
-| Freqtrade | Descarga OHLCV, backtest y dry-run | `user_data/`, `config/` |
-| Operación | Watchdog, systemd, alertas | `ops/` |
-| Tests/CI | Rebalanceo, costos, idempotencia, watchdog | `tests/`, `.github/` |
+| ETL | Downloads Binance/Yahoo/FRED and writes Parquet + manifests | `src/quantlab/data/` |
+| Config | Research window (`RESEARCH_START`, `TRAIN_END`) | `src/quantlab/config.py` |
+| Portfolio engine | Weights, rebalancing, costs, metrics | `src/quantlab/portfolio/backtest.py` |
+| Research | Pairs, trio, frontier, DCA, validation, attribution, PBO | `research/` |
+| Paper bot | 20/50/30 account, SQLite state, heartbeat | `src/quantlab/portfolio/paper.py` |
+| Paper CLI | `init / run / status / reset` | `src/quantlab/cli/paper_portfolio.py` |
+| Dashboard | Self-contained HTML from SQLite | `research/make_dashboard.py` |
+| Freqtrade | OHLCV download, backtest and dry-run | `user_data/`, `config/` |
+| Operations | Watchdog, systemd, alerts | `ops/` |
+| Tests/CI | Rebalancing, costs, idempotency, watchdog | `tests/`, `.github/` |
 
-## Contratos de datos
+## Data contracts
 
 `data/processed/prices_daily.parquet`:
 
@@ -87,55 +87,55 @@ date, open, high, low, close, adj_close, volume, asset, source
 date, value, series
 ```
 
-Reglas:
+Rules:
 
-- Fechas en UTC normalizadas a día.
-- ETFs usan `adj_close`; BTC usa `close` (Binance no paga dividendos).
-- El portfolio alinea por **fechas comunes**; no se hace forward-fill para trading.
-- Los manifests guardan fuente, filas, rango y checksum.
-- `data/`, `state/` y `research/out/` están fuera de Git.
+- Dates in UTC normalized to day.
+- ETFs use `adj_close`; BTC uses `close` (Binance does not pay dividends).
+- The portfolio aligns by **common dates**; no forward-fill for trading.
+- Manifests store source, rows, range and checksum.
+- `data/`, `state/` and `research/out/` are outside Git.
 
 ## Runtime
 
-| Servicio | Comando | Notas |
+| Service | Command | Notes |
 |---|---|---|
-| Freqtrade paper | `make up` / `make logs` | `dry_run`, sin claves |
-| Research | `docker compose run --rm research …` | Imagen fijada por digest |
-| Paper portfolio | `make paper-run` o timer systemd | Escribe `state/` |
-| Atribución | `make attribution` | Rebalanceo vs buy & hold + OOS |
-| Selección | `make pbo-trio` | PBO CSCV y rank OOS |
-| Política | `make policy-optimum` | Óptimo buy & hold vs rebalanceado |
-| Datos | `make verify-data` | Checksums de manifests |
-| Dashboard | `make dashboard` | HTML estático en `docs/` |
+| Freqtrade paper | `make up` / `make logs` | `dry_run`, no keys |
+| Research | `docker compose run --rm research …` | Image pinned by digest |
+| Paper portfolio | `make paper-run` or systemd timer | Writes `state/` |
+| Attribution | `make attribution` | Rebalancing vs buy & hold + OOS |
+| Selection | `make pbo-trio` | PBO CSCV and OOS rank |
+| Policy | `make policy-optimum` | Optimal buy & hold vs rebalanced |
+| Data | `make verify-data` | Manifest checksums |
+| Dashboard | `make dashboard` | Static HTML in `docs/` |
 | Tests | `make test` | Watchdog + research unittest |
-| Cierre research | `make check-research` | Attribution + PBO contra `docs/data/expected.json` |
+| Research close | `make check-research` | Attribution + PBO against `docs/data/expected.json` |
 
 Systemd:
 
-- `quant-freqtrade.service`: levanta el bot.
-- `quant-watchdog.timer`: revisa salud cada 5 min.
-- `quant-portfolio-paper.timer`: ejecuta el paper portfolio cada hora.
+- `quant-freqtrade.service`: brings up the bot.
+- `quant-watchdog.timer`: checks health every 5 min.
+- `quant-portfolio-paper.timer`: runs the paper portfolio every hour.
 
-## Seguridad y alcance
+## Security and scope
 
-- **Demo only:** no hay órdenes reales ni claves de exchange en research.
-- `.env` está gitignored; `.env.example` no contiene secretos.
-- Claves de live, si algún día se usan: trade-only, sin retiro, IP allowlist,
-  subcuenta y 2FA.
-- El paper portfolio es una **simulación**; el dashboard es una foto de ese estado.
+- **Demo only:** there are no real orders or exchange keys in research.
+- `.env` is gitignored; `.env.example` contains no secrets.
+- Live keys, if ever used: trade-only, no withdrawal, IP allowlist,
+  subaccount and 2FA.
+- The paper portfolio is a **simulation**; the dashboard is a snapshot of that state.
 
 ## Gates
 
-Nada pasa a más riesgo si no cumple:
+Nothing moves to more risk unless it meets:
 
-- backtest con costos y sin look-ahead;
-- walk-forward con ventana OOS;
-- comparación contra 60/40, 100 % BTC y equal weight;
-- max drawdown dentro del presupuesto;
-- paper estable y operación probada.
+- backtest with costs and without look-ahead;
+- walk-forward with an OOS window;
+- comparison against 60/40, 100 % BTC and equal weight;
+- max drawdown within budget;
+- stable paper and tested operations.
 
-## Frontera con `obm`
+## Boundary with `obm`
 
-`obm` es una auditoría on-chain separada. El laboratorio no la modifica; solo lee
-una copia versionada en `data/external/obm_capa3/` con hashes. Esas series no se
-usan en la cartera ni en paper.
+`obm` is a separate on-chain audit. The lab does not modify it; it only reads
+a versioned copy in `data/external/obm_capa3/` with hashes. Those series are not
+used in the portfolio or in paper.

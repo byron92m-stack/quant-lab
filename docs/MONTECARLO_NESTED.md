@@ -1,43 +1,43 @@
-# Bootstrap anidado e intervalos históricos
+# Nested bootstrap and historical intervals
 
-Fecha: 2026-12-06. Precio inicial: **43.078,71**.
-200 remuestras históricas × 200 paths internos (40.000 paths), 90 días,
-bloque 20. Paths diarios para el CI; el 1h se usa en el Monte Carlo principal.
+Date: 2026-12-06. Initial price: **43.078,71**.
+200 historical resamples × 200 inner paths (40.000 paths), 90 days,
+block 20. Daily paths for the CI; the 1h is used in the main Monte Carlo.
 
-## Método
+## Method
 
-- Pesos soft/pooled/hard como en `docs/MONTECARLO_SOFT.md`.
-- Para cada remuestra: `multinomial(n, weights)` sobre los días históricos.
-- Dentro de cada remuestra: block bootstrap de 200 paths.
-- CI = percentiles 2,5–97,5 de la estadística entre las 200 remuestras.
-- No incluye incertidumbre de modelo ni cambios estructurales.
+- Soft/pooled/hard weights as in `docs/MONTECARLO_SOFT.md`.
+- For each resample: `multinomial(n, weights)` over the historical days.
+- Within each resample: block bootstrap of 200 paths.
+- CI = 2,5–97,5 percentiles of the statistic across the 200 resamples.
+- Does not include model uncertainty or structural changes.
 
-## Resultados
+## Results
 
-| Método | eff_n | BTC mediana (IC 95 %) | DD mediana (IC 95 %) | P(40k) (IC 95 %) | P(72k) (IC 95 %) | Estrategia mediana (IC 95 %) |
+| Method | eff_n | BTC median (95 % CI) | DD median (95 % CI) | P(40k) (95 % CI) | P(72k) (95 % CI) | Strategy median (95 % CI) |
 |---|---:|---:|---:|---:|---:|---:|
-| Soft | 2.633 | +1,7 % (-5,3 a +6,1) | -24,8 % (-26,9 a -22,1) | 69,8 % (66,0–77,5) | 7,1 % (4,0–12,0) | +0,7 % (0,03–1,35) |
-| Pooled bear | 1.366 | -3,9 % (-9,4 a +4,4) | -26,1 % (-28,8 a -23,1) | 75,7 % (67,5–80,0) | 6,4 % (3,0–9,0) | -0,1 % (-0,44 a +0,44) |
-| Hard bear_highvol | 308 | **+9,3 % (4,1 a 16,8)** | -22,1 % (-24,1 a -20,7) | 72,1 % (64,0–77,5) | 9,7 % (6,5–16,0) | 0,0 % (0,0–0,29) |
+| Soft | 2.633 | +1,7 % (-5,3 to +6,1) | -24,8 % (-26,9 to -22,1) | 69,8 % (66,0–77,5) | 7,1 % (4,0–12,0) | +0,7 % (0,03–1,35) |
+| Pooled bear | 1.366 | -3,9 % (-9,4 to +4,4) | -26,1 % (-28,8 to -23,1) | 75,7 % (67,5–80,0) | 6,4 % (3,0–9,0) | -0,1 % (-0,44 to +0,44) |
+| Hard bear_highvol | 308 | **+9,3 % (4,1 to 16,8)** | -22,1 % (-24,1 to -20,7) | 72,1 % (64,0–77,5) | 9,7 % (6,5–16,0) | 0,0 % (0,0–0,29) |
 
-## Lectura
+## Reading
 
-- **Hard** tiene CI de mediana BTC que excluye cero (+4,1 a +16,8 %), pero
-  depende de una definición de régimen con solo 308 días. Soft y pooled **no
-  confirman** ese sesgo: sus CI incluyen cero o negativo.
-- P(volver a 40k) es 70–76 %; P(72k) 6–10 %; P(100k) casi cero. No hay una
-  dirección robusta.
-- VT7.5 tiene mediana ~0 % en hard y +0,7 % en soft, con CI muy estrecho:
-  está casi flat. La estrategia evita la cola, no captura el rebote.
-- El resultado de hard puede ser **selección de régimen**: si pruebas muchas
-  definiciones, alguna tendrá CI positiva. No es un edge por sí solo.
-- El CI es histórico-bootstrap, no una garantía; asume estacionariedad dentro
-  del régimen y no incorpora macro/ETF/funding.
+- **Hard** has a median BTC CI that excludes zero (+4,1 to +16,8 %), but it
+  depends on a regime definition with only 308 days. Soft and pooled **do not
+  confirm** that bias: their CIs include zero or negative.
+- P(returning to 40k) is 70–76 %; P(72k) 6–10 %; P(100k) almost zero. There is no
+  robust direction.
+- VT7.5 has a median of ~0 % in hard and +0,7 % in soft, with a very narrow CI:
+  it is almost flat. The strategy avoids the tail, it does not capture the rebound.
+- The hard result may be **regime selection**: if you test many definitions,
+  one will have a positive CI. It is not an edge by itself.
+- The CI is a historical bootstrap, not a guarantee; it assumes stationarity
+  within the regime and does not incorporate macro/ETF/funding.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make montecarlo-nested
 ```
 
-Salida: `research/out/montecarlo_nested.json`.
+Output: `research/out/montecarlo_nested.json`.

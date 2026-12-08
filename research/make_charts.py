@@ -86,8 +86,8 @@ def equity_and_drawdown():
             label=f"{name}  ·  {m['cagr']*100:.1f}% CAGR · {m['max_dd']*100:.0f}% DD",
         )
     ax1.set_yscale("log")
-    ax1.set_ylabel("Crecimiento de 1 USD (log)")
-    ax1.set_title("Cartera 20/50/30 vs alternativas · 2018–2026 · rebalanceo mensual · 10 bps")
+    ax1.set_ylabel("Growth of $1 (log)")
+    ax1.set_title("20/50/30 portfolio vs alternatives · 2018–2026 · monthly rebalance · 10 bps")
     ax1.legend(loc="upper left", fontsize=8.5)
 
     for name in ("20/50/30", "100% BTC"):
@@ -149,9 +149,9 @@ def frontier():
             fontweight="bold",
         )
 
-    ax.set_xlabel("Max drawdown (%)  ← menos riesgo")
+    ax.set_xlabel("Max drawdown (%)  ← less risk")
     ax.set_ylabel("CAGR (%)")
-    ax.set_title("Frontera riesgo-retorno · trío BTC / oro / SPY · 2018–2026")
+    ax.set_title("Risk-return frontier · BTC / gold / SPY trio · 2018–2026")
     ax.set_xlim(15, 88)
     ax.set_ylim(11.5, 20.2)
     fig.tight_layout()
@@ -170,16 +170,16 @@ def validation():
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.6))
 
-    labels = ["CAGR\n> 10%", "Sharpe\n> 0.75", "DD peor\nque -30%", "DD peor\nque -40%"]
+    labels = ["CAGR\n> 10%", "Sharpe\n> 0.75", "DD worse\nthan -30%", "DD worse\nthan -40%"]
     keys = [("cagr_gt_10", "cagr_gt_10"), ("sharpe_gt_0.75", "sharpe_gt_0.75"), ("dd_worse_30", "dd_worse_30"), ("dd_worse_40", "dd_worse_40")]
     p21 = [b21["prob"][k[0]] * 100 for k in keys]
     p63 = [b63["prob"][k[1]] * 100 for k in keys]
     x = np.arange(len(labels))
-    ax1.bar(x - 0.2, p21, 0.4, color="#2b6cb0", label="bloques 21d")
-    ax1.bar(x + 0.2, p63, 0.4, color="#1b7f4b", label="bloques 63d")
+    ax1.bar(x - 0.2, p21, 0.4, color="#2b6cb0", label="21d blocks")
+    ax1.bar(x + 0.2, p63, 0.4, color="#1b7f4b", label="63d blocks")
     ax1.set_xticks(x, labels)
     ax1.set_ylim(0, 100)
-    ax1.set_ylabel("Probabilidad (%)")
+    ax1.set_ylabel("Probability (%)")
     ax1.set_title("Bootstrap 20/50/30")
     ax1.legend(loc="upper right", fontsize=8.5)
 
@@ -195,11 +195,11 @@ def validation():
         color="#2b6cb0",
         ls="--",
         lw=1.2,
-        label=f"20/50/30 fijo OOS: {fixed:.1f}%",
+        label=f"20/50/30 fixed OOS: {fixed:.1f}%",
     )
-    ax2.set_xlabel("Año out-of-sample")
+    ax2.set_xlabel("Out-of-sample year")
     ax2.set_ylabel("CAGR (%)")
-    ax2.set_title("Walk-forward con reselección anual")
+    ax2.set_title("Walk-forward with annual reselection")
     ax2.legend(loc="upper left", fontsize=8.5)
 
     fig.tight_layout()
@@ -258,9 +258,9 @@ def dca():
     for name, w in scenarios.items():
         values, invested_series = dca_path(prices, w)
         ax.plot(values.index, values.values, color=COLORS[name], lw=2.0 if name == "20/50/30" else 1.2, label=f"{name}  ·  {values.iloc[-1]:,.0f} USD")
-    ax.plot(invested_series.index, invested_series.values, color="#888888", ls="--", lw=1.0, label=f"Aportado  ·  {invested_series.iloc[-1]:,.0f} USD")
-    ax.set_ylabel("Valor de la cuenta (USD)")
-    ax.set_title("DCA 100 USD/mes · 2016–2026 · 121 meses")
+    ax.plot(invested_series.index, invested_series.values, color="#888888", ls="--", lw=1.0, label=f"Contributed  ·  {invested_series.iloc[-1]:,.0f} USD")
+    ax.set_ylabel("Account value (USD)")
+    ax.set_title("DCA $100/month · 2016–2026 · 121 months")
     ax.xaxis.set_major_locator(mdates.YearLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     ax.legend(loc="upper left", fontsize=8.5)

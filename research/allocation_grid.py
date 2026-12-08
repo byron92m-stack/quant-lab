@@ -189,16 +189,16 @@ def main():
     lines = [
         "# Allocation grid — BTC / GLD / SPY (5 % steps)",
         "",
-        f"Periodo: {prices.index.min().date()} → {prices.index.max().date()} · rebalanceo mensual · {args.cost_bps:.0f} bps.",
+        f"Period: {prices.index.min().date()} → {prices.index.max().date()} · monthly rebalance · {args.cost_bps:.0f} bps.",
         "SPY = 100 − BTC − GLD. Holdout = 2025-2026.",
         "",
-        "## 100 USD invertidos",
+        "## 100 USD invested",
         "",
-        "- **Full:** 100 USD el 2018-01-02 → valor final el 2026-12-07.",
-        "- **OOS:** 100 USD el 2025-01-02 → valor final el 2026-12-07.",
-        "- No es DCA: para 100 USD/mes ver `docs/DCA_TRIO.md`.",
+        "- **Full:** 100 USD on 2018-01-02 → final value on 2026-12-07.",
+        "- **OOS:** 100 USD on 2025-01-02 → final value on 2026-12-07.",
+        "- Not DCA: for 100 USD/month see `docs/DCA_TRIO.md`.",
         "",
-        "## Mínimo DD alcanzable",
+        "## Minimum achievable DD",
         "",
         "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -206,9 +206,9 @@ def main():
         f"{pct(min_dd_row.cagr)} | {num(min_dd_row.sharpe)} | {pct(min_dd_row.max_dd)} | "
         f"{num(min_dd_row.hold_sharpe)} | {money(min_dd_row.final_100)} | {money(min_dd_row.hold_final_100)} |",
         "",
-        "## Por presupuesto de DD (máximo CAGR)",
+        "## By DD budget (max CAGR)",
         "",
-        "| DD máx | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
+        "| DD limit | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for _, r in best_by_dd_df.iterrows():
@@ -220,7 +220,7 @@ def main():
 
     lines += [
         "",
-        "## Mejor Sharpe para cada peso de BTC",
+        "## Best Sharpe for each BTC weight",
         "",
         "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -234,7 +234,7 @@ def main():
 
     lines += [
         "",
-        "## Mejor Sharpe OOS para cada peso de BTC",
+        "## Best OOS Sharpe for each BTC weight",
         "",
         "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
@@ -248,7 +248,7 @@ def main():
 
     lines += [
         "",
-        "## Mapa de calor",
+        "## Heatmap",
         "",
         "![Max drawdown](img/grid_dd.png)",
         "",
@@ -256,7 +256,7 @@ def main():
         "",
         "![Sharpe OOS](img/grid_holdout.png)",
         "",
-        "## Tabla completa (231 carteras)",
+        "## Full table (231 portfolios)",
         "",
         table(df.sort_values(["btc", "gld"])),
         "",

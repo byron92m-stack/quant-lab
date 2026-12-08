@@ -1,23 +1,23 @@
 # Runbook
 
-## Descargar datos
+## Download data
 
 ```bash
 make download
 ```
 
-Descarga BTC/USDT 1d y 4h desde 2017. Los archivos quedan en
+Downloads BTC/USDT 1d and 4h from 2017. The files are left in
 `user_data/data/binance/`.
 
 ## Backtest
 
 ```bash
 make backtest              # SmaVolTargetStrategy
-make backtest-protections   # SmaVolTargetStrategy + protecciones
+make backtest-protections   # SmaVolTargetStrategy + protections
 make backtest-trend         # SmaTrendStrategy (baseline)
 ```
 
-Los resultados se guardan en `user_data/backtest_results/`.
+Results are saved in `user_data/backtest_results/`.
 
 ## Research
 
@@ -27,7 +27,7 @@ make validate
 make validate-entry
 ```
 
-Salidas en `research/out/`:
+Outputs in `research/out/`:
 
 - `baselines.csv`
 - `validation_summary.csv`
@@ -43,53 +43,53 @@ make up
 make logs
 ```
 
-Detener con el watchdog instalado:
+Stop with the watchdog installed:
 
 ```bash
 sudo systemctl stop quant-watchdog.timer
 make down
 ```
 
-Reanudar:
+Resume:
 
 ```bash
 make up
 sudo systemctl start quant-watchdog.timer
 ```
 
-Si el watchdog mató el bot (`state/killed`), reanudar con:
+If the watchdog killed the bot (`state/killed`), resume with:
 
 ```bash
 make resume
 ```
 
-La DB de paper es `user_data/tradesv3.sma50vol.dryrun.sqlite`. No contiene claves.
+The paper DB is `user_data/tradesv3.sma50vol.dryrun.sqlite`. It contains no keys.
 
-## Protecciones
+## Protections
 
-La estrategia define:
+The strategy defines:
 
-- `DailyLossGuard`: bloquea entradas hasta el siguiente día UTC si la pérdida realizada
-  del día supera el 3 % del balance inicial.
-- `MaxDrawdown`: bloquea entradas 30 días si el drawdown de equity supera el 20 % en
-  365 días.
-- `StoplossGuard`: bloquea entradas 30 días tras 3 stoplosses en 365 días.
+- `DailyLossGuard`: blocks entries until the next UTC day if the day's realized
+  loss exceeds 3 % of the initial balance.
+- `MaxDrawdown`: blocks entries for 30 days if the equity drawdown exceeds 20 % in
+  365 days.
+- `StoplossGuard`: blocks entries for 30 days after 3 stoplosses in 365 days.
 
-Verificar al arrancar:
+Verify at startup:
 
 ```bash
 docker compose logs freqtrade | grep 'Using Protections'
 ```
 
-Las protecciones bloquean nuevas entradas; no cierran posiciones abiertas. El watchdog
-añade un kill switch duro que intenta cerrar posiciones vía la API local antes de
-detener el bot.
+The protections block new entries; they do not close open positions. The watchdog
+adds a hard kill switch that attempts to close positions via the local API before
+stopping the bot.
 
-## API local y alertas
+## Local API and alerts
 
-El watchdog usa la API REST local de Freqtrade para el flatten. La API escucha solo en
-`127.0.0.1:8082` del host, con Basic Auth y sin OpenAPI. Las credenciales viven en
-`.env` (gitignored); crear desde `.env.example`:
+The watchdog uses Freqtrade's local REST API for flatten. The API listens only on
+`127.0.0.1:8082` on the host, with Basic Auth and without OpenAPI. Credentials live in
+`.env` (gitignored); create from `.env.example`:
 
 ```bash
 cp .env.example .env
@@ -101,79 +101,79 @@ Variables:
 - `FREQTRADE_API_USERNAME`, `FREQTRADE_API_PASSWORD`;
 - `FREQTRADE_API_JWT_SECRET`, `FREQTRADE_API_WS_TOKEN`;
 - `WATCHDOG_API_URL` (default `http://127.0.0.1:8082/api/v1`);
-- `WATCHDOG_TELEGRAM_BOT_TOKEN` + `WATCHDOG_TELEGRAM_CHAT_ID` (opcional);
-- `WATCHDOG_ALERT_WEBHOOK` (opcional).
+- `WATCHDOG_TELEGRAM_BOT_TOKEN` + `WATCHDOG_TELEGRAM_CHAT_ID` (optional);
+- `WATCHDOG_ALERT_WEBHOOK` (optional).
 
-Sin Telegram/webhook, las alertas quedan en `state/alerts.jsonl`.
+Without Telegram/webhook, alerts are left in `state/alerts.jsonl`.
 
 ```bash
 make watchdog-api          # ping + open trades
-make watchdog-test-alert   # prueba de alerta
-make test-watchdog         # flatten con API mock
+make watchdog-test-alert   # alert test
+make test-watchdog         # flatten with mock API
 ```
 
 ## Watchdog
 
-Revisa cada 5 minutos:
+Checks every 5 minutes:
 
-- contenedor `quant-freqtrade` en ejecución;
-- último heartbeat con menos de 5 minutos y estado `RUNNING`;
-- `data_through` del bot con antigüedad menor a 3 días;
-- equity, drawdown y pérdida realizada diaria desde la DB;
-- errores en la última hora.
+- container `quant-freqtrade` running;
+- last heartbeat under 5 minutes and status `RUNNING`;
+- bot's `data_through` less than 3 days old;
+- equity, drawdown and daily realized loss from the DB;
+- errors in the last hour.
 
-Estado: `state/watchdog.json`. Ejecución manual:
+State: `state/watchdog.json`. Manual run:
 
 ```bash
 make watchdog
 python3 ops/watchdog.py --dry-run
 ```
 
-Kill switch duro: si `data_through` supera 3 días, la pérdida realizada diaria supera
-3 % o el drawdown supera 20 %, escribe `state/killed`, intenta cerrar posiciones con
-`POST /forceexit` (timeout 45 s), detiene el contenedor y **no** lo reinicia. Si el
-flatten falla, igual detiene el bot y emite alerta crítica. Para reanudar:
+Hard kill switch: if `data_through` exceeds 3 days, the daily realized loss exceeds
+3 % or the drawdown exceeds 20 %, it writes `state/killed`, attempts to close positions with
+`POST /forceexit` (45 s timeout), stops the container and does **not** restart it. If the
+flatten fails, it still stops the bot and raises a critical alert. To resume:
 
 ```bash
 make resume
 ```
 
-Si el contenedor no está corriendo o el heartbeat supera 10 minutos, reinicia como
-máximo una vez cada 30 minutos. Si el heartbeat no existe, también reinicia (con
-gracia de 5 minutos desde el arranque).
+If the container is not running or the heartbeat exceeds 10 minutes, it restarts at most
+once every 30 minutes. If the heartbeat does not exist, it also restarts (with a
+5-minute grace period from startup).
 
 ## systemd
 
-Instala el servicio del bot y el timer del watchdog:
+Install the bot service and the watchdog timer:
 
 ```bash
 make install-systemd
 ```
 
-Verificar:
+Verify:
 
 ```bash
 systemctl status quant-freqtrade.service
 systemctl status quant-watchdog.timer
 ```
 
-## Checklist antes de live
+## Pre-live checklist
 
-- [ ] Backtest con costos y slippage.
-- [ ] Walk-forward y holdout documentados.
-- [ ] DSR/PBO revisados.
-- [ ] 3-6 meses de paper.
-- [ ] Max drawdown dentro del presupuesto.
-- [ ] Claves trade-only, sin retiro.
-- [ ] IP allowlist y subcuenta.
-- [x] Flatten del watchdog implementado y probado con API mock.
-- [ ] Flatten probado con una posición real en paper.
-- [ ] Alertas Telegram/webhook probadas con credenciales reales.
-- [ ] Reconciliación de posiciones probada.
+- [ ] Backtest with costs and slippage.
+- [ ] Documented walk-forward and holdout.
+- [ ] DSR/PBO reviewed.
+- [ ] 3-6 months of paper.
+- [ ] Max drawdown within budget.
+- [ ] Trade-only keys, no withdrawal.
+- [ ] IP allowlist and subaccount.
+- [x] Watchdog flatten implemented and tested with mock API.
+- [ ] Flatten tested with a real position in paper.
+- [ ] Telegram/webhook alerts tested with real credentials.
+- [ ] Position reconciliation tested.
 
-## Problemas comunes
+## Common issues
 
-- Sin datos: ejecutar `make download` y revisar `user_data/data/binance/`.
-- La estrategia no encuentra el par: revisar `pair_whitelist` en la config.
-- Permisos: el contenedor corre como uid 1000; los directorios deben pertenecer al usuario local.
-- Config inválida: ejecutar `docker compose config` y revisar el log de Freqtrade.
+- No data: run `make download` and check `user_data/data/binance/`.
+- The strategy cannot find the pair: check `pair_whitelist` in the config.
+- Permissions: the container runs as uid 1000; the directories must belong to the local user.
+- Invalid config: run `docker compose config` and check the Freqtrade log.

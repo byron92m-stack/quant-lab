@@ -1,219 +1,219 @@
-# Metodología — research de cartera
+# Methodology — portfolio research
 
-Este documento consolida **cómo se construyó, midió y validó** la cartera 20/50/30.
-La idea es que un revisor pueda reproducir el resultado y detectar supuestos
-discutibles sin leer todo el repositorio.
+This document consolidates **how the 20/50/30 portfolio was built, measured and validated**.
+The idea is that a reviewer can reproduce the result and spot debatable assumptions
+without reading the whole repository.
 
-## 1. Pregunta y criterio de éxito
+## 1. Question and success criteria
 
-**Pregunta:** ¿qué mezcla de BTC, oro y SPY maximiza el retorno por unidad de
-drawdown, y el resultado aguanta fuera de muestra?
+**Question:** what mix of BTC, gold and SPY maximizes return per unit of
+drawdown, and does the result hold out-of-sample?
 
-**Criterio de éxito:**
+**Success criteria:**
 
-- Sharpe out-of-sample superior al de 60/40 y de 100 % BTC.
-- Max drawdown menor que 100 % BTC.
-- Positivo en la mayoría de ventanas, no solo en el full sample.
-- Robusto a pesos, costos y frecuencia de rebalanceo.
-- Si no cumple, se archiva como research; no se fuerza.
+- Out-of-sample Sharpe higher than that of 60/40 and 100% BTC.
+- Max drawdown lower than 100% BTC.
+- Positive in most windows, not only in the full sample.
+- Robust to weights, costs and rebalancing frequency.
+- If it does not meet them, it is archived as research; it is not forced.
 
-## 2. Universo y datos
+## 2. Universe and data
 
-| Activo | Rol | Fuente | Frecuencia |
+| Asset | Role | Source | Frequency |
 |---|---|---|---|
-| BTCUSDT | retorno / cola | Binance API | 1d |
-| GLD | diversificador real | Yahoo Finance | 1d |
-| SPY | beta equity | Yahoo Finance | 1d |
-| TLT / SHY | control y comparación | Yahoo Finance | 1d |
-| DFII10, HY OAS, DXY, WALCL | macro overlay (probado, no adoptado) | FRED CSV | diario/semanal |
+| BTCUSDT | return / tail | Binance API | 1d |
+| GLD | real diversifier | Yahoo Finance | 1d |
+| SPY | equity beta | Yahoo Finance | 1d |
+| TLT / SHY | control and comparison | Yahoo Finance | 1d |
+| DFII10, HY OAS, DXY, WALCL | macro overlay (tested, not adopted) | FRED CSV | daily/weekly |
 
-- Periodo de cartera: **2018-01-02 → 2026-12-07** (fechas comunes de los tres activos).
-- DCA: **2016-12 → 2026-12** (121 meses).
-- Precios de ETFs: `adj_close` (incluye splits/dividendos). BTC: `close`.
-- Fechas comunes (inner join). **No** se hace forward-fill para trading.
-- Sin OpenBB como dependencia: se usan APIs públicas directas.
+- Portfolio period: **2018-01-02 → 2026-12-07** (common dates of the three assets).
+- DCA: **2016-12 → 2026-12** (121 months).
+- ETF prices: `adj_close` (includes splits/dividends). BTC: `close`.
+- Common dates (inner join). **No** forward-fill is done for trading.
+- No OpenBB as a dependency: direct public APIs are used.
 
-## 3. Construcción de la cartera
+## 3. Portfolio construction
 
-- Pesos objetivo: **BTC 20 % / GLD 50 % / SPY 30 %**.
-- Rebalanceo **mensual**, el primer día común de cotización del mes, a cierre.
-- **Costos:** `turnover × equity × cost_bps / 1e4`; por defecto **10 bps**.
-- Entre rebalanceos los pesos **derivan** con los precios (no hay rebalanceo diario).
-- Sin leverage, sin short, sin cash distinto de cero (salvo residual).
-- El **paper bot** opera con cierres T+1: procesa la vela diaria ya cerrada y
-  rebalancea al cierre del primer día común del mes. Por eso puede diferir
-  ligeramente del backtest.
+- Target weights: **BTC 20% / GLD 50% / SPY 30%**.
+- **Monthly** rebalancing, on the first common trading day of the month, at the close.
+- **Costs:** `turnover × equity × cost_bps / 1e4`; default **10 bps**.
+- Between rebalances the weights **drift** with prices (there is no daily rebalancing).
+- No leverage, no short, no non-zero cash (except residual).
+- The **paper bot** trades on T+1 closes: it processes the already-closed daily candle and
+  rebalances at the close of the first common day of the month. That is why it can differ
+  slightly from the backtest.
 
-### 3.1 Ventana de research
+### 3.1 Research window
 
-La ventana está fijada en `src/quantlab/config.py` (`RESEARCH_START = "2018-01-01"`),
-no en el flag de ingesta. Así, cambiar `make ingest-data --start` no cambia el
-resultado headline.
+The window is fixed in `src/quantlab/config.py` (`RESEARCH_START = "2018-01-01"`),
+not in the ingestion flag. Thus, changing `make ingest-data --start` does not change the
+headline result.
 
-¿Por qué 2018? Es el primer año completo tras el bull de BTC de 2017 y el inicio
-del ETL directo; evita que un solo año excepcional domine la conclusión. Es una
-**elección metodológica**, no un dato objetivo. Sensibilidad:
+Why 2018? It is the first full year after the 2017 BTC bull and the start
+of the direct ETL; it prevents a single exceptional year from dominating the conclusion. It is a
+**methodological choice**, not an objective fact. Sensitivity:
 
-| Inicio | CAGR 20/50/30 |
+| Start | CAGR 20/50/30 |
 |---|---:|
-| 2017-08 (auditoría externa) | ~20,5 % |
-| **2018-01** | **17,0 %** |
-| 2019-01 | 23,1 % |
-| 2020-01 | 20,9 % |
-| 2021-01 | 14,4 % |
+| 2017-08 (external audit) | ~20.5% |
+| **2018-01** | **17.0%** |
+| 2019-01 | 23.1% |
+| 2020-01 | 20.9% |
+| 2021-01 | 14.4% |
 
-El resultado depende del inicio; por eso se reporta la ventana y la sensibilidad,
-y no se presenta el 17 % como una constante.
+The result depends on the start; that is why the window and the sensitivity are reported,
+and the 17% is not presented as a constant.
 
-## 4. Métricas
+## 4. Metrics
 
-Con `E_t` la equity y `r_t` el retorno diario:
+With `E_t` the equity and `r_t` the daily return:
 
-| Métrica | Definición |
+| Metric | Definition |
 |---|---|
-| CAGR | `(E_final / E_inicial)^(365.25 / días) - 1` |
-| Volatilidad | `std(r) × sqrt(252)` |
-| Sharpe | `mean(r) / std(r) × sqrt(252)` (sin tasa libre de riesgo) |
+| CAGR | `(E_final / E_initial)^(365.25 / days) - 1` |
+| Volatility | `std(r) × sqrt(252)` |
+| Sharpe | `mean(r) / std(r) × sqrt(252)` (without risk-free rate) |
 | Max drawdown | `min(E_t / cummax(E_t) - 1)` |
 | Calmar | `CAGR / |Max DD|` |
-| XIRR (DCA) | TIR de los flujos de caja mensuales, anualizada |
+| XIRR (DCA) | IRR of the monthly cash flows, annualized |
 
-El Sharpe es **diario anualizado**, no mensual. No se resta la tasa libre de riesgo;
-es un Sharpe relativo para comparar carteras, no un exceso absoluto.
+The Sharpe is **daily annualized**, not monthly. The risk-free rate is not subtracted;
+it is a relative Sharpe for comparing portfolios, not an absolute excess.
 
-### 4.1 Atribución: rebalanceo vs buy & hold
+### 4.1 Attribution: rebalancing vs buy & hold
 
-| Cartera | CAGR | Sharpe | Max DD |
+| Portfolio | CAGR | Sharpe | Max DD |
 |---|---:|---:|---:|
-| 20/50/30 rebalanceado | 17,0 % | 0,93 | -29,8 % |
-| 20/50/30 buy & hold | 12,9 % | 0,69 | -39,7 % |
-| 20/50/30 sin costos | 17,1 % | 0,94 | -29,7 % |
+| 20/50/30 rebalanced | 17.0% | 0.93 | -29.8% |
+| 20/50/30 buy & hold | 12.9% | 0.69 | -39.7% |
+| 20/50/30 without costs | 17.1% | 0.94 | -29.7% |
 
-La diferencia (**+4,2 pp de CAGR, +0,24 Sharpe, +9,9 pp de DD**) es prima de
-rebalanceo/diversificación, no alpha. Los costos explican solo 0,09 pp.
+The difference (**+4.2 pp of CAGR, +0.24 Sharpe, +9.9 pp of DD**) is rebalancing/diversification
+premium, not alpha. Costs explain only 0.09 pp.
 Script: `research/attribution.py`, `make attribution`.
 
-## 5. Protocolo de validación
+## 5. Validation protocol
 
 ### 5.1 Train / holdout
 
 - Train: **2018-01-02 → 2024-12-31**.
 - Holdout: **2025-01-01 → 2026-12-07**.
-- El holdout **no** se usa para elegir pesos ni hiperparámetros.
-- Convención OOS: se usan retornos con fecha **> 2024-12-31**; el primer retorno
-  es **2025-01-02** y no se excluye el día de borde. Buy & hold y cartera usan
-  la misma convención.
+- The holdout is **not** used to choose weights or hyperparameters.
+- OOS convention: returns with date **> 2024-12-31** are used; the first return
+  is **2025-01-02** and the boundary day is not excluded. Buy & hold and portfolio use
+  the same convention.
 
-### 5.2 Walk-forward con reselección anual
+### 5.2 Walk-forward with annual reselection
 
-- Cada año, desde 2021, se eligen pesos usando **solo datos pasados**.
-- Criterio: maximizar CAGR sujeto a **max DD ≥ -30 %** en train.
-- Se aplican esos pesos al año siguiente (out-of-sample) y se encadenan.
-- Se compara con los **pesos fijos 20/50/30**.
-- Resultado: los pesos fijos ganaron (15,0 % vs 14,1 %); re-optimizar añadió ruido.
+- Each year, from 2021, weights are chosen using **only past data**.
+- Criterion: maximize CAGR subject to **max DD ≥ -30%** in train.
+- Those weights are applied to the following year (out-of-sample) and chained.
+- It is compared with the **fixed weights 20/50/30**.
+- Result: the fixed weights won (15.0% vs 14.1%); re-optimizing added noise.
 
-### 5.3 Bootstrap por bloques
+### 5.3 Block bootstrap
 
-- Bootstrap circular por bloques de **21 y 63 días** (preserva autocorrelación y
-  clustering de volatilidad).
-- **1.500 remuestreos**; se recalculan CAGR, Sharpe y max DD.
-- Se reportan percentiles 5/50/95 y probabilidades:
-  `P(CAGR > 10 %)`, `P(Sharpe > 0,75)`, `P(DD < -30 %)`, `P(DD < -40 %)`.
-- No asume normalidad; modela la secuencia, no solo el promedio.
+- Circular block bootstrap with blocks of **21 and 63 days** (preserves autocorrelation and
+  volatility clustering).
+- **1,500 resamples**; CAGR, Sharpe and max DD are recomputed.
+- Percentiles 5/50/95 and probabilities are reported:
+  `P(CAGR > 10%)`, `P(Sharpe > 0.75)`, `P(DD < -30%)`, `P(DD < -40%)`.
+- It does not assume normality; it models the sequence, not only the average.
 
-### 5.4 Sensibilidad
+### 5.4 Sensitivity
 
-- Pesos alrededor de 20/50/30 (±5 % en BTC y GLD).
-- Costos: 5, 10, 20 y 30 bps.
-- Rebalanceo: mensual vs trimestral.
-- Inicio: 2018, 2019, 2020 y 2021.
-- Rolling windows de 3 años con paso de 6 meses.
+- Weights around 20/50/30 (±5% in BTC and GLD).
+- Costs: 5, 10, 20 and 30 bps.
+- Rebalancing: monthly vs quarterly.
+- Start: 2018, 2019, 2020 and 2021.
+- Rolling windows of 3 years with a 6-month step.
 
-### 5.5 Falsificación
+### 5.5 Falsification
 
-El resultado se considera frágil si:
+The result is considered fragile if:
 
-- el Sharpe OOS cae por debajo de 60/40;
-- el DD OOS supera el presupuesto;
-- el resultado depende de un peso exacto o de un solo año;
-- el bootstrap muestra una cola de DD inaceptable;
-- la reselección anual no bate a los pesos fijos.
+- OOS Sharpe falls below 60/40;
+- OOS DD exceeds the budget;
+- the result depends on an exact weight or on a single year;
+- the bootstrap shows an unacceptable DD tail;
+- annual reselection does not beat the fixed weights.
 
-### 5.6 Sesgo de selección (PBO)
+### 5.6 Selection bias (PBO)
 
-- El grid tiene **231 carteras**; 20/50/30 es el argmax con DD ≤ -30 % en train.
-- **PBO CSCV**: 0,60 (S=6), 0,50 (S=8), 0,55 (S=10). Es alto.
-- **20/50/30 queda 81º/231** por Sharpe OOS.
-- El mejor Sharpe de train es **10/55/35**, con holdout **13,2 % / 0,76 / -23,3 %**
-  (rank 38/231), mejor que 20/50/30.
-- Conclusión: 20/50/30 es un candidato in-sample, no un ganador OOS. Para una base
-  robusta, 5/50/45 o 10/50/40. Detalle: `docs/SELECTION_BIAS.md`.
+- The grid has **231 portfolios**; 20/50/30 is the argmax with DD ≤ -30% in train.
+- **PBO CSCV**: 0.60 (S=6), 0.50 (S=8), 0.55 (S=10). It is high.
+- **20/50/30 ranks 81st/231** by OOS Sharpe.
+- The best train Sharpe is **10/55/35**, with holdout **13.2% / 0.76 / -23.3%**
+  (rank 38/231), better than 20/50/30.
+- Conclusion: 20/50/30 is an in-sample candidate, not an OOS winner. For a robust
+  base, 5/50/45 or 10/50/40. Detail: `docs/SELECTION_BIAS.md`.
 
-### 5.7 Óptimo por política
+### 5.7 Optimum by policy
 
-El 12,9 % es buy & hold 20/50/30, no una caída del 17 % rebalanceado. Al separar
-políticas:
+The 12.9% is buy & hold 20/50/30, not a drop from the rebalanced 17%. Separating
+policies:
 
-| Política | Objetivo | Cartera | CAGR | Sharpe | DD | Holdout |
+| Policy | Objective | Portfolio | CAGR | Sharpe | DD | Holdout |
 |---|---|---|---:|---:|---:|---:|
-| Buy & hold | Max CAGR DD ≤ 30 % | 5/15/80 | 13,2 % | 0,80 | -29,3 % | 0,60 |
-| Buy & hold | Max Sharpe | 0/55/45 | 12,7 % | 0,94 | -21,7 % | 0,94 |
-| Rebalanceado | Max CAGR DD ≤ 30 % | 20/50/30 | 17,0 % | 0,93 | -29,8 % | 0,51 |
-| Rebalanceado | Max Sharpe | 5/50/45 | 14,4 % | 1,02 | -20,8 % | 0,89 |
-| Rebalanceado | Max Sharpe sin BTC | 0/55/45 | 13,2 % | 0,98 | -20,8 % | 1,01 |
+| Buy & hold | Max CAGR DD ≤ 30% | 5/15/80 | 13.2% | 0.80 | -29.3% | 0.60 |
+| Buy & hold | Max Sharpe | 0/55/45 | 12.7% | 0.94 | -21.7% | 0.94 |
+| Rebalanced | Max CAGR DD ≤ 30% | 20/50/30 | 17.0% | 0.93 | -29.8% | 0.51 |
+| Rebalanced | Max Sharpe | 5/50/45 | 14.4% | 1.02 | -20.8% | 0.89 |
+| Rebalanced | Max Sharpe without BTC | 0/55/45 | 13.2% | 0.98 | -20.8% | 1.01 |
 
 Script: `research/policy_optimum.py`, `make policy-optimum`.
 
-## 6. Decisiones y descartes
+## 6. Decisions and discards
 
-- **Macro overlay** (HY OAS +50 bp/20d, real yield +25 bp/20d, DXY +2 %/20d):
-  reduce DD (-19 % vs -21 %) pero también retorno/Sharpe. **No adoptado** sin más
-  validación. La serie pública `BAMLH0A0HYM2` de FRED solo cubre desde 2023-12, así
-  que la pata de HY OAS es parcial y el número de días risk-off cambia (387 en la
-  corrida actual, no 994). El overlay es exploratorio, no una señal de producción.
-- **TLT** no funcionó en la muestra (CAGR -2 %, DD -48 % por el shock de tasas 2022).
-- **AAPL** como satélite 5-10 % mejora Sharpe, pero añade concentración y earnings
-  risk; no se usa en la cartera base.
-- **Más de 20-25 % BTC** sube el DD más rápido que el CAGR; el pico de CAGR está en
-  50-55 % BTC pero con DD -54 % y holdout negativo.
-- **20/50/30** es el máximo CAGR in-sample con DD ≤ -30 % para la política
-  rebalanceada, no el máximo Sharpe ni el mejor OOS. **5/50/45** y **10/50/40**
-  son mejores bases robustas; 20/50/30 queda como candidato in-sample.
+- **Macro overlay** (HY OAS +50 bp/20d, real yield +25 bp/20d, DXY +2%/20d):
+  it reduces DD (-19% vs -21%) but also return/Sharpe. **Not adopted** without further
+  validation. FRED's public `BAMLH0A0HYM2` series only covers from 2023-12, so
+  the HY OAS leg is partial and the number of risk-off days changes (387 in the
+  current run, not 994). The overlay is exploratory, not a production signal.
+- **TLT** did not work in the sample (CAGR -2%, DD -48% due to the 2022 rate shock).
+- **AAPL** as a 5-10% satellite improves Sharpe, but adds concentration and earnings
+  risk; it is not used in the base portfolio.
+- **More than 20-25% BTC** raises DD faster than CAGR; the CAGR peak is at
+  50-55% BTC but with -54% DD and negative holdout.
+- **20/50/30** is the maximum in-sample CAGR with DD ≤ -30% for the rebalanced
+  policy, not the maximum Sharpe nor the best OOS. **5/50/45** and **10/50/40**
+  are better robust bases; 20/50/30 remains an in-sample candidate.
 
-## 7. Limitaciones
+## 7. Limitations
 
-- Una sola ventana histórica; dominada por 2022 y el crash 2025-26.
-- Sin impuestos, sin slippage real, sin order book, sin costos de financiación.
-- FRED entrega dato revisado, no vintage point-in-time.
-- BTC cotiza 24/7; los ETFs tienen feriados y horarios distintos.
-- El paper bot usa T+1 y no conoce festivos: el "primer día hábil" es aproximado.
-- El `paper bot` actual es un **backfill** 2018-2026; el track forward real empieza
-  en la fecha de creación de la cuenta.
-- El -30 % es un resultado de la muestra, no una garantía.
-- PBO ~0,5-0,6: la selección de pesos no es robusta fuera de muestra.
+- A single historical window; dominated by 2022 and the 2025-26 crash.
+- No taxes, no real slippage, no order book, no financing costs.
+- FRED delivers revised data, not a point-in-time vintage.
+- BTC trades 24/7; ETFs have holidays and different hours.
+- The paper bot uses T+1 and does not know holidays: the "first business day" is approximate.
+- The current `paper bot` is a **backfill** 2018-2026; the real forward track starts
+  on the account creation date.
+- The -30% is a sample result, not a guarantee.
+- PBO ~0.5-0.6: weight selection is not robust out-of-sample.
 
-## 8. Reproducir
+## 8. Reproduce
 
 ```bash
-make ingest-data        # datos públicos a Parquet + manifests
-make portfolio-backtest # cartera multi-activo
-make btc-trio           # grid del trío
-make validate-trio      # walk-forward + bootstrap + sensibilidad
-make attribution        # rebalanceo vs buy & hold + OOS
-make pbo-trio           # PBO / rank de selección
-make policy-optimum     # óptimo buy & hold vs rebalanceado
-make dca-trio           # DCA 10 años
-make charts             # gráficos de docs/img/
-make paper-run          # paper bot al día
-make dashboard          # dashboard HTML
+make ingest-data        # public data to Parquet + manifests
+make portfolio-backtest # multi-asset portfolio
+make btc-trio           # trio grid
+make validate-trio      # walk-forward + bootstrap + sensitivity
+make attribution        # rebalancing vs buy & hold + OOS
+make pbo-trio           # PBO / selection rank
+make policy-optimum     # buy & hold vs rebalanced optimum
+make dca-trio           # 10-year DCA
+make charts             # docs/img/ charts
+make paper-run          # paper bot up to date
+make dashboard          # HTML dashboard
 make test
 ```
 
-## 9. Glosario
+## 9. Glossary
 
-- **OOS:** out-of-sample, datos no usados para elegir la cartera.
-- **DD:** drawdown, caída desde el máximo previo.
-- **Turnover:** suma de cambios absolutos de pesos en un rebalanceo.
-- **XIRR:** retorno anualizado de flujos de caja irregulares (DCA).
-- **Bootstrap por bloques:** remuestreo de secuencias completas para preservar
-  dependencia temporal.
+- **OOS:** out-of-sample, data not used to choose the portfolio.
+- **DD:** drawdown, decline from the previous peak.
+- **Turnover:** sum of absolute weight changes in a rebalance.
+- **XIRR:** annualized return of irregular cash flows (DCA).
+- **Block bootstrap:** resampling of complete sequences to preserve temporal
+  dependence.

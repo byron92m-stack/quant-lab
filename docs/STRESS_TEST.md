@@ -1,9 +1,9 @@
-# Stress test — VT7.5 por regímenes
+# Stress test — VT7.5 by regime
 
-Fecha: 2026-12-06. BTC/USDT 1d. Estrategia VT7.5 entry-sized, costos 10 bps.
-`Retorno` es CAGR dentro de la ventana; `DD` es max drawdown de la ventana.
+Date: 2026-12-06. BTC/USDT 1d. Strategy VT7.5 entry-sized, costs 10 bps.
+`Return` is CAGR within the window; `DD` is the window's max drawdown.
 
-| Ventana | VT7.5 retorno | VT7.5 DD | BTC retorno | BTC DD | Trades | Exposición |
+| Window | VT7.5 return | VT7.5 DD | BTC return | BTC DD | Trades | Exposure |
 |---|---:|---:|---:|---:|---:|---:|
 | 2018 bear | -8,0 % | -11,7 % | -73,1 % | -81,2 % | 12 | 3,4 % |
 | 2020 COVID | +3,2 % | -3,0 % | -28,5 % | -53,6 % | 2 | 6,5 % |
@@ -12,16 +12,16 @@ Fecha: 2026-12-06. BTC/USDT 1d. Estrategia VT7.5 entry-sized, costos 10 bps.
 | 2025-26 crash | +0,7 % | -7,1 % | -59,5 % | -65,4 % | 12 | 11,7 % |
 | Full sample | +15,1 % | -15,7 % | +24,8 % | -83,2 % | 88 | 12,2 % |
 
-## Lectura
+## Reading
 
-- VT7.5 **sobrevive** a 2018, 2020, 2021, 2022 y al crash 2025-26 con
-  pérdidas pequeñas o positivas. BTC cae -60/-73 % en esas ventanas.
-- Renuncia a retorno: full sample +15,1 % CAGR vs +24,8 % de BTC, pero con
+- VT7.5 **survives** 2018, 2020, 2021, 2022, and the 2025-26 crash with
+  small losses or gains. BTC falls -60/-73 % in those windows.
+- It gives up return: full sample +15,1 % CAGR vs +24,8 % for BTC, but with
   DD -15,7 % vs -83,2 %.
-- La exposición es baja (3-12 %), por eso el DD es bajo. No es que prediga;
-  es que está flat mucho tiempo.
-- En 2022 y 2018 pierde poco, pero no gana; el edge es defensivo, no alpha.
-- Costos 10 bps incluidos; sin slippage adicional.
+- Exposure is low (3-12 %), which is why DD is low. It is not that it predicts;
+  it is that it is flat much of the time.
+- In 2022 and 2018 it loses little, but does not win; the edge is defensive, not alpha.
+- Costs 10 bps included; no additional slippage.
 
-Reproducir: `make stress-test`.
-Salida: `research/out/stress_test.json`.
+Reproduce: `make stress-test`.
+Output: `research/out/stress_test.json`.

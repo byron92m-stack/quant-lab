@@ -299,7 +299,7 @@ def allocation_rows(status):
 
 def heatmap(returns):
     if returns.empty:
-        return "<p class='muted'>Sin historial mensual.</p>"
+        return "<p class='muted'>No monthly history.</p>"
     years = sorted({int(y) for y, _ in returns.index})
     head = "".join(f"<th>{m}</th>" for m in ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "YTD"])
     body = []
@@ -325,7 +325,7 @@ def heatmap(returns):
 
 def trades_table(trades, source):
     if trades is None or trades.empty:
-        note = "Backtest preview: no hay trades del bot." if source == "backtest" else "Sin trades todavía."
+        note = "Backtest preview: no bot trades." if source == "backtest" else "No trades yet."
         return f"<p class='muted'>{note}</p>"
     recent = trades.tail(10).iloc[::-1]
     rows = []
@@ -343,7 +343,7 @@ def trades_table(trades, source):
         )
     return f"""
 <table class="trades">
-  <thead><tr><th>Fecha</th><th>Activo</th><th>Lado</th><th>Notional</th><th>Precio</th></tr></thead>
+  <thead><tr><th>Date</th><th>Asset</th><th>Side</th><th>Notional</th><th>Price</th></tr></thead>
   <tbody>{''.join(rows)}</tbody>
 </table>"""
 
@@ -568,9 +568,9 @@ def build_html(source):
     dd_values = [float(drawdown.iloc[i]) for i in idx]
 
     equity_note = (
-        "Forward track recién iniciado · se actualiza con cada cierre"
+        "Forward track just started · updates with each close"
         if len(equity) < 5
-        else "pasá el cursor para ver el detalle"
+        else "hover for details"
     )
     if len(equity) >= 5:
         equity_svg = _line(eq_values, eq_dates, gid="eq", color="#76b900")
@@ -578,9 +578,9 @@ def build_html(source):
     else:
         equity_svg = (
             f'<div class="chart-empty">Forward track iniciado el {status.get("start_date")} '
-            f'con {money(initial)}. La curva se llena con los próximos cierres diarios.</div>'
+            f'with {money(initial)}. The curve fills as daily closes arrive.</div>'
         )
-        drawdown_svg = '<div class="chart-empty">Sin historial de drawdown todavía.</div>'
+        drawdown_svg = '<div class="chart-empty">No drawdown history yet.</div>'
     eq_labels = [money(v, compact=False) for v in eq_values]
     dd_labels = [pct(v, 2) for v in dd_values]
     series_js = {
@@ -599,12 +599,12 @@ def build_html(source):
             pill_label = "RESEARCH · BACKFILL"
         else:
             forward_since = status.get("start_date") or created
-            source_label = f"Paper forward · desde {forward_since}"
-            track_note = f"Forward track desde {forward_since}."
+            source_label = f"Paper forward · since {forward_since}"
+            track_note = f"Forward track since {forward_since}."
             pill_label = "PAPER · FORWARD"
     else:
         source_label = "Backtest preview"
-        track_note = "Preview de backtest; no es el paper bot."
+        track_note = "Backtest preview; not the paper bot."
         pill_label = "BACKTEST"
     stale = status.get("stale_days")
     stale_text = "n/a" if stale is None else f"{stale}d"
@@ -614,16 +614,16 @@ def build_html(source):
 
     kpis = "".join(
         [
-            kpi_card("CAGR", pct(metrics["cagr"]), "desde el inicio", css_class(metrics["cagr"])),
+            kpi_card("CAGR", pct(metrics["cagr"]), "since inception", css_class(metrics["cagr"])),
             kpi_card(
                 "Sharpe",
                 f"{metrics['sharpe']:.2f}" if metrics["sharpe"] is not None else "n/a",
-                "diario anualizado",
+                "annualized daily",
             ),
-            kpi_card("Max drawdown", pct(metrics["max_dd"]), "peor caída", "neg"),
-            kpi_card("Volatilidad", pct(metrics["vol"], 1, False), "anualizada"),
+            kpi_card("Max drawdown", pct(metrics["max_dd"]), "worst drawdown", "neg"),
+            kpi_card("Volatility", pct(metrics["vol"], 1, False), "annualized"),
             kpi_card("Calmar", f"{metrics['calmar']:.2f}" if metrics["calmar"] is not None else "n/a", "CAGR / |DD|"),
-            kpi_card("Trades", str(trades_count), "rebalanceos ejecutados"),
+            kpi_card("Trades", str(trades_count), "rebalances executed"),
         ]
     )
 
@@ -632,29 +632,29 @@ def build_html(source):
         stat_cards = f"""
 <div class="stat-row">
   <div class="stat"><div class="l">Bootstrap · CAGR &gt; 10%</div><div class="v pos">{pct(validation['p_cagr_10'],0,False)}</div></div>
-  <div class="stat"><div class="l">Bootstrap · DD peor que -30%</div><div class="v neg">{pct(validation['p_dd_30'],0,False)}</div></div>
-  <div class="stat"><div class="l">Bootstrap · DD peor que -40%</div><div class="v neg">{pct(validation['p_dd_40'],0,False)}</div></div>
-  <div class="stat"><div class="l">OOS fijo vs reselección</div><div class="v">{pct(validation['fixed_oos'],1)} <span class="muted">/ {pct(validation['wf_oos'],1)}</span></div></div>
+  <div class="stat"><div class="l">Bootstrap · DD worse than -30%</div><div class="v neg">{pct(validation['p_dd_30'],0,False)}</div></div>
+  <div class="stat"><div class="l">Bootstrap · DD worse than -40%</div><div class="v neg">{pct(validation['p_dd_40'],0,False)}</div></div>
+  <div class="stat"><div class="l">OOS fixed vs reselection</div><div class="v">{pct(validation['fixed_oos'],1)} <span class="muted">/ {pct(validation['wf_oos'],1)}</span></div></div>
 </div>"""
 
     policy_note = ""
     if policy:
         bf, bh = policy["best_full"], policy["best_holdout"]
         policy_note = (
-            f'<p class="sub" style="margin:8px 0 0">Máximo Sharpe rebalanceado: '
+            f'<p class="sub" style="margin:8px 0 0">Max Sharpe rebalanced: '
             f'<b>{policy["best_name"]}</b> · {pct(bf["cagr"],1)} / {bf["sharpe"]:.2f}, '
             f'holdout {pct(bh["cagr"],1)} / {bh["sharpe"]:.2f}. '
-            f'0/55/45 sin BTC: holdout {pct(policy["no_btc_holdout"]["cagr"],1)} / '
-            f'{policy["no_btc_holdout"]["sharpe"]:.2f}. 20/50/30 no es el óptimo OOS.</p>'
+            f'0/55/45 without BTC: holdout {pct(policy["no_btc_holdout"]["cagr"],1)} / '
+            f'{policy["no_btc_holdout"]["sharpe"]:.2f}. 20/50/30 is not the OOS optimum.</p>'
         )
 
     allocation_map = """
 <section class="section card">
-  <div class="card-head"><h2>Mapa de asignación</h2><span>BTC × GLD · SPY = resto · pasos de 5 %</span></div>
+  <div class="card-head"><h2>Allocation map</h2><span>BTC × GLD · SPY = rest · 5% steps</span></div>
   <div class="research-grid">
-    <figure><img src="img/grid_dd.png" alt="Mapa de max drawdown"><figcaption>Max DD · verde = menos drawdown</figcaption></figure>
-    <figure><img src="img/grid_sharpe.png" alt="Mapa de Sharpe"><figcaption>Sharpe full</figcaption></figure>
-    <figure><img src="img/grid_holdout.png" alt="Mapa de Sharpe OOS"><figcaption>Sharpe OOS 2025-26</figcaption></figure>
+    <figure><img src="img/grid_dd.png" alt="Max drawdown map"><figcaption>Max DD · green = lower drawdown</figcaption></figure>
+    <figure><img src="img/grid_sharpe.png" alt="Sharpe map"><figcaption>Sharpe full</figcaption></figure>
+    <figure><img src="img/grid_holdout.png" alt="OOS Sharpe map"><figcaption>Sharpe OOS 2025-26</figcaption></figure>
   </div>
 </section>"""
 
@@ -671,14 +671,14 @@ def build_html(source):
         )
         truth = f"""
 <section class="section card">
-  <div class="card-head"><h2>Lectura honesta</h2><span>lo que la muestra completa no dice</span></div>
+  <div class="card-head"><h2>Honest reading</h2><span>what the full sample does not say</span></div>
   <div class="stat-row">
-    <div class="stat"><div class="l">Rebalanceo vs buy &amp; hold</div><div class="v pos">{pct(attribution['premium_cagr'],1)}</div></div>
-    <div class="stat"><div class="l">OOS 2025-26 · trío</div><div class="v">{pct(trio['cagr'],1)} <span class="muted">/ {trio['sharpe']:.2f}</span></div></div>
+    <div class="stat"><div class="l">Rebalance vs buy &amp; hold</div><div class="v pos">{pct(attribution['premium_cagr'],1)}</div></div>
+    <div class="stat"><div class="l">OOS 2025-26 · trio</div><div class="v">{pct(trio['cagr'],1)} <span class="muted">/ {trio['sharpe']:.2f}</span></div></div>
     <div class="stat"><div class="l">OOS 2025-26 · SPY</div><div class="v pos">{pct(spy['cagr'],1)} <span class="muted">/ {spy['sharpe']:.2f}</span></div></div>
     <div class="stat"><div class="l">PBO · rank OOS</div><div class="v neg">{pbo_range} · {pbo['rank']}/{pbo['n']}</div></div>
   </div>
-  <p class="sub" style="margin:12px 0 0">El 17 % es <b>in-sample</b> y una parte importante es prima de rebalanceo. En 2025-26 el trío hizo {pct(trio['cagr'],1)} / Sharpe {trio['sharpe']:.2f}; SPY hizo {pct(spy['cagr'],1)} / {spy['sharpe']:.2f} y oro {pct(gld['cagr'],1)} / {gld['sharpe']:.2f}. La selección de pesos tiene PBO ≈ {pbo_range}. No es alpha demostrado.</p>
+  <p class="sub" style="margin:12px 0 0">The 17% is <b>in-sample</b>, and a meaningful part is rebalancing premium. In 2025-26 the trio did {pct(trio['cagr'],1)} / Sharpe {trio['sharpe']:.2f}; SPY did {pct(spy['cagr'],1)} / {spy['sharpe']:.2f} and gold {pct(gld['cagr'],1)} / {gld['sharpe']:.2f}. The weight selection has PBO ≈ {pbo_range}. It is not demonstrated alpha.</p>
   {policy_note}
 </section>"""
 
@@ -686,11 +686,11 @@ def build_html(source):
     if validation:
         research = f"""
 <section class="section card">
-  <div class="card-head"><h2>Validación research</h2><span>walk-forward · bootstrap · sensibilidad</span></div>
+  <div class="card-head"><h2>Research validation</h2><span>walk-forward · bootstrap · sensitivity</span></div>
   <div class="research-grid">
-    <figure><img src="img/frontier.png" alt="Frontera riesgo-retorno"><figcaption>Frontera riesgo-retorno del trío</figcaption></figure>
-    <figure><img src="img/validation.png" alt="Bootstrap y walk-forward"><figcaption>Bootstrap y walk-forward</figcaption></figure>
-    <figure><img src="img/dca.png" alt="DCA 10 años"><figcaption>DCA 100 USD/mes · 10 años</figcaption></figure>
+    <figure><img src="img/frontier.png" alt="Risk-return frontier"><figcaption>Trio risk-return frontier</figcaption></figure>
+    <figure><img src="img/validation.png" alt="Bootstrap and walk-forward"><figcaption>Bootstrap and walk-forward</figcaption></figure>
+    <figure><img src="img/dca.png" alt="DCA 10 years"><figcaption>DCA $100/month · 10 years</figcaption></figure>
   </div>
   {stat_cards}
 </section>"""
@@ -708,12 +708,12 @@ def build_html(source):
   <header>
     <div>
       <div class="eyebrow"><span class="dot"></span> Quant Lab · {source_label}</div>
-      <h1>20 / 50 / 30 <span>BTC · GLD · SPY · rebalanceo mensual</span></h1>
-      <p class="sub">Cartera paper con cierres diarios públicos, costos de 10 bps y sin ejecución real. {track_note} Demo de investigación, no asesoría financiera.</p>
+      <h1>20 / 50 / 30 <span>BTC · GLD · SPY · monthly rebalance</span></h1>
+      <p class="sub">Paper portfolio with public daily closes, 10 bps costs, and no real execution. {track_note} Research demo, not financial advice.</p>
     </div>
     <div class="meta">
       <span class="pill">{pill_label}</span>
-      <span>generado {generated}</span>
+      <span>generated {generated}</span>
       <a class="btn" href="dashboard_data.json">JSON</a>
     </div>
   </header>
@@ -722,41 +722,41 @@ def build_html(source):
     <div>
       <div class="hero-label">Equity</div>
       <div class="hero-value">{money(status['equity'])}</div>
-      <div class="hero-sub"><span class="{css_class(metrics['total_return'])}">{pct(metrics['total_return'])}</span> desde {money(initial)} · {metrics['days']:,} días</div>
+      <div class="hero-sub"><span class="{css_class(metrics['total_return'])}">{pct(metrics['total_return'])}</span> since {money(initial)} · {metrics['days']:,} days</div>
     </div>
     <div class="hero-side">
-      <div><span>Último cierre</span><b>{status.get('last_date') or 'n/a'}</b></div>
+      <div><span>Last close</span><b>{status.get('last_date') or 'n/a'}</b></div>
       <div><span>Stale</span><b>{stale_text}</b></div>
-      <div><span>Próximo rebalanceo</span><b>{status.get('next_rebalance') or 'n/a'}</b></div>
+      <div><span>Next rebalance</span><b>{status.get('next_rebalance') or 'n/a'}</b></div>
     </div>
   </section>
 
   <div class="grid kpis">{kpis}</div>
 
   <section class="section card">
-    <div class="card-head"><h2>Curva de equity</h2><span>{equity_note}</span></div>
+    <div class="card-head"><h2>Equity curve</h2><span>{equity_note}</span></div>
     <div class="chart" data-chart="equity">{equity_svg}<div class="tip" id="tip"></div></div>
   </section>
 
   <div class="two">
     <section class="card">
-      <div class="card-head"><h2>Drawdown</h2><span>desde el máximo previo</span></div>
+      <div class="card-head"><h2>Drawdown</h2><span>from the previous peak</span></div>
       <div class="chart" data-chart="drawdown">{drawdown_svg}<div class="tip"></div></div>
     </section>
     <section class="card">
-      <div class="card-head"><h2>Asignación</h2><span>actual vs objetivo</span></div>
+      <div class="card-head"><h2>Allocation</h2><span>current vs target</span></div>
       <div class="alloc">{allocation_rows(status)}</div>
-      <div class="legend"><span><i style="background:linear-gradient(90deg,#4d7d00,#b6f24a)"></i>actual</span><span><i style="background:#e9f2ea"></i>objetivo</span></div>
+      <div class="legend"><span><i style="background:linear-gradient(90deg,#4d7d00,#b6f24a)"></i>current</span><span><i style="background:#e9f2ea"></i>target</span></div>
     </section>
   </div>
 
   <div class="two wide">
     <section class="card">
-      <div class="card-head"><h2>Retornos mensuales</h2><span>verde positivo · rojo negativo</span></div>
+      <div class="card-head"><h2>Monthly returns</h2><span>green positive · red negative</span></div>
       {heatmap(returns)}
     </section>
     <section class="card">
-      <div class="card-head"><h2>Últimos trades</h2><span>rebalanceos</span></div>
+      <div class="card-head"><h2>Latest trades</h2><span>rebalances</span></div>
       {trades_table(trades, source['source'])}
     </section>
   </div>
@@ -768,8 +768,8 @@ def build_html(source):
   {research}
 
   <footer>
-    <p><b>Demo only.</b> Este dashboard se genera desde <code>state/portfolio-paper.sqlite</code> y datos públicos. No hay órdenes, claves ni dinero real. El backtest y el paper trading no garantizan retornos futuros.</p>
-    <p><a href="PORTFOLIO_RESULTS.md">Resultados</a> · <a href="PAPER_PORTFOLIO.md">Paper bot</a> · <a href="TRIO_VALIDATION.md">Validación</a> · <a href="../README.md">README</a> · <a href="dashboard_data.json">Datos</a></p>
+    <p><b>Demo only.</b> This dashboard is generated from <code>state/portfolio-paper.sqlite</code> and public data. There are no orders, keys, or real money. Backtests and paper trading do not guarantee future returns.</p>
+    <p><a href="PORTFOLIO_RESULTS.md">Results</a> · <a href="PAPER_PORTFOLIO.md">Paper bot</a> · <a href="TRIO_VALIDATION.md">Validation</a> · <a href="../README.md">README</a> · <a href="dashboard_data.json">Data</a></p>
   </footer>
 </div>
 <script>window.__SERIES__ = {json.dumps(series_js).replace('</', '<\\/')};</script>

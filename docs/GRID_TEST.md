@@ -1,40 +1,40 @@
-# Experimento grid / dip-buy (fallido)
+# Grid / dip-buy experiment (failed)
 
-Fecha: 2026-11-16.
-Datos: BTC/USDT, 2024-01-01 → 2026-11-16.
-Costos: 0.1 % por lado, protecciones activas (`CooldownPeriod`).
-Reglas base: compra si el cierre cae bajo el máximo de la ventana; take profit fijo;
-stoploss fijo. La variante `Trend` exige además cierre > SMA200.
+Date: 2026-11-16.
+Data: BTC/USDT, 2024-01-01 → 2026-11-16.
+Costs: 0.1 % per side, protections active (`CooldownPeriod`).
+Base rules: buy if the close falls below the window high; fixed take profit;
+fixed stoploss. The `Trend` variant also requires close > SMA200.
 
-## Versión rápida (1h) — histórica
+## Fast version (1h) — historical
 
-Ventana 24 h, dip 2 %, take profit 1.5 %, stoploss -5 %, cooldown 12 velas.
+24 h window, 2 % dip, take profit 1.5 %, stoploss -5 %, cooldown 12 candles.
 
-| Estrategia | Trades | Win % | Retorno | Max DD | Wallet underwater | Sharpe wallet |
+| Strategy | Trades | Win % | Return | Max DD | Wallet underwater | Wallet Sharpe |
 |---|---:|---:|---:|---:|---:|---:|
 | GridDipStrategy | 368 | 73.4 | -69.59 % | 75.70 % | 75.82 % | -1.15 |
 | GridDipTrendStrategy | 180 | 75.6 | -27.13 % | 52.86 % | 54.50 % | -0.38 |
 
-## Versión lenta (4h) — actual
+## Slow version (4h) — current
 
-Ventana 7 días, dip 5 %, take profit 4 %, stoploss -8 %, cooldown 12 velas (48 h).
+7-day window, 5 % dip, take profit 4 %, stoploss -8 %, cooldown 12 candles (48 h).
 
-| Estrategia | Trades | Win % | Retorno | Max DD | Wallet underwater | Sharpe wallet |
+| Strategy | Trades | Win % | Return | Max DD | Wallet underwater | Wallet Sharpe |
 |---|---:|---:|---:|---:|---:|---:|
 | GridDipStrategy | 86 | 65.1 | -30.26 % | 47.01 % | 49.17 % | -0.25 |
 | GridDipTrendStrategy | 35 | 60.0 | -30.77 % | 44.80 % | 47.07 % | -0.51 |
 
-## Lectura
+## Reading
 
-- Bajar la frecuencia redujo los trades ~4x, pero **no arregló la expectancy**:
-  ambas versiones lentas siguen perdiendo ~30 % con 45-49 % underwater.
-- El problema no era solo la velocidad: un dip-buy long-only con stoploss ajustado
-  **no es un grid**. El stop convierte drawdowns temporales en pérdidas realizadas,
-  y en tendencia bajista sigue comprando el cuchillo.
-- El filtro SMA200 no ayuda lo suficiente: menos trades, pero peor Sharpe.
-- No se pasa a paper ni a live. El paper actual VT7.5 está en cash y evitó la caída.
+- Lowering the frequency cut trades ~4x, but **did not fix expectancy**:
+  both slow versions still lose ~30 % with 45-49 % underwater.
+- The problem was not only speed: a long-only dip-buy with a tight stoploss
+  **is not a grid**. The stop turns temporary drawdowns into realized losses,
+  and in a downtrend it keeps buying the knife.
+- The SMA200 filter does not help enough: fewer trades, but worse Sharpe.
+- It does not move to paper or live. The current VT7.5 paper is in cash and avoided the drop.
 
-## Reproducir la versión lenta
+## Reproduce the slow version
 
 ```bash
 docker compose run --rm freqtrade backtesting \
@@ -43,9 +43,9 @@ docker compose run --rm freqtrade backtesting \
   --timerange 20240101- --enable-protections
 ```
 
-## Si se quiere un grid de verdad
+## If you want a real grid
 
-- Usar un motor específico (Hummingbot) con detección de rango, múltiples niveles de
-  compra/venta, límite de inventario, stop catastrófico y cuenta separada.
-- O añadir un filtro de régimen (ADX bajo/rango) y probarlo solo en research.
-- No en el paper actual.
+- Use a dedicated engine (Hummingbot) with range detection, multiple buy/sell
+  levels, inventory limit, catastrophic stop, and a separate account.
+- Or add a regime filter (low ADX/range) and test it only in research.
+- Not in the current paper.

@@ -1,76 +1,80 @@
 # Changelog
 
-## v0.1.27 — Cierre de re-auditoría
-- Dashboard funciona en clon limpio: resúmenes en `docs/data` + warning.
-- Convención OOS única (incluye 2025-01-02); BH 20/50/30 −0,5 %.
-- PBO mostrado como rango 0,50–0,60; `DATA_PIPELINE` corregido.
-- `make check-research` + workflow manual/semanal contra `expected.json`.
+## v0.1.28 — English translation
+- Docs, dashboard, charts, CLI strings, comments, and docstrings translated to English.
+- Employer-facing docs use US number formatting; historical research docs keep their original values.
+
+## v0.1.27 — Re-audit closeout
+- Dashboard works on a clean clone: summaries in `docs/data` + warning.
+- Single OOS convention (includes 2025-01-02); BH 20/50/30 −0.5%.
+- PBO shown as range 0.50–0.60; `DATA_PIPELINE` fixed.
+- `make check-research` + manual/weekly workflow against `expected.json`.
 - Quickstart `cp .env.example .env`.
 
-## v0.1.26 — Dashboard sin tarjeta forward
-- El dashboard vuelve a mostrar solo el backfill research 2018-2026.
-- El forward $10k sigue corriendo, pero no se muestra en el dashboard.
+## v0.1.26 — Dashboard without forward card
+- The dashboard shows only the 2018-2026 research backfill again.
+- The $10k forward keeps running, but it is not shown on the dashboard.
 
-## v0.1.25 — Dashboard híbrido
-- Vista principal: backfill research 2018-2026 (10 años).
-- Tarjeta separada: forward $10.000 desde 2026-12-07.
+## v0.1.25 — Hybrid dashboard
+- Main view: 2018-2026 research backfill (10 years).
+- Separate card: $10,000 forward since 2026-12-07.
 
-## v0.1.24 — Forward limpio $10.000
-- Paper reiniciado como forward desde 2026-12-07 con $10.000.
-- Dashboard `PAPER · FORWARD`, estado vacío explícito y backfill preservado.
-- Docs actualizados; el backfill 2018-2026 queda como research.
+## v0.1.24 — Clean $10,000 forward
+- Paper restarted as a forward since 2026-12-07 with $10,000.
+- Dashboard `PAPER · FORWARD`, explicit empty state and preserved backfill.
+- Docs updated; the 2018-2026 backfill remains as research.
 
-## v0.1.23 — Decisión: 20/50/30 base paper
-- Registrada la elección y el riesgo aceptado (-30 % objetivo, -40 % stress).
+## v0.1.23 — Decision: 20/50/30 paper base
+- Recorded the choice and the accepted risk (-30% target, -40% stress).
 
-## v0.1.22 — 100 USD por cartera
-- `ALLOCATION_GRID.md`: columnas de valor final de 100 USD full y OOS.
-- Resumen en `PORTFOLIO_RESULTS.md`.
+## v0.1.22 — 100 USD per portfolio
+- `ALLOCATION_GRID.md`: 100 USD final value columns for full and OOS.
+- Summary in `PORTFOLIO_RESULTS.md`.
 
-## v0.1.21 — Malla de asignación 5 %
-- `docs/ALLOCATION_GRID.md`: 231 carteras BTC/GLD/SPY en pasos de 5 %.
-- Tablas por DD, por peso de BTC y por Sharpe OOS; heatmaps de DD/Sharpe/OOS.
-- `make allocation-grid`; mapa de asignación en el dashboard.
+## v0.1.21 — 5% allocation grid
+- `docs/ALLOCATION_GRID.md`: 231 BTC/GLD/SPY portfolios in 5% steps.
+- Tables by DD, by BTC weight and by OOS Sharpe; DD/Sharpe/OOS heatmaps.
+- `make allocation-grid`; allocation map in the dashboard.
 
-## v0.1.20 — Remediación de auditoría externa
-- Manifests en `data/catalog/manifests` con verificación (`make verify-data`).
-- FRED: User-Agent por defecto, 3 reintentos y warning de cobertura.
-- Ventana de research fijada en `quantlab/config.py`; CLI y scripts filtran a 2018.
-- Atribución rebalanceo vs buy & hold y reality check OOS (`make attribution`).
-- PBO CSCV y rank OOS (`make pbo-trio`); 20/50/30 no es el ganador OOS.
-- Dashboard: etiqueta backfill/forward y sección "Lectura honesta".
+## v0.1.20 — External audit remediation
+- Manifests in `data/catalog/manifests` with verification (`make verify-data`).
+- FRED: default User-Agent, 3 retries and coverage warning.
+- Research window fixed in `quantlab/config.py`; CLI and scripts filter to 2018.
+- Rebalancing vs buy & hold attribution and OOS reality check (`make attribution`).
+- PBO CSCV and OOS rank (`make pbo-trio`); 20/50/30 is not the OOS winner.
+- Dashboard: backfill/forward label and "Honest reading" section.
 
-## v0.1.19 — Publicación en GitHub
-- Repo público `byron92m-stack/quant-lab`, GitHub Pages live y CI verde.
-- README con dashboard live, badges, topics y enlaces de presentación.
+## v0.1.19 — GitHub publication
+- Public repo `byron92m-stack/quant-lab`, GitHub Pages live and green CI.
+- README with live dashboard, badges, topics and presentation links.
 
-## v0.1.18 — Documentación para empleadores
-- `EXECUTIVE_SUMMARY.md`: problema, resultado, límites y dónde mirar.
-- `METHODOLOGY.md`: universo, construcción, métricas y protocolo de validación.
-- `ARCHITECTURE.md`: dos tracks (research/portfolio y bot cripto) con diagrama.
-- `DATA_PIPELINE.md`: AAPL, flujo ETL y calidad de datos.
+## v0.1.18 — Documentation for employers
+- `EXECUTIVE_SUMMARY.md`: problem, result, limits and where to look.
+- `METHODOLOGY.md`: universe, construction, metrics and validation protocol.
+- `ARCHITECTURE.md`: two tracks (research/portfolio and crypto bot) with a diagram.
+- `DATA_PIPELINE.md`: AAPL, ETL flow and data quality.
 
-## v0.1.17 — Dashboard presentable
-- Dashboard HTML autocontenido (`docs/dashboard.html`) desde el paper bot:
-  equity, drawdown, asignación, retornos mensuales, trades y validación.
-- Preview para README y redirect `docs/index.html` para GitHub Pages.
-- `make dashboard`, badges y enlaces de presentación.
+## v0.1.17 — Presentable dashboard
+- Self-contained HTML dashboard (`docs/dashboard.html`) from the paper bot:
+  equity, drawdown, allocation, monthly returns, trades and validation.
+- Preview for README and `docs/index.html` redirect for GitHub Pages.
+- `make dashboard`, badges and presentation links.
 
 ## v0.1.16 — Paper portfolio bot
-- Motor de cartera 20/50/30 en SQLite con rebalanceo mensual, costos y deriva.
-- CLI `init / run / status / reset`, heartbeat y timer systemd.
-- Tests de rebalanceo, costos e idempotencia.
+- 20/50/30 portfolio engine in SQLite with monthly rebalancing, costs and drift.
+- CLI `init / run / status / reset`, heartbeat and systemd timer.
+- Rebalancing, cost and idempotency tests.
 
-## v0.1.15 — Presentación
-- Página `docs/PORTFOLIO_RESULTS.md` con gráficos de equity, frontera, DCA y validación.
-- `LICENSE` MIT y CI que compila y corre los tests en la imagen fijada.
+## v0.1.15 — Presentation
+- `docs/PORTFOLIO_RESULTS.md` page with equity, frontier, DCA and validation charts.
+- MIT `LICENSE` and CI that builds and runs the tests in the pinned image.
 
-## v0.1.10–v0.1.14 — Research de cartera
-- Pares BTC vs GLD, TLT, SHY, SPY y DXY; retornos reales y "papel mojado".
-- Trío BTC + GLD + SPY, frontera completa y validación walk-forward/bootstrap.
-- DCA 10 años 20/50/30 vs BTC/oro/SPY.
+## v0.1.10–v0.1.14 — Portfolio research
+- BTC vs GLD, TLT, SHY, SPY and DXY pairs; real returns and "wet paper" fragility.
+- BTC + GLD + SPY trio, full frontier and walk-forward/bootstrap validation.
+- 10-year DCA 20/50/30 vs BTC/gold/SPY.
 
-## v0.1.0–v0.1.9 — Base
-- ETL directo Binance/Yahoo/FRED a Parquet + manifests.
-- Backtest multi-activo, risk budget, vol target, macro overlay y satélite AAPL.
-- DCA BTC 10 años y análisis del peso óptimo de BTC.
+## v0.1.0–v0.1.9 — Foundation
+- Direct Binance/Yahoo/FRED ETL to Parquet + manifests.
+- Multi-asset backtest, risk budget, vol target, macro overlay and AAPL satellite.
+- 10-year BTC DCA and optimal BTC weight analysis.

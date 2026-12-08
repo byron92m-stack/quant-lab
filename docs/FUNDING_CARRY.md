@@ -1,79 +1,79 @@
-# Funding / basis carry — investigación
+# Funding / basis carry — research
 
-Fecha: 2026-11-19. Datos: Binance BTCUSDT perpetual funding, 2019-09-10 →
-2026-11-19 (7.883 pagos cada 8 h). Spot/perp 8 h para basis.
+Date: 2026-11-19. Data: Binance BTCUSDT perpetual funding, 2019-09-10 →
+2026-11-19 (7.883 payments every 8 h). Spot/perp 8 h for basis.
 
-No es una estrategia direccional. Es un carry estructural: long spot + short
-perp, cobrando funding cuando es positivo. No es libre de riesgo.
+It is not a directional strategy. It is a structural carry: long spot + short
+perp, collecting funding when it is positive. It is not risk-free.
 
 ## Funding
 
-| Métrica | Valor |
+| Metric | Value |
 |---|---:|
-| Media por 8 h | 1,04 bp |
-| Mediana por 8 h | 0,93 bp |
-| Anualizado media | 11,42 % |
-| Anualizado mediana | 10,17 % |
-| Pagos positivos | 85,8 % |
-| Pagos negativos | 14,2 % |
-| Acumulado 2019-2026 | 82,2 % |
+| Mean per 8 h | 1,04 bp |
+| Median per 8 h | 0,93 bp |
+| Annualized mean | 11,42 % |
+| Annualized median | 10,17 % |
+| Positive payments | 85,8 % |
+| Negative payments | 14,2 % |
+| Cumulative 2019-2026 | 82,2 % |
 | Max DD funding-only | -1,39 % |
-| Últimos 30d anualizado | 7,03 % |
-| Últimos 90d anualizado | 6,02 % |
-| 2026 YTD anualizado | 3,35 % |
-| Rolling 30d mínimo | -15,96 % |
-| Rolling 30d máximo | 93,80 % |
+| Last 30d annualized | 7,03 % |
+| Last 90d annualized | 6,02 % |
+| 2026 YTD annualized | 3,35 % |
+| Rolling 30d minimum | -15,96 % |
+| Rolling 30d maximum | 93,80 % |
 
-El 11,4 % es **sobre el notional del perp**, no sobre el capital total y no
-incluye fees, basis, margen ni liquidación. El Sharpe “funding-only” no es un
-Sharpe realista.
+The 11,4 % is **on the perp notional**, not on total capital, and does not
+include fees, basis, margin, or liquidation. The “funding-only” Sharpe is not a
+realistic Sharpe.
 
-## Capital y neto aproximado
+## Capital and approximate net
 
-- Spot: 1,00 de notional.
-- Short perp a 3x: margen 0,333; capital total 1,333.
-- Rendimiento medio sobre capital: **~8,6 %**; con funding actual ~5,3 %.
-- Fees de ida y vuelta: ~30 bp; rebalanceos y funding negativo se suman.
-- A 2x el retorno baja; a 5x sube el retorno pero también el riesgo de
-  liquidación y de margin call.
+- Spot: 1,00 of notional.
+- Short perp at 3x: margin 0,333; total capital 1,333.
+- Mean return on capital: **~8,6 %**; with current funding ~5,3 %.
+- Round-trip fees: ~30 bp; rebalances and negative funding add up.
+- At 2x the return drops; at 5x the return rises but so does the risk of
+  liquidation and margin call.
 
 ## Basis
 
-| Métrica | Valor |
+| Metric | Value |
 |---|---:|
-| Media | -1,61 bp |
-| Mediana | -3,84 bp |
+| Mean | -1,61 bp |
+| Median | -3,84 bp |
 | P5 | -6,56 bp |
 | P95 | +9,25 bp |
-| Basis positivo | 25,8 % |
-| Último | -4,14 bp |
-| Correlación con funding | 0,597 |
+| Positive basis | 25,8 % |
+| Last | -4,14 bp |
+| Correlation with funding | 0,597 |
 
-El perp suele cotizar con **descuento** (basis negativa) en 2022-2026. Un short
-perp comprado con descuento puede perder si el descuento se cierra; el funding
-positivo suele compensar, pero no siempre. Basis y funding no son independientes.
+The perp usually trades at a **discount** (negative basis) in 2022-2026. A short
+perp entered at a discount can lose if the discount closes; positive funding
+usually compensates, but not always. Basis and funding are not independent.
 
-## Riesgos
+## Risks
 
-- Funding negativo: 14 % de los pagos; rolling 30d llegó a -16 % anualizado.
-- Basis adversa y margin calls; usar bajo apalancamiento y colchón.
-- Riesgo de exchange, custodia y stablecoin.
-- Liquidación del short perp si BTC sube fuerte y no hay margen.
-- Fees, rebalanceo, slippage y capacidad.
-- Regulatorio, contable y fiscal.
-- No es un edge direccional; es un negocio de carry/operaciones.
+- Negative funding: 14 % of payments; rolling 30d reached -16 % annualized.
+- Adverse basis and margin calls; use low leverage and a buffer.
+- Exchange, custody, and stablecoin risk.
+- Liquidation of the short perp if BTC rises sharply and there is no margin.
+- Fees, rebalancing, slippage, and capacity.
+- Regulatory, accounting, and tax.
+- It is not a directional edge; it is a carry/operations business.
 
-## Conclusión
+## Conclusion
 
-Es el único camino con un edge estructural plausible de los que probamos, pero
-está comprimido: 2026 YTD 3,35 %, últimos 90d 6,02 %. Yo lo llevaría a un
-**simulador/paper con spot + perp, 2-3x, fees y margen**, no a live. No es una
-estrategia de Freqtrade; requiere un executor separado.
+It is the only path with a plausible structural edge among those we tested, but
+it is compressed: 2026 YTD 3,35 %, last 90d 6,02 %. I would take it to a
+**simulator/paper with spot + perp, 2-3x, fees, and margin**, not to live. It is not a
+Freqtrade strategy; it requires a separate executor.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make funding
 ```
 
-Salida: `research/out/funding.json`.
+Output: `research/out/funding.json`.

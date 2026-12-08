@@ -71,21 +71,21 @@ def main():
             f"hold Sharpe {r['holdout_sharpe']:5.2f}"
         )
 
-    print(f"\nCorrelaciones:\n{corr.round(3)}")
+    print(f"\nCorrelations:\n{corr.round(3)}")
 
     print("\n== Top 10 Sharpe full ==")
     for r in sorted(rows, key=lambda r: r["sharpe"], reverse=True)[:10]:
         print(fmt(r))
 
-    print("\n== Top 10 CAGR con DD >= -30% ==")
+    print("\n== Top 10 CAGR with DD >= -30% ==")
     for r in sorted([x for x in rows if x["max_dd"] >= -0.30], key=lambda r: r["cagr"], reverse=True)[:10]:
         print(fmt(r))
 
-    print("\n== Top 10 CAGR con DD >= -35% ==")
+    print("\n== Top 10 CAGR with DD >= -35% ==")
     for r in sorted([x for x in rows if x["max_dd"] >= -0.35], key=lambda r: r["cagr"], reverse=True)[:10]:
         print(fmt(r))
 
-    print("\n== Top 10 CAGR con DD >= -40% ==")
+    print("\n== Top 10 CAGR with DD >= -40% ==")
     for r in sorted([x for x in rows if x["max_dd"] >= -0.40], key=lambda r: r["cagr"], reverse=True)[:10]:
         print(fmt(r))
 
@@ -93,7 +93,7 @@ def main():
     for r in sorted(rows, key=lambda r: r["calmar"], reverse=True)[:10]:
         print(fmt(r))
 
-    print("\n== Mejor holdout Sharpe entre los de Sharpe full >= 0.75 ==")
+    print("\n== Best holdout Sharpe among those with full Sharpe >= 0.75 ==")
     pool = [x for x in rows if x["sharpe"] >= 0.75]
     for r in sorted(pool, key=lambda r: r["holdout_sharpe"], reverse=True)[:10]:
         print(fmt(r))

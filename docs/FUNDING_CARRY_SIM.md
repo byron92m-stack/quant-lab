@@ -1,39 +1,39 @@
-# Funding carry — simulación continua
+# Funding carry — continuous simulation
 
-Fecha: 2026-12-06. Binance BTCUSDT spot/perp, funding 8h.
-Long spot 1,00 + short perp 1,00; capital 1,333 (margen a 3x).
-Fees: 10 bps spot + 5 bps perp por lado (total 30 bps).
-El equity incluye funding, cambio de basis y fees.
+Date: 2026-12-06. Binance BTCUSDT spot/perp, 8h funding.
+Long spot 1,00 + short perp 1,00; capital 1,333 (margin at 3x).
+Fees: 10 bps spot + 5 bps perp per side (total 30 bps).
+Equity includes funding, basis change, and fees.
 
-| Métrica | Valor |
+| Metric | Value |
 |---|---:|
-| Periodo | 2019-09-10 → 2026-11-20 |
-| Funding acumulado | **82,2 %** (sobre notional) |
-| Basis inicial / final | +1,3 bp / -8,2 bp |
-| Efecto basis | +0,09 % |
+| Period | 2019-09-10 → 2026-11-20 |
+| Cumulative funding | **82,2 %** (on notional) |
+| Initial / final basis | +1,3 bp / -8,2 bp |
+| Basis effect | +0,09 % |
 | Fees | 0,30 % |
-| Equity inicial / final | 1,3304 / 2,1537 |
-| Retorno sobre capital | **+61,9 %** |
-| Anualizado | **6,93 %** |
+| Initial / final equity | 1,3304 / 2,1537 |
+| Return on capital | **+61,9 %** |
+| Annualized | **6,93 %** |
 | Max DD | **-1,55 %** |
-| Sharpe 8h anualizado | 5,49 |
-| Funding positivo | 85,8 % |
-| Funding 30d actual | 6,97 % anualizado |
-| Funding 90d actual | 5,99 % anualizado |
+| Annualized 8h Sharpe | 5,49 |
+| Positive funding | 85,8 % |
+| Current 30d funding | 6,97 % annualized |
+| Current 90d funding | 5,99 % annualized |
 
-## Lectura
+## Reading
 
-- El carry neto es **~6,9 % anualizado** sobre capital a 3x, no el 11,4 %
-  bruto del funding. El capital extra y los fees reducen el retorno.
-- El max DD es bajo (-1,55 %), pero **no incluye** liquidación, gaps,
-  margin calls, riesgo de exchange ni funding negativo extremo.
-- El Sharpe 5,49 está inflado: el funding es casi determinista; no mide el
-  riesgo de basis/margen/counterparty.
-- El funding actual está comprimido (~6-7 % anualizado). En 2021 llegó a 30 %.
-- Es un edge estructural, pero es un negocio de operaciones: spot + perp,
-  margen, fees, basis y riesgo de exchange. No es Freqtrade.
-- No usar leverage alto: a 3x el retorno es modesto; a 10x el riesgo de
-  margin call/basis se dispara.
+- Net carry is **~6,9 % annualized** on capital at 3x, not the 11,4 %
+  gross funding rate. The extra capital and fees reduce the return.
+- Max DD is low (-1,55 %), but it **does not include** liquidation, gaps,
+  margin calls, exchange risk, or extreme negative funding.
+- The Sharpe of 5,49 is inflated: funding is nearly deterministic; it does not measure
+  basis/margin/counterparty risk.
+- Current funding is compressed (~6-7 % annualized). In 2021 it reached 30 %.
+- It is a structural edge, but it is an operations business: spot + perp,
+  margin, fees, basis, and exchange risk. It is not Freqtrade.
+- Do not use high leverage: at 3x the return is modest; at 10x the risk of
+  margin call/basis explodes.
 
-Reproducir: `make funding-carry-sim`.
-Salida: `research/out/funding_carry_sim.json`.
+Reproduce: `make funding-carry-sim`.
+Output: `research/out/funding_carry_sim.json`.

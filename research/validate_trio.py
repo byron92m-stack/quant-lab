@@ -208,7 +208,7 @@ def main():
             f"Sharpe {m['sharpe']:5.2f} DD {m['max_dd']*100:6.1f}% Calmar {m['calmar']:5.2f}"
         )
 
-    print("\n== Candidato 20/50/30 ==")
+    print("\n== Candidate 20/50/30 ==")
     print("full   ", line(full))
     print("holdout", line(hold))
 
@@ -221,11 +221,11 @@ def main():
           f"DD<-30% {np.mean(np.array(dds)<-0.30)*100:.0f}%, "
           f"median CAGR {np.median(cagrs)*100:.1f}%, worst DD {min(dds)*100:.1f}%")
 
-    print("\n== Walk-forward (reseleccion anual, DD<=30%) ==")
+    print("\n== Walk-forward (annual reselection, DD<=30%) ==")
     for s in selected:
         w = s["weights"]
         print(f"{s['year']}: BTC {w['BTCUSDT']*100:.0f}% GLD {w['GLD']*100:.0f}% SPY {w['SPY']*100:.0f}% | OOS {line(s['oos'])}")
-    print(f"OOS agregado: {line(oos_metrics)}")
+    print(f"OOS aggregate: {line(oos_metrics)}")
     for name, m in refs.items():
         print(f"{name:<18} {line(m)}")
 
@@ -238,14 +238,14 @@ def main():
         print(f"  P(CAGR>0) {p['cagr_gt_0']*100:.0f}% P(CAGR>10%) {p['cagr_gt_10']*100:.0f}% "
               f"P(Sharpe>0.75) {p['sharpe_gt_0.75']*100:.0f}% P(DD<-30%) {p['dd_worse_30']*100:.0f}% P(DD<-40%) {p['dd_worse_40']*100:.0f}%")
 
-    print("\n== Sensibilidad pesos ==")
+    print("\n== Weight sensitivity ==")
     for r in weight_rows:
         w = r["w"]
         print(f"BTC {w['BTCUSDT']*100:2.0f}% GLD {w['GLD']*100:2.0f}% SPY {w['SPY']*100:2.0f}% | "
               f"CAGR {r['full']['cagr']*100:5.1f}% Sharpe {r['full']['sharpe']:5.2f} "
               f"DD {r['full']['max_dd']*100:6.1f}% | hold Sharpe {r['holdout']['sharpe']:5.2f}")
 
-    print("\n== Rebalance / costos / inicio ==")
+    print("\n== Rebalance / costs / start ==")
     for r in freq_rows:
         print(f"{r['freq']:<10} {line(r)}")
     for r in cost_rows:

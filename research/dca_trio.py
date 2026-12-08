@@ -111,8 +111,8 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
 
-    print(f"{'Cartera':<10} {'Invertido':>10} {'Final':>10} {'ROI':>8} {'XIRR':>7} "
-          f"{'DD cuenta':>10} {'TWR CAGR':>9} {'TWR DD':>8}")
+    print(f"{'Portfolio':<10} {'Invested':>10} {'Final':>10} {'ROI':>8} {'XIRR':>7} "
+          f"{'Account DD':>10} {'TWR CAGR':>9} {'TWR DD':>8}")
     for r in results:
         print(
             f"{r['name']:<10} {r['invested']:10.0f} {r['final_value']:10.0f} "

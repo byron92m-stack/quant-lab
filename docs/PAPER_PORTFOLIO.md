@@ -1,64 +1,64 @@
 # Paper portfolio bot — 20/50/30
 
-Bot de **simulación** de la cartera 20 % BTC / 50 % GLD / 30 % SPY. No coloca
-órdenes, no usa claves de exchange y no toca dinero real. Mantiene una cuenta
-virtual en SQLite, la marca a mercado con cierres diarios públicos y rebalancea
-el primer día hábil de cada mes.
+**Simulation** bot for the 20% BTC / 50% GLD / 30% SPY portfolio. It does not place
+orders, does not use exchange keys and does not touch real money. It keeps a virtual
+account in SQLite, marks it to market with public daily closes and rebalances on the
+first business day of each month.
 
-## Por qué no Freqtrade
+## Why not Freqtrade
 
-Freqtrade opera por par y asigna stake por trade; no es un motor de cartera con
-pesos objetivo. Este bot es un pequeño motor de cartera aparte:
+Freqtrade trades per pair and allocates stake per trade; it is not a portfolio engine with
+target weights. This bot is a small separate portfolio engine:
 
-- Binance (BTC) + Yahoo (GLD, SPY) para precios diarios.
-- Pesos objetivo, rebalanceo mensual, costos y deriva entre rebalanceos.
-- Estado auditable: historial diario, trades y heartbeat.
-- Sin claves: solo APIs públicas.
+- Binance (BTC) + Yahoo (GLD, SPY) for daily prices.
+- Target weights, monthly rebalance, costs and drift between rebalances.
+- Auditable state: daily history, trades and heartbeat.
+- No keys: public APIs only.
 
-## Cómo funciona
+## How it works
 
-1. **Datos T+1.** Solo procesa velas diarias cerradas. Si hoy es 2026-12-08,
-   procesa hasta el cierre del 2026-12-07. Es el comportamiento honesto para una
-   estrategia diaria.
-2. **Rebalanceo mensual.** El primer día común con precios de los tres activos de
-   cada mes vuelve a 20/50/30.
-3. **Costos.** `turnover × equity × cost_bps / 1e4`, igual que el backtest.
-   Por defecto 10 bps.
-4. **Deriva.** Entre rebalanceos los pesos flotan con los precios; el `status`
-   muestra la deriva frente al objetivo.
-5. **Persistencia.** Todo va a `state/portfolio-paper.sqlite` (ignorado por Git).
+1. **T+1 data.** It only processes closed daily candles. If today is 2026-12-08,
+   it processes up to the 2026-12-07 close. This is the honest behavior for a
+   daily strategy.
+2. **Monthly rebalance.** The first common day with prices for all three assets of
+   each month goes back to 20/50/30.
+3. **Costs.** `turnover × equity × cost_bps / 1e4`, same as the backtest.
+   Default 10 bps.
+4. **Drift.** Between rebalances the weights float with prices; `status`
+   shows the drift against the target.
+5. **Persistence.** Everything goes to `state/portfolio-paper.sqlite` (ignored by Git).
 
-La primera ejecución hace *backfill* desde `start_date` (2018-01-01 por defecto),
-así que el bot arranca con un track record completo y luego sigue día a día.
+The first run does a *backfill* from `start_date` (2018-01-01 by default),
+so the bot starts with a full track record and then follows day by day.
 
-**Base elegida (2026-12-08): 20/50/30**, por máximo CAGR in-sample con DD ≤ -30 %.
-Se acepta OOS 8,3 % / 0,51, PBO ~0,5-0,6 y stress -40 %. Pesos fijos, paper only.
+**Chosen base (2026-12-08): 20/50/30**, for maximum in-sample CAGR with DD ≤ -30%.
+OOS 8.3% / 0.51, PBO ~0.5-0.6 and -40% stress are accepted. Fixed weights, paper only.
 
 ### Backfill vs forward
 
-- Si `created_at` es muy posterior a `start_date`, el estado es **backfill**: la
-  historia se simuló al crear la cuenta, no se vivió día a día.
-- Si `start_date` es la fecha de creación (o un día antes), el estado es
-  **forward**: track real desde ese cierre.
-- `status.mode` expone `"backfill"` o `"forward"`; `forward_days` cuenta los días
-  desde `created_at`.
-- El dashboard muestra el **backfill research 2018-2026** (`RESEARCH · BACKFILL`);
-  el forward $10k corre aparte y **no se muestra** en el dashboard.
-- **Estado actual:** forward limpio de **$10.000 desde 2026-12-07**. El backfill
-  2018-2026 se conserva localmente en
-  `state/portfolio-paper-backfill-2018-2026.sqlite` (ignorado por Git) y en los
-  docs/gráficos de research. Para reproducir el backfill, usa otro `db_path` y
-  `start_date = 2018-01-01`; no resetees el forward.
+- If `created_at` is much later than `start_date`, the state is **backfill**: the
+  history was simulated when the account was created, it was not lived day by day.
+- If `start_date` is the creation date (or a day earlier), the state is
+  **forward**: a real track from that close.
+- `status.mode` exposes `"backfill"` or `"forward"`; `forward_days` counts the days
+  since `created_at`.
+- The dashboard shows the **backfill research 2018-2026** (`RESEARCH · BACKFILL`);
+  the $10k forward runs separately and **is not shown** in the dashboard.
+- **Current state:** a clean forward of **$10,000 since 2026-12-07**. The 2018-2026 backfill
+  is kept locally in
+  `state/portfolio-paper-backfill-2018-2026.sqlite` (ignored by Git) and in the
+  research docs/charts. To reproduce the backfill, use another `db_path` and
+  `start_date = 2018-01-01`; do not reset the forward.
 
-## Arranque rápido
+## Quick start
 
 ```bash
-make paper-init      # crea la cuenta (10.000 USD por defecto)
-make paper-run       # procesa el último cierre disponible
-make paper-status    # equity, DD, pesos, deriva, próximo rebalanceo
+make paper-init      # creates the account (10,000 USD by default)
+make paper-run       # processes the latest available close
+make paper-status    # equity, DD, weights, drift, next rebalance
 ```
 
-Salida típica:
+Typical output:
 
 ```text
 portfolio-20-50-30  ·  paper portfolio
@@ -74,26 +74,26 @@ last rebalance  2026-12-07
 next rebalance  2027-01-01
 ```
 
-## Comandos
+## Commands
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `make paper-init` | Crea la cuenta con `start_date` y `initial_cash` del config |
-| `make paper-run` | Procesa los cierres nuevos (idempotente) |
-| `make paper-loop` | Igual, pero en bucle cada hora (foreground) |
-| `make paper-status` | Snapshot legible; sale con código 1 si está stale |
-| `make paper-reset` | Borra el estado y recrea la cuenta |
+| `make paper-init` | Creates the account with `start_date` and `initial_cash` from the config |
+| `make paper-run` | Processes the new closes (idempotent) |
+| `make paper-loop` | Same, but in a loop every hour (foreground) |
+| `make paper-status` | Readable snapshot; exits with code 1 if stale |
+| `make paper-reset` | Deletes the state and recreates the account |
 
-Directo en el contenedor:
+Directly in the container:
 
 ```bash
 docker compose run --rm research -m quantlab.cli.paper_portfolio status --json
 docker compose run --rm research -m quantlab.cli.paper_portfolio run --as-of 2026-12-08
 ```
 
-`--as-of` permite simular "como si hoy fuera" una fecha, útil para pruebas.
+`--as-of` lets you simulate a date "as if today were" that date, useful for testing.
 
-## Configuración
+## Configuration
 
 `config/portfolio-paper.json`:
 
@@ -109,20 +109,20 @@ docker compose run --rm research -m quantlab.cli.paper_portfolio run --as-of 202
 }
 ```
 
-Para empezar de cero **hoy** en vez de hacer backfill:
+To start from scratch **today** instead of doing a backfill:
 
 ```bash
-make paper-reset                      # vuelve a 2018
-# o edita start_date y ejecuta:
+make paper-reset                      # goes back to 2018
+# or edit start_date and run:
 make paper-reset
 make paper-run
 ```
 
-Cambiar pesos: edita `weights`, `make paper-reset`, `make paper-run`.
+Changing weights: edit `weights`, `make paper-reset`, `make paper-run`.
 
-## Dejarlo corriendo solo
+## Leaving it running on its own
 
-Con `systemd` (recomendado), usando los archivos de `ops/systemd/`:
+With `systemd` (recommended), using the files in `ops/systemd/`:
 
 ```bash
 sudo cp ops/systemd/quant-portfolio-paper.* /etc/systemd/system/
@@ -132,12 +132,12 @@ systemctl list-timers | grep quant-portfolio
 journalctl -u quant-portfolio-paper -f
 ```
 
-El timer ejecuta `make paper-run` cada hora; como es idempotente, solo procesa
-días nuevos. También puedes usar `nohup make paper-loop &` si no usas systemd.
+The timer runs `make paper-run` every hour; since it is idempotent, it only processes
+new days. You can also use `nohup make paper-loop &` if you do not use systemd.
 
-## Salud y estado
+## Health and status
 
-- `state/portfolio-paper.heartbeat.json` se escribe en cada ejecución:
+- `state/portfolio-paper.heartbeat.json` is written on every run:
 
 ```json
 {
@@ -150,9 +150,9 @@ días nuevos. También puedes usar `nohup make paper-loop &` si no usas systemd.
 }
 ```
 
-- `make paper-status` devuelve **código 1** si `stale_days > max_stale_days`.
-  Eso permite usarlo en un cron/watchdog sin parsear texto.
-- La base SQLite contiene `account`, `positions`, `history`, `trades` y `meta`.
+- `make paper-status` returns **code 1** if `stale_days > max_stale_days`.
+  That lets you use it in a cron/watchdog without parsing text.
+- The SQLite database contains `account`, `positions`, `history`, `trades` and `meta`.
 
 ## Dashboard
 
@@ -160,43 +160,42 @@ días nuevos. También puedes usar `nohup make paper-loop &` si no usas systemd.
 make dashboard
 ```
 
-Genera `docs/dashboard.html` (autocontenido, sin CDN) con equity, drawdown,
-asignación actual vs objetivo, retornos mensuales, últimos trades y la validación
-research. El dashboard muestra el **backfill research 2018-2026**; el forward
-$10k corre aparte y no se muestra. También deja `docs/index.html` como redirect
-para GitHub Pages y `docs/dashboard_data.json` con los mismos números.
-Los resúmenes de research (`docs/data/*.json`) están versionados para que el
-dashboard funcione también en un clon limpio.
+Generates `docs/dashboard.html` (self-contained, no CDN) with equity, drawdown,
+current vs target allocation, monthly returns, latest trades and the research
+validation. The dashboard shows the **backfill research 2018-2026**; the $10k forward
+runs separately and is not shown. It also leaves `docs/index.html` as a redirect
+for GitHub Pages and `docs/dashboard_data.json` with the same numbers.
+The research summaries (`docs/data/*.json`) are versioned so that the
+dashboard also works in a clean clone.
 
-## Limitaciones
+## Limitations
 
-- **Es una simulación**, no un broker. No hay órdenes, fills ni slippage real.
-- **Datos T+1** y sin intradía: una cartera diaria no necesita ticks.
-- **Sin calendario de festivos**: el "primer día hábil" es una aproximación de
-  lunes a viernes; si el mercado está cerrado, el rebalanceo ocurre al siguiente
-  día con datos.
-- **Sin impuestos** ni retenciones.
-- **Sin leverage** y sin short.
-- El track record del backfill puede diferir ligeramente del backtest por el
-  lag T+1 y por el momento exacto del rebalanceo.
-- No es asesoría financiera.
+- **It is a simulation**, not a broker. There are no orders, fills or real slippage.
+- **T+1 data** and no intraday: a daily portfolio does not need ticks.
+- **No holiday calendar**: "first business day" is a Monday-to-Friday approximation;
+  if the market is closed, the rebalance happens on the next day with data.
+- **No taxes** or withholdings.
+- **No leverage** and no short.
+- The backfill track record may differ slightly from the backtest because of the
+  T+1 lag and the exact timing of the rebalance.
+- This is not financial advice.
 
-## Relación con los resultados
+## Relationship to the results
 
-El bot reproduce el backtest de `docs/PORTFOLIO_RESULTS.md`:
+The bot reproduces the backtest in `docs/PORTFOLIO_RESULTS.md`:
 
-| Métrica | Backtest | Backfill research | Forward $10k |
+| Metric | Backtest | Backfill research | Forward $10k |
 |---|---:|---:|---:|
-| CAGR | 17,0 % | 17,2 % | n/a (1 cierre) |
-| Max DD | -29,8 % | -29,7 % | 0,0 % |
-| Sharpe | 0,93 | ≈0,93 | n/a |
-| Equity | — | 41.307 | 9.990 |
+| CAGR | 17.0% | 17.2% | n/a (1 close) |
+| Max DD | -29.8% | -29.7% | 0.0% |
+| Sharpe | 0.93 | ≈0.93 | n/a |
+| Equity | — | 41,307 | 9,990 |
 
-El backfill valida la implementación (T+1, precios de Yahoo, rebalanceo). El
-forward no se compara todavía: lleva un cierre. No mezcles ambos.
+The backfill validates the implementation (T+1, Yahoo prices, rebalancing). The
+forward is not compared yet: it has one close. Do not mix the two.
 
-## Siguiente paso
+## Next step
 
-- Comparar el paper bot contra el backtest mes a mes.
-- Alertas si el heartbeat queda stale o si la deriva supera un umbral.
-- Opcional: vista Streamlit sobre `history` si se necesita filtrado interactivo.
+- Compare the paper bot against the backtest month by month.
+- Alerts if the heartbeat goes stale or if the drift exceeds a threshold.
+- Optional: a Streamlit view over `history` if interactive filtering is needed.

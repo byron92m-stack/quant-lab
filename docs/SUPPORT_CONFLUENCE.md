@@ -1,15 +1,15 @@
-# Confluencia de niveles BTC (hasta 100k)
+# BTC level confluence (up to 100k)
 
-Fecha: 2026-12-06. Precio: **43.078,71**. ATR(14) diario: **3.887,63**.
-Volume Profile aproximado desde OHLCV 1h: ventana 3 años para zonas ≥35k,
-5 años para <35k. Swings: mínimos/máximos locales de 41 días.
+Date: 2026-12-06. Price: **43.078,71**. Daily ATR(14): **3.887,63**.
+Approximate Volume Profile from 1h OHLCV: 3-year window for zones ≥35k,
+5 years for <35k. Swings: local lows/highs over 41 days.
 
-- `Tipo`: soporte (debajo), pivot (contiene el precio) o resistencia (arriba).
-- `ATR dist`: distancia absoluta al centro / ATR.
-- `Vol`: % del volumen total de la ventana.
-- `Conf`: volumen ≥1 % + swing + nivel redondo + ≤4 ATR (0–4, no probabilidad).
+- `Type`: support (below), pivot (contains the price) or resistance (above).
+- `ATR dist`: absolute distance to the center / ATR.
+- `Vol`: % of the total volume in the window.
+- `Conf`: volume ≥1 % + swing + round level + ≤4 ATR (0–4, not a probability).
 
-| Zona | Tipo | Centro | Dist. | ATR | Swings | Últ. swing | Vol | Ventana | Conf |
+| Zone | Type | Center | Dist. | ATR | Swings | Last swing | Vol | Window | Conf |
 |---|---|---:|---:|---:|---:|---|---:|---|---:|
 | 95-100k | resistance | 97,500 | +126.33 % | 14.00 | 1 | 2026-01-14 | 7.27 % | 3y | 2 |
 | 90-95k | resistance | 92,500 | +114.72 % | 12.71 | 1 | 2025-12-09 | 6.95 % | 3y | 2 |
@@ -41,25 +41,25 @@ Volume Profile aproximado desde OHLCV 1h: ventana 3 años para zonas ≥35k,
 | 19-20k | support | 19,500 | -54.73 % | 6.07 | 1 | 2023-03-10 | 20.23 % | 5y | 2 |
 | 15-16k | support | 15,500 | -64.02 % | 7.09 | 1 | 2022-11-21 | 2.75 % | 5y | 2 |
 
-## Lectura
+## Read
 
-- **40–42k** es el primer soporte (0,53 ATR); **42–45k** es el pivot actual.
-- **45–47k** es la primera resistencia (0,78 ATR); **47–50k** y **50–53k**
-  tienen swing highs y volumen moderado.
-- **59–68k** concentra el mayor volumen de 3 años (POC ~63,5k): es la gran
-  zona de oferta. **68–72k** añade swings y nivel redondo; es la resistencia
-  mayor antes de 72–75k.
-- **75–100k** tiene volumen, pero está a 8–14 ATR: no es un nivel operativo
-  cercano, es contexto de ciclo.
-- Debajo de 40k: 39–40k y 38–39k tienen poco volumen; 36–39k es “aire”;
-  los nodos fuertes están en **34–34,5k**, **29–30k** y **28–29k**.
-- Con ATR ~3.900, 45–47k está a menos de 1 ATR y 59–62k a ~4,5 ATR. Usa
-  zonas, no precios exactos.
+- **40–42k** is the first support (0,53 ATR); **42–45k** is the current pivot.
+- **45–47k** is the first resistance (0,78 ATR); **47–50k** and **50–53k**
+  have swing highs and moderate volume.
+- **59–68k** concentrates the largest 3-year volume (POC ~63,5k): it is the big
+  supply zone. **68–72k** adds swings and a round level; it is the
+  largest resistance before 72–75k.
+- **75–100k** has volume, but is 8–14 ATR away: it is not a nearby actionable level,
+  it is cycle context.
+- Below 40k: 39–40k and 38–39k have little volume; 36–39k is "air";
+  the strong nodes are at **34–34,5k**, **29–30k** and **28–29k**.
+- With ATR ~3.900, 45–47k is less than 1 ATR away and 59–62k is ~4,5 ATR. Use
+  zones, not exact prices.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make support-confluence
 ```
 
-Salida: `research/out/support_confluence.csv`.
+Output: `research/out/support_confluence.csv`.

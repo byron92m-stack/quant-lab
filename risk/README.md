@@ -1,54 +1,54 @@
-# Riesgo
+# Risk
 
-Reglas iniciales del laboratorio:
+Initial lab rules:
 
-- Una sola posición en BTC/USDT.
-- Spot, sin apalancamiento, long/flat.
-- Stoploss catastrófico en la estrategia; la salida principal es la señal.
-- Sizing por volatilidad implementado en `SmaVolTargetStrategy`: target 7.5 % anual
-  al entrar, cap 1x, sin rebalanceo diario.
-- Max drawdown tolerado: 15-20 %. Paper VT7.5: train -15.7 %, holdout -7.4 %,
-  Freqtrade wallet 15.27 %. VT10 histórico: 18.38 % wallet.
-- Sin live hasta completar 3-6 meses de paper y el checklist de `docs/RUNBOOK.md`.
+- A single position in BTC/USDT.
+- Spot, no leverage, long/flat.
+- Catastrophic stoploss in the strategy; the main exit is the signal.
+- Volatility sizing implemented in `SmaVolTargetStrategy`: 7.5 % annual target
+  on entry, cap 1x, no daily rebalancing.
+- Tolerated max drawdown: 15-20 %. Paper VT7.5: train -15.7 %, holdout -7.4 %,
+  Freqtrade wallet 15.27 %. Historical VT10: 18.38 % wallet.
+- No live until 3-6 months of paper are completed and the `docs/RUNBOOK.md` checklist is done.
 
-## Protecciones activas
+## Active protections
 
-Están definidas en `SmaVolTargetStrategy` y se cargan al arrancar:
+They are defined in `SmaVolTargetStrategy` and loaded at startup:
 
-- `DailyLossGuard`: bloquea nuevas entradas hasta el siguiente día UTC si la pérdida
-  realizada del día supera el 3 % del balance inicial.
-- `MaxDrawdown`: bloquea nuevas entradas durante 30 días si el drawdown de equity
-  supera el 20 % en una ventana de 365 días.
-- `StoplossGuard`: bloquea nuevas entradas durante 30 días tras 3 stoplosses en 365 días.
+- `DailyLossGuard`: blocks new entries until the next UTC day if the day's realized
+  loss exceeds 3 % of the initial balance.
+- `MaxDrawdown`: blocks new entries for 30 days if the equity drawdown exceeds
+  20 % in a 365-day window.
+- `StoplossGuard`: blocks new entries for 30 days after 3 stoplosses in 365 days.
 
-Las protecciones bloquean entradas; **no liquidan posiciones abiertas**. En el backtest
-2017-2026 no se activaron, así que no cambian las métricas.
+The protections block entries; **they do not liquidate open positions**. In the 2017-2026 backtest
+they did not trigger, so they do not change the metrics.
 
-## Watchdog y kill switch duro
+## Watchdog and hard kill switch
 
-`ops/watchdog.py` corre cada 5 minutos vía systemd y revisa:
+`ops/watchdog.py` runs every 5 minutes via systemd and checks:
 
-- contenedor `quant-freqtrade` activo;
-- heartbeat reciente (< 5 min) y estado `RUNNING`;
-- `data_through` del bot (antigüedad <= 3 días);
-- API local de Freqtrade accesible con auth (para flatten);
-- equity, drawdown y pérdida realizada diaria desde la DB;
-- errores en la última hora.
+- container `quant-freqtrade` active;
+- recent heartbeat (< 5 min) and status `RUNNING`;
+- bot's `data_through` (age <= 3 days);
+- Freqtrade local API accessible with auth (for flatten);
+- equity, drawdown and daily realized loss from the DB;
+- errors in the last hour.
 
-Si el proceso está colgado, el contenedor está caído o no hay heartbeat, reinicia
-(máximo una vez cada 30 minutos, con gracia de 5 minutos desde el arranque).
+If the process is hung, the container is down or there is no heartbeat, it restarts
+(at most once every 30 minutes, with a 5-minute grace period from startup).
 
-Kill switch duro: si `data_through` supera 3 días, la pérdida realizada diaria supera
-3 % o el drawdown supera 20 %, escribe `state/killed`, intenta flatten vía API local
-(`POST /forceexit`, timeout 45 s), detiene el contenedor y **no** lo reinicia. Si el
-flatten falla, igual detiene y alerta. Para reanudar:
+Hard kill switch: if `data_through` exceeds 3 days, the daily realized loss exceeds
+3 % or the drawdown exceeds 20 %, it writes `state/killed`, attempts to flatten via the local API
+(`POST /forceexit`, 45 s timeout), stops the container and does **not** restart it. If the
+flatten fails, it still stops and alerts. To resume:
 
 ```bash
 make resume
 ```
 
-Pendiente para live:
+Pending for live:
 
-- probar el flatten con una posición real en paper;
-- reconciliación automática de posiciones;
-- probar Telegram/webhook con credenciales reales.
+- test the flatten with a real position in paper;
+- automatic position reconciliation;
+- test Telegram/webhook with real credentials.

@@ -1,15 +1,15 @@
-# EMA dirección + RSI momento (fallido)
+# EMA direction + RSI momentum (failed)
 
-Fecha: 2026-11-18. Datos: BTC/USDT 1d, 10 bps/lado.
-Métricas desde 2018-03-05 (warmup EMA200) → 2026-11-18.
+Date: 2026-11-18. Data: BTC/USDT 1d, 10 bps/side.
+Metrics from 2018-03-05 (EMA200 warmup) → 2026-11-18.
 Train: ≤ 2024-12-31. Holdout: 2025-01-01 → 2026-11-18.
-5 configuraciones (1 control + 4 variantes). 39 trials. t-hurdle 3.22.
+5 configurations (1 control + 4 variants). 39 trials. t-hurdle 3.22.
 
-Regla: entrada si EMA rápida > EMA lenta y RSI(14) > umbral; salida si se
-pierde la EMA o RSI < umbral de salida. Sizing vol target 7.5 % al entrar,
-máximo 1x. Sin rebalanceo diario.
+Rule: entry if fast EMA > slow EMA and RSI(14) > threshold; exit if
+the EMA is lost or RSI < exit threshold. Sizing vol target 7.5 % on entry,
+max 1x. No daily rebalancing.
 
-| Estrategia | Train Sharpe | Train DD | Holdout Sharpe | Holdout DD | Trades holdout | t | Veredicto |
+| Strategy | Train Sharpe | Train DD | Holdout Sharpe | Holdout DD | Holdout trades | t | Verdict |
 |---|---:|---:|---:|---:|---:|---:|---|
 | SMA50_VT7.5 (control) | 1.141 | -15.2 % | **0.461** | -7.4 % | 23 | 2.98 | weak |
 | EMA20/50 + RSI50 | 1.175 | -14.3 % | -0.641 | -7.7 % | 19 | 3.07 | weak |
@@ -17,24 +17,24 @@ máximo 1x. Sin rebalanceo diario.
 | EMA20/50 + RSI55 | 1.228 | -12.4 % | -0.708 | -7.3 % | 14 | 3.21 | weak |
 | EMA20/50 + RSI45 | 1.131 | -13.3 % | -0.745 | -10.2 % | 20 | 2.96 | weak |
 
-PBO familia: **0.786**. Ninguna configuración pasa el train gate; el holdout no
-se usa para seleccionar.
+PBO family: **0.786**. No configuration passes the train gate; the holdout is not
+used for selection.
 
-## Lectura
+## Read
 
-- Las variantes EMA/RSI bajan el drawdown de train, pero **pierden en holdout**.
-- RSI como momentum no aporta: agrega whipsaw y salidas peores. La dirección
-  EMA ya contiene la información de tendencia; el RSI no mejora el timing.
-- La de mejor Sharpe de train (`EMA20/50 + RSI55`) falla en holdout: overfit clásico.
-- El control SMA50/VT7.5 sigue siendo el mejor holdout (0.461), aunque también
-  queda “weak” con el hurdle más estricto de 39 trials.
-- **No se promueve ninguna variante. Paper VT7.5 sin cambios.**
+- The EMA/RSI variants lower the train drawdown, but **lose in holdout**.
+- RSI as momentum adds nothing: it adds whipsaw and worse exits. The EMA
+  direction already contains the trend information; RSI does not improve the timing.
+- The best train Sharpe (`EMA20/50 + RSI55`) fails in holdout: classic overfit.
+- The SMA50/VT7.5 control remains the best holdout (0.461), although it also
+  ends up "weak" with the stricter 39-trial hurdle.
+- **No variant is promoted. Paper VT7.5 unchanged.**
 
-## Reproducir
+## Reproduce
 
 ```bash
 make validate-ema-rsi
 ```
 
-Salidas: `research/out/validation_ema_rsi_summary.csv` y
+Outputs: `research/out/validation_ema_rsi_summary.csv` and
 `validation_ema_rsi_walkforward.csv`.

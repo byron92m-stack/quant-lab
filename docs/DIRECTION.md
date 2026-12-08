@@ -1,19 +1,19 @@
-# Dirección con softmax (fallido)
+# Direction with softmax (failed)
 
-Fecha: 2026-11-18. Precio: 63.068. Datos: Binance 1d + Fear & Greed.
+Date: 2026-11-18. Price: 63.068. Data: Binance 1d + Fear & Greed.
 
-Se probaron dos formas de obtener probabilidades softmax:
+Two ways of obtaining softmax probabilities were tested:
 
-1. **Analog softmax**: vecinos históricos por distancia en features; pesos
-   `exp(-distancia/T)`; probabilidad por clase.
-2. **Logistic softmax**: regresión logística multinomial con las mismas features.
+1. **Analog softmax**: historical neighbors by distance in features; weights
+   `exp(-distance/T)`; probability by class.
+2. **Logistic softmax**: multinomial logistic regression with the same features.
 
-Clases: `down`, `flat`, `up`, con bandas por horizonte:
+Classes: `down`, `flat`, `up`, with bands by horizon:
 7d ±2 %, 30d ±5 %, 90d ±10 %, 180d ±15 %.
 
-## Probabilidades actuales (analog softmax)
+## Current probabilities (analog softmax)
 
-| Horizonte | Down | Flat | Up |
+| Horizon | Down | Flat | Up |
 |---|---:|---:|---:|
 | 7d | 30,8 % | 23,3 % | 45,9 % |
 | 30d | 31,4 % | 42,9 % | 25,7 % |
@@ -21,45 +21,45 @@ Clases: `down`, `flat`, `up`, con bandas por horizonte:
 | 180d | 61,0 % | 11,7 % | 27,3 % |
 
 Logistic softmax: 7d 38/30/32; 30d 37/39/24; 90d 52/25/24;
-180d 55/12/33. Las dos versiones discrepan, sobre todo a 90d.
+180d 55/12/33. The two versions disagree, especially at 90d.
 
-## Walk-forward 2020–2026 (logistic, 3 clases)
+## Walk-forward 2020–2026 (logistic, 3 classes)
 
-| Métrica | Modelo | Base rate |
+| Metric | Model | Base rate |
 |---|---:|---:|
 | Accuracy | 34,2 % | 34,9 % |
 | Log loss | 1,191 | 1,097 |
 | Brier | 0,706 | 0,666 |
 
-**No supera la base rate.** El modelo está sobreajustado y mal calibrado.
+**It does not beat the base rate.** The model is overfit and poorly calibrated.
 
-## Walk-forward binario (up/down, sin flat)
+## Binary walk-forward (up/down, no flat)
 
-| Horizonte | Accuracy | Majority | Log loss | Base log loss |
+| Horizon | Accuracy | Majority | Log loss | Base log loss |
 |---|---:|---:|---:|---:|
 | 7d | 48,6 % | 52,8 % | 0,758 | 0,695 |
 | 30d | 47,9 % | 53,9 % | 0,868 | 0,700 |
 | 90d | 44,7 % | 55,8 % | 1,196 | 0,744 |
 | 180d | 48,0 % | 56,2 % | 0,874 | 0,740 |
 
-Tampoco hay skill direccional. Softmax solo convierte scores en probabilidades;
-no crea información.
+There is no directional skill either. Softmax only turns scores into probabilities;
+it does not create information.
 
-## Lectura
+## Read
 
-- El 7d analógico inclina a rebote (up 45,9 %), pero la base histórica ya es
-  up 39,2 %; no es un edge fuerte.
-- El 180d analógico dice down 61 %, pero la muestra es chica, solapada y no
-  validada fuera de muestra.
-- La dirección sigue cerca de 50/50; con costos, peor.
-- **No usar estas probabilidades para operar ni para cambiar el paper.**
-- El sistema actual sigue flat hasta recuperar SMA50; ese filtro es más honesto
-  que una probabilidad direccional sobreajustada.
+- The 7d analogue leans toward a bounce (up 45,9 %), but the historical base rate is already
+  up 39,2 %; it is not a strong edge.
+- The 180d analogue says down 61 %, but the sample is small, overlapping and not
+  validated out-of-sample.
+- Direction remains close to 50/50; with costs, worse.
+- **Do not use these probabilities to trade or to change the paper.**
+- The current system remains flat until it recovers SMA50; that filter is more honest
+  than an overfit directional probability.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make direction
 ```
 
-Salida: `research/out/direction.json`.
+Output: `research/out/direction.json`.

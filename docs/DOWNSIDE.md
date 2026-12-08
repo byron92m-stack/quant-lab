@@ -1,79 +1,79 @@
-# Downside BTC — análisis condicional
+# BTC downside — conditional analysis
 
-Fecha: 2026-11-18 (cierre diario). Precio: **63.068 USD**.
-Datos: Binance BTC/USDT 1d hasta 2026-11-18. Fear & Greed hasta 2026-11-19.
+Date: 2026-11-18 (daily close). Price: **63.068 USD**.
+Data: Binance BTC/USDT 1d up to 2026-11-18. Fear & Greed up to 2026-11-19.
 
-No es una predicción. Es la distribución histórica de caídas desde estados
-similares. La muestra es chica y los días analógicos se solapan.
+It is not a prediction. It is the historical distribution of drawdowns from similar
+states. The sample is small and the analogue days overlap.
 
-## Estado actual
+## Current state
 
-- Precio: 63.068 USD.
+- Price: 63.068 USD.
 - ATH: 124.658 USD (2025-10-06); drawdown: **-49,4 %**.
 - Fear & Greed: **11 / Extreme Fear**.
 - RSI(14): **21,6**.
-- Volatilidad realizada 30d: **44,3 % anualizada**.
-- Precio bajo SMA50 (78.669) y SMA200 (72.777).
-- Soporte inmediato: **62.006** (mínimo 20d/60d).
-- Siguiente soporte: **57.800** (mínimo 200d).
-- Zona psicológica: **50.000**.
+- 30d realized volatility: **44,3 % annualized**.
+- Price below SMA50 (78.669) and SMA200 (72.777).
+- Immediate support: **62.006** (20d/60d low).
+- Next support: **57.800** (200d low).
+- Psychological zone: **50.000**.
 
-## Análogos históricos
+## Historical analogues
 
-Filtro: `F&G <= 20`, `close < SMA200`, `drawdown <= -30 %`, `RSI <= 35`.
-151 días, agrupados a 1 muestra cada 30 días = **18 clusters**.
-Para cada cluster se mide el peor drawdown intradía hacia adelante.
+Filter: `F&G <= 20`, `close < SMA200`, `drawdown <= -30 %`, `RSI <= 35`.
+151 days, grouped into 1 sample every 30 days = **18 clusters**.
+For each cluster, the worst forward intraday drawdown is measured.
 
-| Horizonte | n | DD mediana | DD p10 | Precio mediana | Precio p10 | P(DD > 30 %) |
+| Horizon | n | Median DD | DD p10 | Median price | Price p10 | P(DD > 30 %) |
 |---|---:|---:|---:|---:|---:|---:|
 | 7d | 17 | -8,0 % | -30,8 % | 58.044 | 43.674 | 11,8 % |
 | 30d | 17 | -11,5 % | -32,8 % | 55.838 | 42.353 | 17,6 % |
 | 90d | 17 | -21,7 % | -39,5 % | 49.413 | 38.153 | 29,4 % |
 | 180d | 16 | -42,1 % | -52,7 % | 36.509 | 29.831 | 75,0 % |
 
-Filtro más profundo (`DD <= -40 %`, `RSI <= 30`): 12 clusters.
+Deeper filter (`DD <= -40 %`, `RSI <= 30`): 12 clusters.
 
-| Horizonte | n | DD mediana | DD p10 | Precio mediana | Precio p10 |
+| Horizon | n | Median DD | DD p10 | Median price | Price p10 |
 |---|---:|---:|---:|---:|---:|
 | 7d | 11 | -11,2 % | -21,6 % | 55.988 | 49.424 |
 | 30d | 11 | -11,9 % | -21,6 % | 55.535 | 49.423 |
 | 90d | 11 | -20,2 % | -32,3 % | 50.330 | 42.707 |
 | 180d | 10 | -36,9 % | -51,8 % | 39.830 | 30.403 |
 
-## Bandas de volatilidad
+## Volatility bands
 
-Con vol 30d de 44,3 % anualizada:
+With 30d vol of 44,3 % annualized:
 
-| Horizonte | 1σ | 2σ | 3σ | p5 | p1 |
+| Horizon | 1σ | 2σ | 3σ | p5 | p1 |
 |---|---:|---:|---:|---:|---:|
 | 7d | 59.318 | 55.791 | 52.474 | 57.019 | 54.686 |
 | 30d | 55.552 | 48.931 | 43.100 | 51.187 | 46.946 |
 | 90d | 50.624 | 40.635 | 32.617 | 43.934 | 37.822 |
 | 180d | 46.218 | 33.870 | 24.821 | 37.823 | 30.603 |
 
-## Lectura
+## Read
 
-- **Corto plazo**: 62.006 y 57.800 son los primeros soportes. Si se pierden,
-  la zona 50.000–42.000 aparece en el tail de 30 días.
-- **3 meses**: la mediana analógica es ~49.400; el p10 ~38.200. La banda 2σ
-  de 90d está en ~40.600.
-- **6 meses**: la mediana analógica es ~36.500–39.800; el p10 ~30.000.
-  Es un escenario de bear profundo, no el caso base.
-- El mercado está oversold y en miedo extremo, pero eso no garantiza suelo:
-  en 7d la mediana fue -1,2 %, con p75 +5,4 % y p90 +15,3 % (rebotes posibles).
-- Históricamente los bears de BTC han llegado a -83,5 % (2018) y -77,1 % (2022)
-  desde ATH; el actual es -49,4 %. “Muy abajo” no es lo mismo que “suelo”.
-- La muestra es pequeña (17/16 clusters) y está condicionada por el régimen
-  actual; no incorpora macro, ETF flows ni liquidez.
+- **Short term**: 62.006 and 57.800 are the first supports. If they are lost,
+  the 50.000–42.000 zone appears in the 30-day tail.
+- **3 months**: the analogue median is ~49.400; p10 ~38.200. The 2σ band
+  for 90d is at ~40.600.
+- **6 months**: the analogue median is ~36.500–39.800; p10 ~30.000.
+  It is a deep bear scenario, not the base case.
+- The market is oversold and in extreme fear, but that does not guarantee a bottom:
+  at 7d the median was -1,2 %, with p75 +5,4 % and p90 +15,3 % (bounces possible).
+- Historically BTC bears have reached -83,5 % (2018) and -77,1 % (2022)
+  from ATH; the current one is -49,4 %. "Very low" is not the same as "bottom".
+- The sample is small (17/16 clusters) and is conditioned by the current
+  regime; it does not incorporate macro, ETF flows or liquidity.
 
-## Para arriba
+## For the upside
 
-Ver `docs/UPSIDE.md` para los rebotes condicionales con los mismos análogos.
+See `docs/UPSIDE.md` for conditional bounces with the same analogues.
 
-## Reproducir
+## Reproduce
 
 ```bash
 make downside
 ```
 
-Salida: `research/out/downside.json`.
+Output: `research/out/downside.json`.

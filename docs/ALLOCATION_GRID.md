@@ -1,23 +1,23 @@
 # Allocation grid — BTC / GLD / SPY (5 % steps)
 
-Periodo: 2018-01-02 → 2026-12-07 · rebalanceo mensual · 10 bps.
+Period: 2018-01-02 → 2026-12-07 · monthly rebalance · 10 bps.
 SPY = 100 − BTC − GLD. Holdout = 2025-2026.
 
-## 100 USD invertidos
+## 100 USD invested
 
-- **Full:** 100 USD el 2018-01-02 → valor final el 2026-12-07.
-- **OOS:** 100 USD el 2025-01-02 → valor final el 2026-12-07.
-- No es DCA: para 100 USD/mes ver `docs/DCA_TRIO.md`.
+- **Full:** 100 USD on 2018-01-02 → final value on 2026-12-07.
+- **OOS:** 100 USD on 2025-01-02 → final value on 2026-12-07.
+- This is not DCA: for 100 USD/month see `docs/DCA_TRIO.md`.
 
-## Mínimo DD alcanzable
+## Minimum achievable DD
 
 | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 0% | 50% | 50% | 13.3% | 0.98 | -20.5% | 1.02 | $304 | $136 |
 
-## Por presupuesto de DD (máximo CAGR)
+## By DD budget (maximum CAGR)
 
-| DD máx | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |
+| DD max | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | -25% | 10% | 35% | 55% | 15.5% | 0.99 | -25.0% | 0.74 | $362 | $124 |
 | -30% | 20% | 50% | 30% | 17.0% | 0.93 | -29.8% | 0.51 | $407 | $117 |
@@ -26,7 +26,7 @@ SPY = 100 − BTC − GLD. Holdout = 2025-2026.
 | -45% | 35% | 30% | 35% | 18.8% | 0.79 | -42.4% | 0.12 | $466 | $100 |
 | -50% | 45% | 30% | 25% | 19.4% | 0.72 | -49.6% | -0.06 | $486 | $92 |
 
-## Mejor Sharpe para cada peso de BTC
+## Best Sharpe for each BTC weight
 
 | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -52,7 +52,7 @@ SPY = 100 − BTC − GLD. Holdout = 2025-2026.
 | 95% | 5% | 0% | 15.1% | 0.54 | -79.0% | -0.56 | $352 | $54 |
 | 100% | 0% | 0% | 14.0% | 0.53 | -81.0% | -0.60 | $323 | $51 |
 
-## Mejor Sharpe OOS para cada peso de BTC
+## Best OOS Sharpe for each BTC weight
 
 | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -78,7 +78,7 @@ SPY = 100 − BTC − GLD. Holdout = 2025-2026.
 | 95% | 5% | 0% | 15.1% | 0.54 | -79.0% | -0.56 | $352 | $54 |
 | 100% | 0% | 0% | 14.0% | 0.53 | -81.0% | -0.60 | $323 | $51 |
 
-## Mapa de calor
+## Heatmap
 
 ![Max drawdown](img/grid_dd.png)
 
@@ -86,7 +86,7 @@ SPY = 100 − BTC − GLD. Holdout = 2025-2026.
 
 ![Sharpe OOS](img/grid_holdout.png)
 
-## Tabla completa (231 carteras)
+## Full table (231 portfolios)
 
 | BTC | GLD | SPY | CAGR | Vol | Sharpe | Max DD | Calmar | Hold CAGR | Hold Sharpe | Hold DD | 100 → | 100 OOS → |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

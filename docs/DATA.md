@@ -1,65 +1,65 @@
-# Datos — track Freqtrade
+# Data — Freqtrade track
 
-> **Alcance:** datos OHLCV del bot cripto (Freqtrade). Para el ETL directo de
-> research (Binance/Yahoo/FRED → Parquet + manifests), ver `docs/DATA_PIPELINE.md`.
+> **Scope:** OHLCV data for the crypto bot (Freqtrade). For the direct research
+> ETL (Binance/Yahoo/FRED → Parquet + manifests), see `docs/DATA_PIPELINE.md`.
 
-## Fuente
+## Source
 
-Binance spot vía Freqtrade (`download-data`). Datos públicos; no requieren claves.
+Binance spot via Freqtrade (`download-data`). Public data; no keys required.
 
-## Cobertura local
+## Local coverage
 
-| Timeframe | Filas | Desde | Hasta | Archivo |
+| Timeframe | Rows | From | To | File |
 |---|---:|---|---|---|
-| 1d | 3.375 | 2017-08-17 | 2026-11-12 | `BTC_USDT-1d.feather` |
-| 4h | 20.237 | 2017-08-17 04:00 | 2026-11-13 12:00 | `BTC_USDT-4h.feather` |
-| 5m | 301.741 | 2024-01-01 | 2026-11-13 | `BTC_USDT-5m.feather` |
+| 1d | 3,375 | 2017-08-17 | 2026-11-12 | `BTC_USDT-1d.feather` |
+| 4h | 20,237 | 2017-08-17 04:00 | 2026-11-13 12:00 | `BTC_USDT-4h.feather` |
+| 5m | 301,741 | 2024-01-01 | 2026-11-13 | `BTC_USDT-5m.feather` |
 
-Ruta: `user_data/data/binance/`. Formato feather. El directorio está ignorado por git.
+Path: `user_data/data/binance/`. Feather format. The directory is ignored by git.
 
-## Actualización
+## Update
 
 ```bash
 make download
 ```
 
-Descarga 1d y 4h desde 2017. El 5m se descargó aparte para probar las estrategias
-oficiales de aprendizaje.
+Downloads 1d and 4h from 2017. The 5m was downloaded separately to test the
+official learning strategies.
 
-## Periodo de backtest
+## Backtest period
 
-- Binance abrió en julio de 2017; BTC/USDT empieza el **2017-08-17**. No existe
-  data de Binance de 2016.
-- 1d/4h/1h: desde 2017-08-17. 5m: desde 2024-01-01.
-- Harness alineado: 2017-08-17 → 2026-10-08; train hasta 2024-12-31, holdout
+- Binance opened in July 2017; BTC/USDT starts on **2017-08-17**. There is no
+  Binance data from 2016.
+- 1d/4h/1h: from 2017-08-17. 5m: from 2024-01-01.
+- Aligned harness: 2017-08-17 → 2026-10-08; train until 2024-12-31, holdout
   2025-01-01 → 2026-10-08.
-- Freqtrade VT7.5: 2017-10-16 → 2026-11-12 (60 velas de warmup sobre 1d).
-- DCA activo/pasivo full: 2017-08-17 → 2026-11-12; las pruebas “recientes” de
-  grid/DCA usaron 2024-2026.
-- Donchian entry-sized: métricas desde 2017-10-16 → 2026-11-12.
-- Filtros de régimen: métricas desde 2018-03-05 (warmup SMA200) → 2026-11-12.
-- Para empezar en 2016 habría que usar Bitstamp/Bitfinex/Coinbase y empalmar con
-  Binance, documentando el cambio de venue. No es Binance puro.
+- Freqtrade VT7.5: 2017-10-16 → 2026-11-12 (60 warmup candles on 1d).
+- Full active/passive DCA: 2017-08-17 → 2026-11-12; the "recent" grid/DCA
+  tests used 2024-2026.
+- Donchian entry-sized: metrics from 2017-10-16 → 2026-11-12.
+- Regime filters: metrics from 2018-03-05 (SMA200 warmup) → 2026-11-12.
+- To start in 2016 you would have to use Bitstamp/Bitfinex/Coinbase and splice with
+  Binance, documenting the venue change. It would not be pure Binance.
 
-## Datos externos on-chain
+## External on-chain data
 
-`data/external/obm_capa3/` contiene las 23 series diarias de la auditoría OBM:
+`data/external/obm_capa3/` contains the 23 daily series of the OBM audit:
 
-- Fuente: `<obm>/capa3`, commit `3efb1e0`
-- Cobertura: 2009-01-03 → 2026-10-08
-- Integridad: `SHA256SUMS`
-- Uso actual: `research/onchain.py` calcula CDD/fees/hashrate z30; no se usa en paper
-- Uso previsto: NUPL/MVRV Z requieren realized value, que no está en la copia audit-only
+- Source: `<obm>/capa3`, commit `3efb1e0`
+- Coverage: 2009-01-03 → 2026-10-08
+- Integrity: `SHA256SUMS`
+- Current use: `research/onchain.py` computes CDD/fees/hashrate z30; not used in paper
+- Intended use: NUPL/MVRV Z require realized value, which is not in the audit-only copy
 
-## Calidad
+## Quality
 
-- El watchdog revisa `data_through` del bot (<= 3 días) y, como fallback, Binance.
-- El 4h tiene 8 gaps > 1.5x (max 32 h); el 1d y el 5m no tienen gaps.
-- No hay todavía un chequeo automático de gaps/duplicados en los archivos locales.
-- Los datos no se editan a mano.
+- The watchdog checks the bot's `data_through` (<= 3 days) and, as a fallback, Binance.
+- The 4h has 8 gaps > 1.5x (max 32 h); the 1d and 5m have no gaps.
+- There is not yet an automatic gap/duplicate check in the local files.
+- Data is not edited by hand.
 
 ## Fear & Greed
 
-`data/external/fear_greed.csv` contiene el índice diario Fear & Greed de
-alternative.me (2018-02-01 → 2026-11-19). Se usa solo en research
-(`research/downside.py`); no entra en paper trading.
+`data/external/fear_greed.csv` contains the daily Fear & Greed index from
+alternative.me (2018-02-01 → 2026-11-19). It is used only in research
+(`research/downside.py`); it does not enter paper trading.
