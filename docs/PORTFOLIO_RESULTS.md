@@ -113,6 +113,10 @@ El 50 % es un techo de retorno, no de riesgo.
 
 Tabla completa en pasos de 5 % y heatmaps: [ALLOCATION_GRID.md](ALLOCATION_GRID.md).
 
+**100 USD invertidos al inicio (2018-01-02):** 20/50/30 → **$407**; 5/50/45 → $332;
+0/50/50 → $304; 100 % BTC → $323. En 2025-26, 100 USD → **$117 / $131 / $136 / $51**.
+Todo rebalanceado mensualmente, 10 bps.
+
 ## 5. DCA 100 USD/mes durante 10 años
 
 ![DCA](img/dca.png)

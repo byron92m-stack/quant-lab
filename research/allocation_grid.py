@@ -44,6 +44,10 @@ def num(value, digits=2):
     return f"{value:.{digits}f}"
 
 
+def money(value):
+    return f"${value:,.0f}"
+
+
 def build_rows(prices, cost_bps):
     cut = pd.Timestamp(TRAIN_END)
     rows = []
@@ -65,6 +69,8 @@ def build_rows(prices, cost_bps):
                 "hold_cagr": hold["cagr"],
                 "hold_sharpe": hold["sharpe"],
                 "hold_dd": hold["max_dd"],
+                "final_100": 100.0 * full["final"],
+                "hold_final_100": 100.0 * hold["final"],
             }
         )
     return pd.DataFrame(rows)
@@ -72,15 +78,16 @@ def build_rows(prices, cost_bps):
 
 def table(rows):
     head = (
-        "| BTC | GLD | SPY | CAGR | Vol | Sharpe | Max DD | Calmar | Hold CAGR | Hold Sharpe | Hold DD |\n"
-        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n"
+        "| BTC | GLD | SPY | CAGR | Vol | Sharpe | Max DD | Calmar | Hold CAGR | Hold Sharpe | Hold DD | 100 → | 100 OOS → |\n"
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n"
     )
     body = []
     for _, r in rows.iterrows():
         body.append(
             f"| {r.btc*100:.0f}% | {r.gld*100:.0f}% | {r.spy*100:.0f}% | "
             f"{pct(r.cagr)} | {pct(r.vol)} | {num(r.sharpe)} | {pct(r.max_dd)} | "
-            f"{num(r.calmar)} | {pct(r.hold_cagr)} | {num(r.hold_sharpe)} | {pct(r.hold_dd)} |"
+            f"{num(r.calmar)} | {pct(r.hold_cagr)} | {num(r.hold_sharpe)} | {pct(r.hold_dd)} | "
+            f"{money(r.final_100)} | {money(r.hold_final_100)} |"
         )
     return head + "\n".join(body)
 
@@ -171,6 +178,8 @@ def main():
                 "sharpe": row.sharpe,
                 "max_dd": row.max_dd,
                 "hold_sharpe": row.hold_sharpe,
+                "final_100": row.final_100,
+                "hold_final_100": row.hold_final_100,
             }
             for limit, row in best_by_dd
         ]
@@ -183,48 +192,58 @@ def main():
         f"Periodo: {prices.index.min().date()} → {prices.index.max().date()} · rebalanceo mensual · {args.cost_bps:.0f} bps.",
         "SPY = 100 − BTC − GLD. Holdout = 2025-2026.",
         "",
+        "## 100 USD invertidos",
+        "",
+        "- **Full:** 100 USD el 2018-01-02 → valor final el 2026-12-07.",
+        "- **OOS:** 100 USD el 2025-01-02 → valor final el 2026-12-07.",
+        "- No es DCA: para 100 USD/mes ver `docs/DCA_TRIO.md`.",
+        "",
         "## Mínimo DD alcanzable",
         "",
-        "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe |",
-        "|---:|---:|---:|---:|---:|---:|---:|",
+        "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
         f"| {min_dd_row.btc*100:.0f}% | {min_dd_row.gld*100:.0f}% | {min_dd_row.spy*100:.0f}% | "
-        f"{pct(min_dd_row.cagr)} | {num(min_dd_row.sharpe)} | {pct(min_dd_row.max_dd)} | {num(min_dd_row.hold_sharpe)} |",
+        f"{pct(min_dd_row.cagr)} | {num(min_dd_row.sharpe)} | {pct(min_dd_row.max_dd)} | "
+        f"{num(min_dd_row.hold_sharpe)} | {money(min_dd_row.final_100)} | {money(min_dd_row.hold_final_100)} |",
         "",
         "## Por presupuesto de DD (máximo CAGR)",
         "",
-        "| DD máx | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe |",
-        "|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| DD máx | BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for _, r in best_by_dd_df.iterrows():
         lines.append(
             f"| {pct(r.dd_limit,0)} | {r.btc*100:.0f}% | {r.gld*100:.0f}% | {r.spy*100:.0f}% | "
-            f"{pct(r.cagr)} | {num(r.sharpe)} | {pct(r.max_dd)} | {num(r.hold_sharpe)} |"
+            f"{pct(r.cagr)} | {num(r.sharpe)} | {pct(r.max_dd)} | {num(r.hold_sharpe)} | "
+            f"{money(r.final_100)} | {money(r.hold_final_100)} |"
         )
 
     lines += [
         "",
         "## Mejor Sharpe para cada peso de BTC",
         "",
-        "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe |",
-        "|---:|---:|---:|---:|---:|---:|---:|",
+        "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for _, r in best_by_btc.iterrows():
         lines.append(
             f"| {r.btc*100:.0f}% | {r.gld*100:.0f}% | {r.spy*100:.0f}% | "
-            f"{pct(r.cagr)} | {num(r.sharpe)} | {pct(r.max_dd)} | {num(r.hold_sharpe)} |"
+            f"{pct(r.cagr)} | {num(r.sharpe)} | {pct(r.max_dd)} | {num(r.hold_sharpe)} | "
+            f"{money(r.final_100)} | {money(r.hold_final_100)} |"
         )
 
     lines += [
         "",
         "## Mejor Sharpe OOS para cada peso de BTC",
         "",
-        "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe |",
-        "|---:|---:|---:|---:|---:|---:|---:|",
+        "| BTC | GLD | SPY | CAGR | Sharpe | Max DD | Holdout Sharpe | 100 → | 100 OOS → |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for _, r in best_by_holdout.iterrows():
         lines.append(
             f"| {r.btc*100:.0f}% | {r.gld*100:.0f}% | {r.spy*100:.0f}% | "
-            f"{pct(r.cagr)} | {num(r.sharpe)} | {pct(r.max_dd)} | {num(r.hold_sharpe)} |"
+            f"{pct(r.cagr)} | {num(r.sharpe)} | {pct(r.max_dd)} | {num(r.hold_sharpe)} | "
+            f"{money(r.final_100)} | {money(r.hold_final_100)} |"
         )
 
     lines += [

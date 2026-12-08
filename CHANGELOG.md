@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.22 — 100 USD por cartera
+- `ALLOCATION_GRID.md`: columnas de valor final de 100 USD full y OOS.
+- Resumen en `PORTFOLIO_RESULTS.md`.
+
 ## v0.1.21 — Malla de asignación 5 %
 - `docs/ALLOCATION_GRID.md`: 231 carteras BTC/GLD/SPY en pasos de 5 %.
 - Tablas por DD, por peso de BTC y por Sharpe OOS; heatmaps de DD/Sharpe/OOS.
