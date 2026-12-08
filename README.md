@@ -98,6 +98,7 @@ ni se usan en paper.
 | `docs/DCA_PORTFOLIOS_10Y.md` | DCA 10 años BTC vs 60/40 vs risk budget |
 | `docs/BTC_ALLOCATION.md` | Peso óptimo de BTC en cartera |
 | `docs/BTC_PAIRS.md` | BTC vs oro, bonos, cash y SPY |
+| `docs/BTC_TRIO.md` | Trío BTC + oro + SPY |
 | `docs/STRATEGY.md` | Estrategia activa, baseline, protecciones y limitaciones |
 | `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
 | `docs/DATA.md` | Fuentes, cobertura y datos externos |

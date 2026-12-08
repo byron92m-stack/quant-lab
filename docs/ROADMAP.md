@@ -60,6 +60,7 @@
 - DCA 10y: risk budget + AAPL 10 % XIRR 8,2 %/DD -15,2 %, mejor que 60/40 5,0 %/-18,9 %; BTC 32,1 %/-79,4 % (`docs/DCA_PORTFOLIOS_10Y.md`).
 - Peso BTC: máximo Sharpe full con 5 % BTC + risk budget ex-BTC; holdout favorece 0 %; >20 % empeora DD/Sharpe (`docs/BTC_ALLOCATION.md`).
 - Pares: BTC+GLD/SPY 10–20 % bajan DD a ~-34 %; BTC+TLT falla; BTC+SHY protege pero rinde 1,9 % (`docs/BTC_PAIRS.md`).
+- Trío BTC+GLD+SPY: 10 % BTC / 50 GLD / 40 SPY → 15,4 % CAGR, DD -23,5 %, Sharpe 1,02, holdout 0,76 (`docs/BTC_TRIO.md`).
 - Probabilidades por nivel: 2R antes de stop; muestras 2-7, sin edge robusto (`docs/LEVEL_PROBABILITIES.md`).
 - Monte Carlo 90d: BTC p5 26k/p95 82k; VT7.5 DD p5 -11,5 % vs BTC -49,9 % (`docs/MONTECARLO.md`).
 - Monte Carlo condicionado bear_highvol: BTC p5 32,8k/mediana 48,9k; VT7.5 flat, DD ~-0,7 % (`docs/MONTECARLO_REGIME.md`).
