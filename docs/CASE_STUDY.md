@@ -1,5 +1,9 @@
 # Case study — BTC quant research lab
 
+> **Alcance:** este documento cubre el track de estrategia BTC/Freqtrade. Para la
+> cartera multi-activo y el resultado principal, ver `docs/EXECUTIVE_SUMMARY.md` y
+> `docs/PORTFOLIO_RESULTS.md`.
+
 ## Problema
 
 ¿Existe un edge robusto en BTC spot 1d con reglas simples, después de costos, para

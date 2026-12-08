@@ -1,23 +1,46 @@
 # Data pipeline — directo, sin OpenBB
 
-Fecha: 2026-12-08. Fuentes directas, sin OpenBB.
+Hay **dos tracks de datos**:
+
+- **Research / portfolio:** ETL directo (Binance + Yahoo + FRED) → Parquet + manifests.
+- **Bot cripto:** Freqtrade `download-data` → feather (ver `docs/DATA.md`).
+
+Este documento cubre el track de research. No se usa OpenBB como dependencia principal.
+
+## Flujo
+
+```mermaid
+flowchart LR
+    B[Binance API] --> E[quantlab.data.ingest]
+    Y[Yahoo Finance] --> E
+    F[FRED CSV] --> E
+    E --> RAW[data/raw/*.parquet]
+    E --> PROC[data/processed/*.parquet]
+    E --> MAN[data/catalog/manifests/*.json]
+    RAW --> AUD[auditoría / checksum]
+    PROC --> BT[backtest de cartera]
+    PROC --> RES[research: pares, trío, DCA]
+    PROC --> PB[paper portfolio bot]
+```
 
 ## Fuentes
 
-| Activo | Fuente | Frecuencia | Periodo |
-|---|---|---|---|
-| BTC/USDT | Binance API | 1d | 2017-08 → hoy |
-| ETH/USDT | Binance API | 1d | 2017-08 → hoy |
-| GLD | Yahoo Finance chart API | 1d | 2004 → hoy |
-| SPY | Yahoo Finance | 1d | 1993 → hoy |
-| TLT | Yahoo Finance | 1d | 2002 → hoy |
-| SHY | Yahoo Finance | 1d | 2002 → hoy |
-| DFII10 | FRED CSV | diario | 2003 → hoy |
-| BAMLH0A0HYM2 | FRED CSV | diario/semanal | 1996 → hoy |
-| DTWEXBGS | FRED CSV | diario | 2006 → hoy |
-| WALCL | FRED CSV | semanal | 2002 → hoy |
+| Activo | Fuente | Frecuencia | Periodo | Rol |
+|---|---|---|---|---|
+| BTCUSDT | Binance API | 1d | 2017-08 → hoy | retorno / cola |
+| ETHUSDT | Binance API | 1d | 2017-08 → hoy | research |
+| GLD | Yahoo Finance | 1d | 2004 → hoy | diversificador real |
+| SPY | Yahoo Finance | 1d | 1993 → hoy | beta equity |
+| TLT | Yahoo Finance | 1d | 2002 → hoy | control / comparación |
+| SHY | Yahoo Finance | 1d | 2002 → hoy | cash / colchón |
+| AAPL | Yahoo Finance | 1d | 1980 → hoy | satélite single-stock |
+| DFII10 | FRED CSV | diaria | 2003 → hoy | real yield |
+| BAMLH0A0HYM2 | FRED CSV | diaria/semanal | 1996 → hoy | HY OAS |
+| DTWEXBGS | FRED CSV | diaria | 2006 → hoy | dólar amplio |
+| WALCL | FRED CSV | semanal | 2002 → hoy | balance Fed |
 
 Periodo de research: **2018-01-01 → hoy**. Train ≤2024-12-31; holdout 2025-2026.
+DCA usa 2016-12 → 2026-12 (Yahoo BTC-USD, GLD, SPY).
 
 ## Almacenamiento
 
@@ -34,10 +57,10 @@ data/
     └── manifests/*.json
 ```
 
-- Parquet para columnas y compresión.
-- Manifests con fuente, fecha, filas, rango y checksum.
+- **Parquet** para columnas y compresión.
+- **Manifests** con fuente, fecha, filas, rango y checksum.
 - `data/raw`, `processed` y `catalog` están gitignored.
-- No hay DuckDB todavía; se puede añadir después. Parquet + pandas es suficiente para este volumen.
+- No hay DuckDB; Parquet + pandas es suficiente para este volumen.
 
 ## ETL
 
@@ -59,6 +82,10 @@ docker compose run --rm research -m quantlab.data.ingest --source yahoo
 docker compose run --rm research -m quantlab.data.ingest --source fred
 ```
 
+`make ingest-data` es un **full refresh**, no incremental: reescribe el panel desde
+el inicio configurado. Es simple y reproducible; para producción se añadiría un
+modo incremental con `start = last_date + 1`.
+
 ## Esquema
 
 `prices_daily.parquet`:
@@ -73,11 +100,25 @@ date, open, high, low, close, adj_close, volume, asset, source
 date, value, series
 ```
 
-## Caveats
+## Calidad y supuestos
 
-- Yahoo puede cambiar el formato o limitar; validar y cachear.
-- `adj_close` de ETFs incluye splits/dividendos; el de Binance es igual a close.
-- FRED entrega el dato revisado, no el vintage point-in-time. Para macro crítica
-  se necesita ALFRED o una fuente vintage.
-- BTC 24/7 vs ETFs con feriados: alinear en el portfolio, no forward-fill para trading.
-- Sin OpenBB como dependencia principal; se puede añadir como adapter opcional.
+- Fechas normalizadas a día UTC.
+- ETFs usan `adj_close` (splits/dividendos); BTC usa `close`.
+- Portfolio alinea por **fechas comunes** (inner join); sin forward-fill para trading.
+- BTC cotiza 24/7; ETFs tienen feriados y horarios distintos.
+- FRED entrega el dato **revisado**, no el vintage point-in-time. Para macro crítica
+  haría falta ALFRED o una fuente vintage.
+- Yahoo puede cambiar formato o limitar; el ETL valida y cachea.
+- Los datos no se editan a mano.
+
+## Limitaciones
+
+- Sin chequeo automático de gaps/duplicados en todos los archivos locales (hay
+  validaciones puntuales y manifests).
+- Sin order book ni datos intradía para el portfolio; es una estrategia diaria.
+- Sin costos de financiación ni impuestos.
+
+## Track Freqtrade
+
+El bot cripto usa otra ruta (`user_data/data/binance/*.feather`) y otro comando
+(`make download`). Detalle en `docs/DATA.md`.

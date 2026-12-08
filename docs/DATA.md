@@ -1,4 +1,7 @@
-# Datos
+# Datos — track Freqtrade
+
+> **Alcance:** datos OHLCV del bot cripto (Freqtrade). Para el ETL directo de
+> research (Binance/Yahoo/FRED → Parquet + manifests), ver `docs/DATA_PIPELINE.md`.
 
 ## Fuente
 

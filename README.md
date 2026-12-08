@@ -22,17 +22,22 @@ Queda en `https://<usuario>.github.io/<repo>/`.
 
 ## Cómo leer este repo (2 minutos)
 
-**Vista rápida:** [dashboard](docs/dashboard.html) · [resultados](docs/PORTFOLIO_RESULTS.md).
+**Vista rápida:** [dashboard](docs/dashboard.html) · [resumen ejecutivo](docs/EXECUTIVE_SUMMARY.md) · [resultados](docs/PORTFOLIO_RESULTS.md).
 
-1. **[docs/PORTFOLIO_RESULTS.md](docs/PORTFOLIO_RESULTS.md)** — resultado principal:
-   cartera 20/50/30, gráficos, DCA y validación en una página.
-2. **[docs/TRIO_VALIDATION.md](docs/TRIO_VALIDATION.md)** — walk-forward, bootstrap
+1. **[docs/EXECUTIVE_SUMMARY.md](docs/EXECUTIVE_SUMMARY.md)** — problema, qué construí,
+   resultado y límites en una página.
+2. **[docs/PORTFOLIO_RESULTS.md](docs/PORTFOLIO_RESULTS.md)** — resultados con gráficos,
+   DCA y validación.
+3. **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)** — método, métricas y protocolo de
+   validación.
+4. **[docs/TRIO_VALIDATION.md](docs/TRIO_VALIDATION.md)** — walk-forward, bootstrap
    y sensibilidad.
-3. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)** — resumen del proyecto.
-4. **[docs/STRATEGY.md](docs/STRATEGY.md)** y **[docs/RUNBOOK.md](docs/RUNBOOK.md)** —
-   estrategia en paper y operación.
 5. **[docs/PAPER_PORTFOLIO.md](docs/PAPER_PORTFOLIO.md)** — el bot paper que ejecuta
    la cartera día a día (SQLite, heartbeat, systemd).
+6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** y
+   **[docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)** — arquitectura y ETL.
+7. **[docs/CASE_STUDY.md](docs/CASE_STUDY.md)**, **[docs/STRATEGY.md](docs/STRATEGY.md)**
+   y **[docs/RUNBOOK.md](docs/RUNBOOK.md)** — track del bot cripto y operación.
 
 ### Resultado destacado
 
@@ -130,11 +135,13 @@ ni se usan en paper.
 
 | Documento | Contenido |
 |---|---|
+| `docs/EXECUTIVE_SUMMARY.md` | **Resumen ejecutivo para empleadores** |
 | `docs/PORTFOLIO_RESULTS.md` | **Resultado principal en una página (con gráficos)** |
+| `docs/METHODOLOGY.md` | **Método, métricas y validación** |
 | `docs/PAPER_PORTFOLIO.md` | **Bot paper de cartera 20/50/30** |
 | `docs/dashboard.html` | Dashboard HTML autocontenido |
-| `docs/ARCHITECTURE.md` | Capas y frontera con `obm` |
-| `docs/CASE_STUDY.md` | Resumen de una página para portfolio |
+| `docs/ARCHITECTURE.md` | Dos tracks y flujo de datos |
+| `docs/CASE_STUDY.md` | Case study del track BTC/Freqtrade |
 | `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
 | `docs/PORTFOLIO_TEST.md` | Backtest multi-activo |
 | `docs/DCA_10Y.md` | DCA mensual BTC 10 años |

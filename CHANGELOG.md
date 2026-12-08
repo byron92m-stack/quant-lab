@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.18 — Documentación para empleadores
+- `EXECUTIVE_SUMMARY.md`: problema, resultado, límites y dónde mirar.
+- `METHODOLOGY.md`: universo, construcción, métricas y protocolo de validación.
+- `ARCHITECTURE.md`: dos tracks (research/portfolio y bot cripto) con diagrama.
+- `DATA_PIPELINE.md`: AAPL, flujo ETL y calidad de datos.
+
 ## v0.1.17 — Dashboard presentable
 - Dashboard HTML autocontenido (`docs/dashboard.html`) desde el paper bot:
   equity, drawdown, asignación, retornos mensuales, trades y validación.
