@@ -55,6 +55,7 @@
 - Confluencia de niveles 40-100k: 40-42k soporte, 45-47k resistencia, 59-68k oferta, 68-72k resistencia mayor; 36-39k volumen fino (`docs/SUPPORT_CONFLUENCE.md`).
 - Niveles de 0 al máximo: tabla completa con volumen, swings y ATR (`docs/ALL_LEVELS.md`).
 - Temporalidades 4h/1h: no mejoran holdout; 1h Sharpe 0,07; no promover (`docs/TIMEFRAME_TEST.md`).
+- Cartera BTC+GLD+SHY: equal weight DD -39 % vs BTC -81 %; inverse vol DD -24 % pero retorno 1,1 %; sin ganador claro (`docs/PORTFOLIO_TEST.md`).
 - Probabilidades por nivel: 2R antes de stop; muestras 2-7, sin edge robusto (`docs/LEVEL_PROBABILITIES.md`).
 - Monte Carlo 90d: BTC p5 26k/p95 82k; VT7.5 DD p5 -11,5 % vs BTC -49,9 % (`docs/MONTECARLO.md`).
 - Monte Carlo condicionado bear_highvol: BTC p5 32,8k/mediana 48,9k; VT7.5 flat, DD ~-0,7 % (`docs/MONTECARLO_REGIME.md`).

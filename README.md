@@ -93,6 +93,7 @@ ni se usan en paper.
 | `docs/ARCHITECTURE.md` | Capas y frontera con `obm` |
 | `docs/CASE_STUDY.md` | Resumen de una página para portfolio |
 | `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
+| `docs/PORTFOLIO_TEST.md` | Backtest BTC + GLD + SHY |
 | `docs/STRATEGY.md` | Estrategia activa, baseline, protecciones y limitaciones |
 | `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
 | `docs/DATA.md` | Fuentes, cobertura y datos externos |
