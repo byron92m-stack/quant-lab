@@ -96,6 +96,7 @@ ni se usan en paper.
 | `docs/STRATEGY.md` | Estrategia activa, baseline, protecciones y limitaciones |
 | `research/README.md` | Baselines, costos, walk-forward, DSR/PBO |
 | `docs/DATA.md` | Fuentes, cobertura y datos externos |
+| `docs/DATA_PIPELINE.md` | ETL directo Binance/Yahoo/FRED |
 | `docs/DECISIONS.md` | Decisiones y su razón |
 | `docs/ROADMAP.md` | Alertas, dashboard y operación pendiente |
 | `docs/DCA_TEST.md` | Benchmark DCA vs lump sum |

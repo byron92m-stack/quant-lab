@@ -41,8 +41,11 @@ services:
     user: "1000:1000"
     working_dir: /freqtrade
     entrypoint: ["python"]
+    environment:
+      PYTHONPATH: /freqtrade/src:/freqtrade/research
     volumes:
       - ./user_data:/freqtrade/user_data
       - ./research:/freqtrade/research
-      - ./data:/freqtrade/data:ro
+      - ./src:/freqtrade/src:ro
+      - ./data:/freqtrade/data
       - ./tests:/freqtrade/tests:ro
