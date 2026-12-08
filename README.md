@@ -96,6 +96,7 @@ ni se usan en paper.
 | `docs/PORTFOLIO_TEST.md` | Backtest multi-activo |
 | `docs/DCA_10Y.md` | DCA mensual BTC 10 años |
 | `docs/DCA_PORTFOLIOS_10Y.md` | DCA 10 años BTC vs 60/40 vs risk budget |
+| `docs/DCA_TRIO.md` | DCA 10 años 20/50/30 vs BTC/oro/SPY |
 | `docs/BTC_ALLOCATION.md` | Peso óptimo de BTC en cartera |
 | `docs/BTC_PAIRS.md` | BTC vs oro, bonos, cash y SPY |
 | `docs/BTC_TRIO.md` | Trío BTC + oro + SPY |
