@@ -1,10 +1,28 @@
 # Quant BTC Lab
 
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Demo only](https://img.shields.io/badge/trading-demo--only-76b900)
+
 Laboratorio de investigación sistemática para BTC/USDT, construido sobre Freqtrade.
 Alcance: spot, 1d, long/flat, una posición, sin apalancamiento. El objetivo no es
 “un bot que gana”, sino **construir, validar y descartar estrategias sin autoengaño**.
 
+## Dashboard
+
+[![Dashboard del paper portfolio](docs/img/dashboard_preview.png)](docs/dashboard.html)
+
+HTML autocontenido generado desde el paper bot: equity, drawdown, asignación,
+retornos mensuales, trades y validación. Se abre directo en
+[`docs/dashboard.html`](docs/dashboard.html) (o [`docs/index.html`](docs/index.html)
+para GitHub Pages). Captura completa: [`docs/img/dashboard.png`](docs/img/dashboard.png).
+
+Para publicarlo: **Settings → Pages → Deploy from a branch → `main` / `/docs`**.
+Queda en `https://<usuario>.github.io/<repo>/`.
+
 ## Cómo leer este repo (2 minutos)
+
+**Vista rápida:** [dashboard](docs/dashboard.html) · [resultados](docs/PORTFOLIO_RESULTS.md).
 
 1. **[docs/PORTFOLIO_RESULTS.md](docs/PORTFOLIO_RESULTS.md)** — resultado principal:
    cartera 20/50/30, gráficos, DCA y validación en una página.
@@ -114,6 +132,7 @@ ni se usan en paper.
 |---|---|
 | `docs/PORTFOLIO_RESULTS.md` | **Resultado principal en una página (con gráficos)** |
 | `docs/PAPER_PORTFOLIO.md` | **Bot paper de cartera 20/50/30** |
+| `docs/dashboard.html` | Dashboard HTML autocontenido |
 | `docs/ARCHITECTURE.md` | Capas y frontera con `obm` |
 | `docs/CASE_STUDY.md` | Resumen de una página para portfolio |
 | `docs/TIMEFRAME_TEST.md` | Prueba 1d/4h/1h |
@@ -166,6 +185,8 @@ ni se usan en paper.
 
 ## Arranque rápido
 
+`make help` lista los comandos principales.
+
 ```bash
 make download
 make backtest
@@ -197,6 +218,7 @@ rebalanceo mensual, costos, estado SQLite y heartbeat. Sin claves ni ejecución 
 make paper-init
 make paper-run
 make paper-status
+make dashboard     # regenera docs/dashboard.html
 ```
 
 Detalle, configuración y timer de systemd: `docs/PAPER_PORTFOLIO.md`.

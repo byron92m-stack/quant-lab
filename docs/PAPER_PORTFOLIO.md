@@ -135,6 +135,17 @@ días nuevos. También puedes usar `nohup make paper-loop &` si no usas systemd.
   Eso permite usarlo en un cron/watchdog sin parsear texto.
 - La base SQLite contiene `account`, `positions`, `history`, `trades` y `meta`.
 
+## Dashboard
+
+```bash
+make dashboard
+```
+
+Genera `docs/dashboard.html` (autocontenido, sin CDN) con equity, drawdown,
+asignación actual vs objetivo, retornos mensuales, últimos trades y la validación
+research. También deja `docs/index.html` como redirect para GitHub Pages y
+`docs/dashboard_data.json` con los mismos números.
+
 ## Limitaciones
 
 - **Es una simulación**, no un broker. No hay órdenes, fills ni slippage real.
@@ -163,6 +174,6 @@ rebalanceo. Es una validación de implementación, no una promesa de retorno.
 
 ## Siguiente paso
 
-- Añadir una vista/dashboard (Streamlit o HTML estático) sobre `history`.
 - Comparar el paper bot contra el backtest mes a mes.
 - Alertas si el heartbeat queda stale o si la deriva supera un umbral.
+- Opcional: vista Streamlit sobre `history` si se necesita filtrado interactivo.

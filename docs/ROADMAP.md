@@ -64,6 +64,7 @@
 - Validación 20/50/30: 17,0 %/-29,8 % full pero 8,3 % holdout; bootstrap ~50 % de romper -30 % y ~20 % de -40 %; reselección anual no mejora (`docs/TRIO_VALIDATION.md`).
 - DCA 10y 20/50/30: 12.100 → 34.003, XIRR 19,7 %, DD cuenta -24,4 %; BTC 66.523/32,1 %/-79,4 %; trío gana a oro y SPY en retorno y DD (`docs/DCA_TRIO.md`).
 - Paper portfolio bot 20/50/30: motor diario en SQLite, rebalanceo mensual, heartbeat y timer systemd; reproduce el backtest (17,2 % CAGR, -29,7 % DD) (`docs/PAPER_PORTFOLIO.md`).
+- Dashboard HTML autocontenido sobre el paper bot (equity, drawdown, heatmap, trades, validación); listo para GitHub Pages desde `/docs` (`docs/dashboard.html`).
 - Probabilidades por nivel: 2R antes de stop; muestras 2-7, sin edge robusto (`docs/LEVEL_PROBABILITIES.md`).
 - Monte Carlo 90d: BTC p5 26k/p95 82k; VT7.5 DD p5 -11,5 % vs BTC -49,9 % (`docs/MONTECARLO.md`).
 - Monte Carlo condicionado bear_highvol: BTC p5 32,8k/mediana 48,9k; VT7.5 flat, DD ~-0,7 % (`docs/MONTECARLO_REGIME.md`).

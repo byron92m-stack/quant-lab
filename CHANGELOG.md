@@ -1,0 +1,26 @@
+# Changelog
+
+## v0.1.17 — Dashboard presentable
+- Dashboard HTML autocontenido (`docs/dashboard.html`) desde el paper bot:
+  equity, drawdown, asignación, retornos mensuales, trades y validación.
+- Preview para README y redirect `docs/index.html` para GitHub Pages.
+- `make dashboard`, badges y enlaces de presentación.
+
+## v0.1.16 — Paper portfolio bot
+- Motor de cartera 20/50/30 en SQLite con rebalanceo mensual, costos y deriva.
+- CLI `init / run / status / reset`, heartbeat y timer systemd.
+- Tests de rebalanceo, costos e idempotencia.
+
+## v0.1.15 — Presentación
+- Página `docs/PORTFOLIO_RESULTS.md` con gráficos de equity, frontera, DCA y validación.
+- `LICENSE` MIT y CI que compila y corre los tests en la imagen fijada.
+
+## v0.1.10–v0.1.14 — Research de cartera
+- Pares BTC vs GLD, TLT, SHY, SPY y DXY; retornos reales y "papel mojado".
+- Trío BTC + GLD + SPY, frontera completa y validación walk-forward/bootstrap.
+- DCA 10 años 20/50/30 vs BTC/oro/SPY.
+
+## v0.1.0–v0.1.9 — Base
+- ETL directo Binance/Yahoo/FRED a Parquet + manifests.
+- Backtest multi-activo, risk budget, vol target, macro overlay y satélite AAPL.
+- DCA BTC 10 años y análisis del peso óptimo de BTC.
