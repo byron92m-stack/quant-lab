@@ -99,6 +99,17 @@ def load_source():
 
 
 def metrics_from_equity(equity, initial):
+    if len(equity) < 2:
+        return {
+            "cagr": None,
+            "vol": None,
+            "sharpe": None,
+            "max_dd": 0.0,
+            "calmar": None,
+            "total_return": float(equity.iloc[-1] / initial - 1) if len(equity) else 0.0,
+            "days": 0,
+            "drawdown": pd.Series([0.0], index=equity.index if len(equity) else [pd.Timestamp.today().normalize()]),
+        }
     returns = equity.pct_change().dropna()
     days = max((equity.index[-1] - equity.index[0]).days, 1)
     cagr = (equity.iloc[-1] / equity.iloc[0]) ** (365.25 / days) - 1
@@ -119,6 +130,8 @@ def metrics_from_equity(equity, initial):
 
 
 def monthly_returns(equity):
+    if len(equity) < 2:
+        return pd.Series(dtype=float)
     month_end = equity.groupby([equity.index.year, equity.index.month]).last()
     previous = month_end.shift(1)
     returns = month_end / previous - 1
@@ -428,6 +441,7 @@ h1 span{color:var(--muted);font-weight:600;font-size:.52em;letter-spacing:.02em;
 h2{font-size:15px;margin:0;letter-spacing:.01em}
 .card-head span{font-size:11px;color:var(--muted)}
 .chart{position:relative}
+.chart-empty{min-height:260px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:24px;line-height:1.6}
 .chart-svg{width:100%;height:auto;display:block;overflow:visible}
 .gridline{stroke:#243229;stroke-width:1;stroke-dasharray:3 5}
 .axis{fill:#7f9487;font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -510,6 +524,8 @@ def build_html(source):
     status = source["status"]
     equity = source["equity"]
     initial = source["initial"]
+    if equity.empty:
+        equity = pd.Series([initial], index=[pd.Timestamp.today().normalize()])
     metrics = metrics_from_equity(equity, initial)
     drawdown = metrics["drawdown"]
     returns = monthly_returns(equity)
@@ -523,6 +539,20 @@ def build_html(source):
     eq_dates = [equity.index[i].strftime("%Y-%m-%d") for i in idx]
     dd_values = [float(drawdown.iloc[i]) for i in idx]
 
+    equity_note = (
+        "Forward track recién iniciado · se actualiza con cada cierre"
+        if len(equity) < 5
+        else "pasá el cursor para ver el detalle"
+    )
+    if len(equity) >= 5:
+        equity_svg = _line(eq_values, eq_dates, gid="eq", color="#76b900")
+        drawdown_svg = _line(dd_values, eq_dates, gid="dd", color="#ff5a5a", zero=True, kind="pct")
+    else:
+        equity_svg = (
+            f'<div class="chart-empty">Forward track iniciado el {status.get("start_date")} '
+            f'con {money(initial)}. La curva se llena con los próximos cierres diarios.</div>'
+        )
+        drawdown_svg = '<div class="chart-empty">Sin historial de drawdown todavía.</div>'
     eq_labels = [money(v, compact=False) for v in eq_values]
     dd_labels = [pct(v, 2) for v in dd_values]
     series_js = {
@@ -543,8 +573,9 @@ def build_html(source):
             )
             pill_label = "PAPER · BACKFILL"
         else:
-            source_label = f"Paper forward · desde {created}"
-            track_note = f"Forward track desde {created}."
+            forward_since = status.get("start_date") or created
+            source_label = f"Paper forward · desde {forward_since}"
+            track_note = f"Forward track desde {forward_since}."
             pill_label = "PAPER · FORWARD"
     else:
         source_label = "Backtest preview"
@@ -559,7 +590,11 @@ def build_html(source):
     kpis = "".join(
         [
             kpi_card("CAGR", pct(metrics["cagr"]), "desde el inicio", css_class(metrics["cagr"])),
-            kpi_card("Sharpe", f"{metrics['sharpe']:.2f}", "diario anualizado"),
+            kpi_card(
+                "Sharpe",
+                f"{metrics['sharpe']:.2f}" if metrics["sharpe"] is not None else "n/a",
+                "diario anualizado",
+            ),
             kpi_card("Max drawdown", pct(metrics["max_dd"]), "peor caída", "neg"),
             kpi_card("Volatilidad", pct(metrics["vol"], 1, False), "anualizada"),
             kpi_card("Calmar", f"{metrics['calmar']:.2f}" if metrics["calmar"] is not None else "n/a", "CAGR / |DD|"),
@@ -669,14 +704,14 @@ def build_html(source):
   <div class="grid kpis">{kpis}</div>
 
   <section class="section card">
-    <div class="card-head"><h2>Curva de equity</h2><span>pasá el cursor para ver el detalle</span></div>
-    <div class="chart" data-chart="equity">{_line(eq_values, eq_dates, gid='eq', color='#76b900')}<div class="tip" id="tip"></div></div>
+    <div class="card-head"><h2>Curva de equity</h2><span>{equity_note}</span></div>
+    <div class="chart" data-chart="equity">{equity_svg}<div class="tip" id="tip"></div></div>
   </section>
 
   <div class="two">
     <section class="card">
       <div class="card-head"><h2>Drawdown</h2><span>desde el máximo previo</span></div>
-      <div class="chart" data-chart="drawdown">{_line(dd_values, eq_dates, gid='dd', color='#ff5a5a', zero=True, kind='pct')}<div class="tip"></div></div>
+      <div class="chart" data-chart="drawdown">{drawdown_svg}<div class="tip"></div></div>
     </section>
     <section class="card">
       <div class="card-head"><h2>Asignación</h2><span>actual vs objetivo</span></div>
@@ -749,9 +784,10 @@ def main():
     )
     OUT_DATA.write_text(json.dumps(data, indent=2, default=str) + "\n")
     print(f"source: {source['source']}")
+    sharpe_text = f"{metrics['sharpe']:.2f}" if metrics["sharpe"] is not None else "n/a"
     print(
         f"equity {money(metrics['equity'] if 'equity' in metrics else source['status']['equity'])} | "
-        f"CAGR {pct(metrics['cagr'])} | Sharpe {metrics['sharpe']:.2f} | "
+        f"CAGR {pct(metrics['cagr'])} | Sharpe {sharpe_text} | "
         f"DD {pct(metrics['max_dd'])}"
     )
     print(f"-> {OUT_HTML}")

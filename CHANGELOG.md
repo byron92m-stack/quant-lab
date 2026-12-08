@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.24 — Forward limpio $10.000
+- Paper reiniciado como forward desde 2026-12-07 con $10.000.
+- Dashboard `PAPER · FORWARD`, estado vacío explícito y backfill preservado.
+- Docs actualizados; el backfill 2018-2026 queda como research.
+
 ## v0.1.23 — Decisión: 20/50/30 base paper
 - Registrada la elección y el riesgo aceptado (-30 % objetivo, -40 % stress).
 

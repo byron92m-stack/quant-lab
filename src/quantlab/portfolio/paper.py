@@ -406,7 +406,10 @@ class PaperPortfolio:
 
         created_at = account["created_at"]
         created_date = pd.Timestamp(created_at).date()
-        mode = "backfill" if created_date > pd.Timestamp(account["start_date"]).date() else "forward"
+        start_date = pd.Timestamp(account["start_date"]).date()
+        # A few days of lag (weekend/holiday) is still a forward start; only a
+        # material gap means the history was simulated as a backfill.
+        mode = "backfill" if (created_date - start_date).days > 7 else "forward"
         forward_days = max(0, (last_date - created_date).days) if last_date else 0
 
         return {

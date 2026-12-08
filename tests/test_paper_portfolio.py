@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -105,6 +106,19 @@ class PaperPortfolioTest(unittest.TestCase):
             self.assertIn("next_rebalance", status)
             self.assertAlmostEqual(sum(status["weights"].values()), 1.0, places=6)
             self.assertEqual(status["target"], DEFAULT_WEIGHTS)
+            self.assertEqual(status["mode"], "backfill")
+        finally:
+            portfolio.close()
+
+    def test_recent_start_is_forward(self):
+        portfolio = PaperPortfolio(
+            self.db.with_name("forward.sqlite"), DEFAULT_WEIGHTS, initial_cash=1000.0, cost_bps=0.0
+        )
+        portfolio.init(start_date=date.today().isoformat())
+        try:
+            status = portfolio.status()
+            self.assertEqual(status["mode"], "forward")
+            self.assertEqual(status["forward_days"], 0)
         finally:
             portfolio.close()
 

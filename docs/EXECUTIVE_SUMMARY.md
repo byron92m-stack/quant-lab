@@ -108,8 +108,8 @@ en `docs/ALLOCATION_GRID.md`.
 - El 17 % depende del inicio: con datos desde 2017-08, ~20,5 %.
 - El -30 % puede ser -40 % en una secuencia mala (bootstrap).
 - Sin impuestos, sin slippage real, sin order book.
-- El paper bot actual es un **backfill 2018-2026**; el forward track empieza en la
-  fecha de creación de la cuenta.
+- El dashboard live es un **forward limpio de $10.000 desde 2026-12-07**; el
+  backfill 2018-2026 queda como research.
 - No hay alpha direccional; es asignación de activos y gestión de riesgo.
 
 ## 7. Dónde mirar

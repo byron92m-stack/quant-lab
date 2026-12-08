@@ -236,10 +236,9 @@ docker compose logs -f freqtrade
 
 Simulador de cartera independiente de Freqtrade: precios públicos (Binance + Yahoo),
 rebalanceo mensual, costos, estado SQLite y heartbeat. Sin claves ni ejecución real.
-El `start_date` por defecto es 2018: la primera corrida es un **backfill** y el
-dashboard lo etiqueta como `PAPER · BACKFILL`. El forward track real empieza en la
-fecha de creación de la cuenta; para empezar hoy, usa `start_date = hoy` y
-`make paper-reset`.
+El dashboard live corre un **forward limpio de $10.000 desde 2026-12-07** y lo
+etiqueta como `PAPER · FORWARD`. El backfill 2018-2026 se conserva como research
+(local + docs); no se mezcla con el forward.
 
 ```bash
 make paper-init

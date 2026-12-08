@@ -157,8 +157,8 @@ bull de BTC de 2017: no extrapolar el 19,7 %.
 - La ventana es una elección: con datos desde 2017-08 el mismo código da ~20,5 %.
 - Sin impuestos, sin slippage real, sin order book.
 - No hay alpha direccional; es asignación de activos y gestión de riesgo.
-- El "paper bot" actual es un **backfill 2018-2026**; el track forward real empieza
-  en la fecha de creación de la cuenta (ver [PAPER_PORTFOLIO.md](PAPER_PORTFOLIO.md)).
+- El dashboard live es un **forward limpio de $10.000 desde 2026-12-07**; el
+  backfill 2018-2026 queda como research (ver [PAPER_PORTFOLIO.md](PAPER_PORTFOLIO.md)).
 
 ## 8. Reproducir
 

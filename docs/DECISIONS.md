@@ -30,6 +30,9 @@
 - Pesos fijos, rebalanceo mensual, **sin re-optimización anual**.
 - Paper only; revisión mensual. Si el DD supera -40 % o el forward no se sostiene,
   se revisa contra **10/50/40** (holdout 0,76) y **5/50/45** (holdout 0,89).
+- **2026-12-08:** el paper se reinicia como **forward limpio de $10.000 desde
+  2026-12-07**. El backfill 2018-2026 se conserva en
+  `state/portfolio-paper-backfill-2018-2026.sqlite` (local, ignorado).
 
 ## Estrategias oficiales
 

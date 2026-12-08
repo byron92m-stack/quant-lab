@@ -36,24 +36,26 @@ Se acepta OOS 8,3 % / 0,51, PBO ~0,5-0,6 y stress -40 %. Pesos fijos, paper only
 
 ### Backfill vs forward
 
-- Si `created_at` es posterior a `start_date`, el estado es **backfill**: la
-  historia 2018-2026 se simuló al crear la cuenta, no se vivió día a día.
-- Si `start_date` es la fecha de creación, el estado es **forward**: track real
-  desde ese día.
+- Si `created_at` es muy posterior a `start_date`, el estado es **backfill**: la
+  historia se simuló al crear la cuenta, no se vivió día a día.
+- Si `start_date` es la fecha de creación (o un día antes), el estado es
+  **forward**: track real desde ese cierre.
 - `status.mode` expone `"backfill"` o `"forward"`; `forward_days` cuenta los días
   desde `created_at`.
 - El dashboard lo etiqueta: `PAPER · BACKFILL` con "forward desde ..." o
   `PAPER · FORWARD`.
-- **El 17,2 % actual es un backfill**, no un track forward. Para empezar un
-  forward real: pon `start_date` en la fecha de hoy, `make paper-reset` y
-  `make paper-run`; el dashboard pasará a `PAPER · FORWARD`.
+- **Estado actual:** forward limpio de **$10.000 desde 2026-12-07**. El backfill
+  2018-2026 se conserva localmente en
+  `state/portfolio-paper-backfill-2018-2026.sqlite` (ignorado por Git) y en los
+  docs/gráficos de research. Para reproducir el backfill, usa otro `db_path` y
+  `start_date = 2018-01-01`; no resetees el forward.
 
 ## Arranque rápido
 
 ```bash
 make paper-init      # crea la cuenta (10.000 USD por defecto)
-make paper-run       # backfill + último cierre disponible
-make paper-status    # equity, CAGR, DD, pesos, deriva, próximo rebalanceo
+make paper-run       # procesa el último cierre disponible
+make paper-status    # equity, DD, pesos, deriva, próximo rebalanceo
 ```
 
 Salida típica:
@@ -61,14 +63,14 @@ Salida típica:
 ```text
 portfolio-20-50-30  ·  paper portfolio
 last date       2026-12-07  ·  stale 1d (max 5d)
-equity          41,307.23 USD  (+313.07% since inception)
+equity          9,990.00 USD  (-0.10% since inception)
 cash            0.00 USD
-CAGR            +17.23%
-max drawdown    -29.70%
-weights         BTCUSDT 16.3% | GLD 53.7% | SPY 30.0%
+CAGR            n/a
+max drawdown    +0.00%
+weights         BTCUSDT 20.0% | GLD 50.0% | SPY 30.0%
 target          BTCUSDT 20.0% | GLD 50.0% | SPY 30.0%
-drift           BTCUSDT -3.7% | GLD +3.7% | SPY +0.0%
-last rebalance  2026-12-01
+drift           BTCUSDT -0.0% | GLD +0.0% | SPY +0.0%
+last rebalance  2026-12-07
 next rebalance  2027-01-01
 ```
 
@@ -180,15 +182,15 @@ research. También deja `docs/index.html` como redirect para GitHub Pages y
 
 El bot reproduce el backtest de `docs/PORTFOLIO_RESULTS.md`:
 
-| Métrica | Backtest | Paper bot (backfill) |
-|---|---:|---:|
-| CAGR | 17,0 % | 17,2 % |
-| Max DD | -29,8 % | -29,7 % |
-| Sharpe | 0,93 | ≈0,93 |
+| Métrica | Backtest | Backfill research | Forward $10k |
+|---|---:|---:|---:|
+| CAGR | 17,0 % | 17,2 % | n/a (1 cierre) |
+| Max DD | -29,8 % | -29,7 % | 0,0 % |
+| Sharpe | 0,93 | ≈0,93 | n/a |
+| Equity | — | 41.307 | 9.990 |
 
-Diferencias esperadas: T+1, precios ajustados de Yahoo y el día exacto del
-rebalanceo. Es una validación de implementación, no una promesa de retorno.
-El track forward empieza en `created_at`; no lo mezcles con el backfill.
+El backfill valida la implementación (T+1, precios de Yahoo, rebalanceo). El
+forward no se compara todavía: lleva un cierre. No mezcles ambos.
 
 ## Siguiente paso
 
