@@ -134,9 +134,14 @@ nor used in paper.
 
 ## Structure
 
+The root has one folder per responsibility: `docs/` is writeups, `research/` is
+executable code, and the rest are data, operations, and tests.
+
 | Path | Contents |
 |---|---|
 | `src/quantlab/` | Library: data, portfolio, paper bot, CLI |
+| `tests/` | Unit tests |
+| `.github/workflows/` | CI: tests and research check |
 | `research/` | Executable research scripts (not duplicate docs) |
 | `docs/` | Writeups, dashboard, images, research summaries |
 | `docs/bot/` | Freqtrade bot docs |
@@ -148,6 +153,8 @@ nor used in paper.
 | `data/external/obm_capa3/` | On-chain series from the `obm` audit (read-only) |
 | `risk/` | Risk rules and documentation |
 | `ops/` | systemd service and operations |
+| `docker-compose.yml` | Freqtrade and research services |
+| `Makefile` | Reproducible commands |
 | `data/`, `state/` | Local data and paper state (ignored by Git) |
 
 ## Documentation
