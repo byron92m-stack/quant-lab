@@ -35,12 +35,12 @@ def name_of(combo):
     return "/".join(f"{combo[a]:.2f}" for a in ASSETS)
 
 
-def vector_stats(equity):
-    daily = equity.pct_change().dropna()
-    days = (equity.index[-1] - equity.index[0]).days
-    cagr = (equity.iloc[-1] / equity.iloc[0]) ** (365.25 / days) - 1
-    vol = daily.std() * np.sqrt(252)
-    sharpe = daily.mean() / daily.std() * np.sqrt(252)
+def returns_stats(ret):
+    equity = (1 + ret).cumprod()
+    days = (ret.index[-1] - ret.index[0]).days
+    cagr = equity.iloc[-1] ** (365.25 / days) - 1
+    vol = ret.std() * np.sqrt(252)
+    sharpe = ret.mean() / ret.std() * np.sqrt(252)
     dd = (equity / equity.cummax() - 1).min()
     return {"cagr": float(cagr), "sharpe": float(sharpe), "max_dd": float(dd), "vol": float(vol)}
 
@@ -66,7 +66,11 @@ def main():
     reb = {}
     for combo, name in zip(combos, names):
         eq = buy_hold_equity(prices, combo)
-        bh[name] = {"full": vector_stats(eq), "holdout": vector_stats(eq[eq.index > cut])}
+        bh_ret = eq.pct_change().dropna()
+        bh[name] = {
+            "full": returns_stats(bh_ret),
+            "holdout": returns_stats(bh_ret[bh_ret.index > cut]),
+        }
         ret = simulate(prices, combo, args.cost_bps)
         reb[name] = {
             "full": metrics(ret),

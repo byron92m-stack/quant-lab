@@ -165,6 +165,8 @@ asignación actual vs objetivo, retornos mensuales, últimos trades y la validac
 research. El dashboard muestra el **backfill research 2018-2026**; el forward
 $10k corre aparte y no se muestra. También deja `docs/index.html` como redirect
 para GitHub Pages y `docs/dashboard_data.json` con los mismos números.
+Los resúmenes de research (`docs/data/*.json`) están versionados para que el
+dashboard funcione también en un clon limpio.
 
 ## Limitaciones
 

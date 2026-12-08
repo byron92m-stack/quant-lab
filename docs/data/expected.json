@@ -1,0 +1,26 @@
+{
+  "window": {
+    "start": "2018-01-02",
+    "end": "2026-12-07"
+  },
+  "selected": {
+    "cagr": 0.17,
+    "sharpe": 0.93,
+    "max_dd": -0.298
+  },
+  "holdout": {
+    "cagr": 0.083,
+    "sharpe": 0.51
+  },
+  "attribution": {
+    "buy_hold_cagr": 0.129,
+    "premium_cagr": 0.042,
+    "cost_drag_cagr": 0.0009
+  },
+  "pbo": {
+    "min": 0.50,
+    "max": 0.60,
+    "rank": 81,
+    "n": 231
+  }
+}

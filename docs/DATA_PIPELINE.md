@@ -35,7 +35,7 @@ flowchart LR
 | SHY | Yahoo Finance | 1d | 2002 → hoy | cash / colchón |
 | AAPL | Yahoo Finance | 1d | 1980 → hoy | satélite single-stock |
 | DFII10 | FRED CSV | diaria | 2003 → hoy | real yield |
-| BAMLH0A0HYM2 | FRED CSV | diaria/semanal | 1996 → hoy | HY OAS |
+| BAMLH0A0HYM2 | FRED CSV | diaria/semanal | 2023-12 → hoy (serie original 1996; CSV público recortado) | HY OAS |
 | DTWEXBGS | FRED CSV | diaria | 2006 → hoy | dólar amplio |
 | WALCL | FRED CSV | semanal | 2002 → hoy | balance Fed |
 

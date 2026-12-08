@@ -100,6 +100,9 @@ Script: `research/attribution.py`, `make attribution`.
 - Train: **2018-01-02 → 2024-12-31**.
 - Holdout: **2025-01-01 → 2026-12-07**.
 - El holdout **no** se usa para elegir pesos ni hiperparámetros.
+- Convención OOS: se usan retornos con fecha **> 2024-12-31**; el primer retorno
+  es **2025-01-02** y no se excluye el día de borde. Buy & hold y cartera usan
+  la misma convención.
 
 ### 5.2 Walk-forward con reselección anual
 
@@ -153,8 +156,8 @@ políticas:
 
 | Política | Objetivo | Cartera | CAGR | Sharpe | DD | Holdout |
 |---|---|---|---:|---:|---:|---:|
-| Buy & hold | Max CAGR DD ≤ 30 % | 5/15/80 | 13,2 % | 0,80 | -29,3 % | 0,58 |
-| Buy & hold | Max Sharpe | 0/55/45 | 12,7 % | 0,94 | -21,7 % | 0,93 |
+| Buy & hold | Max CAGR DD ≤ 30 % | 5/15/80 | 13,2 % | 0,80 | -29,3 % | 0,60 |
+| Buy & hold | Max Sharpe | 0/55/45 | 12,7 % | 0,94 | -21,7 % | 0,94 |
 | Rebalanceado | Max CAGR DD ≤ 30 % | 20/50/30 | 17,0 % | 0,93 | -29,8 % | 0,51 |
 | Rebalanceado | Max Sharpe | 5/50/45 | 14,4 % | 1,02 | -20,8 % | 0,89 |
 | Rebalanceado | Max Sharpe sin BTC | 0/55/45 | 13,2 % | 0,98 | -20,8 % | 1,01 |

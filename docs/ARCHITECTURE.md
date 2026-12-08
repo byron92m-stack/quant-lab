@@ -108,6 +108,7 @@ Reglas:
 | Datos | `make verify-data` | Checksums de manifests |
 | Dashboard | `make dashboard` | HTML estático en `docs/` |
 | Tests | `make test` | Watchdog + research unittest |
+| Cierre research | `make check-research` | Attribution + PBO contra `docs/data/expected.json` |
 
 Systemd:
 

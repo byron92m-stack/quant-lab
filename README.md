@@ -211,6 +211,7 @@ ni se usan en paper.
 `make help` lista los comandos principales.
 
 ```bash
+cp .env.example .env   # local, ignorado por Git; necesario para docker compose
 make download
 make backtest
 make baselines
@@ -311,6 +312,9 @@ NUPL/MVRV Z requieren realized value, que no está en la copia audit-only.
 - Datos crudos, DBs, logs y backtests no se versionan.
 - `make test-watchdog` y `make test` validan piezas críticas.
 - `make charts` regenera `docs/img/` (instala matplotlib en el contenedor; el panel DCA usa Yahoo).
+- `make check-research` valida attribution + PBO contra `docs/data/expected.json`
+  (requiere datos; ventana 2018-01-02 → 2026-12-07).
+- Workflow `research-check` manual/semanal en `.github/workflows/research-check.yml`.
 - Los resultados están en `docs/` y los scripts en `research/`.
 
 ## Limitaciones

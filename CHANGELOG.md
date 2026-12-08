@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.27 — Cierre de re-auditoría
+- Dashboard funciona en clon limpio: resúmenes en `docs/data` + warning.
+- Convención OOS única (incluye 2025-01-02); BH 20/50/30 −0,5 %.
+- PBO mostrado como rango 0,50–0,60; `DATA_PIPELINE` corregido.
+- `make check-research` + workflow manual/semanal contra `expected.json`.
+- Quickstart `cp .env.example .env`.
+
 ## v0.1.26 — Dashboard sin tarjeta forward
 - El dashboard vuelve a mostrar solo el backfill research 2018-2026.
 - El forward $10k sigue corriendo, pero no se muestra en el dashboard.

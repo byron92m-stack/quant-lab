@@ -348,11 +348,18 @@ def trades_table(trades, source):
 </table>"""
 
 
+def _research_json(name):
+    for base in (ROOT / "research/out", ROOT / "docs/data"):
+        path = base / name
+        if path.exists():
+            return json.loads(path.read_text())
+    return None
+
+
 def attribution_stats():
-    path = ROOT / "research/out/attribution.json"
-    if not path.exists():
+    data = _research_json("attribution.json")
+    if data is None:
         return None
-    data = json.loads(path.read_text())
     return {
         "premium_cagr": data["rebalancing_premium"]["cagr"],
         "oos": data["oos_2025_2026"],
@@ -360,10 +367,9 @@ def attribution_stats():
 
 
 def policy_stats():
-    path = ROOT / "research/out/policy_optimum.json"
-    if not path.exists():
+    data = _research_json("policy_optimum.json")
+    if data is None:
         return None
-    data = json.loads(path.read_text())
     best = data["rebalanced"]["max_sharpe"]
     no_btc = data["finalists"]["0.00/0.55/0.45"]["rebalanced"]
     return {
@@ -375,22 +381,27 @@ def policy_stats():
 
 
 def pbo_stats():
-    path = ROOT / "research/out/pbo_trio.json"
-    if not path.exists():
+    data = _research_json("pbo_trio.json")
+    if data is None:
         return None
-    data = json.loads(path.read_text())
+    values = [
+        item["pbo"]
+        for item in data.get("pbo", {}).values()
+        if isinstance(item, dict) and "pbo" in item
+    ]
     return {
         "pbo8": data.get("pbo", {}).get("8", {}).get("pbo"),
+        "pbo_min": min(values) if values else None,
+        "pbo_max": max(values) if values else None,
         "rank": data.get("selected_holdout_rank"),
         "n": data.get("n"),
     }
 
 
 def validation_stats():
-    path = ROOT / "research/out/trio_validation.json"
-    if not path.exists():
+    data = _research_json("trio_validation.json")
+    if data is None:
         return None
-    data = json.loads(path.read_text())
     full = data.get("full", {})
     bootstrap = data.get("bootstrap_21", {})
     walk = data.get("walk_forward", {})
@@ -653,6 +664,11 @@ def build_html(source):
         trio = oos["20/50/30 rebalanced"]
         spy = oos["100% SPY"]
         gld = oos["100% GLD"]
+        pbo_range = (
+            f"{pbo['pbo_min']:.2f}–{pbo['pbo_max']:.2f}"
+            if pbo.get("pbo_min") is not None
+            else f"{pbo['pbo8']:.2f}"
+        )
         truth = f"""
 <section class="section card">
   <div class="card-head"><h2>Lectura honesta</h2><span>lo que la muestra completa no dice</span></div>
@@ -660,9 +676,9 @@ def build_html(source):
     <div class="stat"><div class="l">Rebalanceo vs buy &amp; hold</div><div class="v pos">{pct(attribution['premium_cagr'],1)}</div></div>
     <div class="stat"><div class="l">OOS 2025-26 · trío</div><div class="v">{pct(trio['cagr'],1)} <span class="muted">/ {trio['sharpe']:.2f}</span></div></div>
     <div class="stat"><div class="l">OOS 2025-26 · SPY</div><div class="v pos">{pct(spy['cagr'],1)} <span class="muted">/ {spy['sharpe']:.2f}</span></div></div>
-    <div class="stat"><div class="l">PBO · rank OOS</div><div class="v neg">{pbo['pbo8']:.2f} · {pbo['rank']}/{pbo['n']}</div></div>
+    <div class="stat"><div class="l">PBO · rank OOS</div><div class="v neg">{pbo_range} · {pbo['rank']}/{pbo['n']}</div></div>
   </div>
-  <p class="sub" style="margin:12px 0 0">El 17 % es <b>in-sample</b> y una parte importante es prima de rebalanceo. En 2025-26 el trío hizo {pct(trio['cagr'],1)} / Sharpe {trio['sharpe']:.2f}; SPY hizo {pct(spy['cagr'],1)} / {spy['sharpe']:.2f} y oro {pct(gld['cagr'],1)} / {gld['sharpe']:.2f}. La selección de pesos tiene PBO ≈ {pbo['pbo8']:.2f}. No es alpha demostrado.</p>
+  <p class="sub" style="margin:12px 0 0">El 17 % es <b>in-sample</b> y una parte importante es prima de rebalanceo. En 2025-26 el trío hizo {pct(trio['cagr'],1)} / Sharpe {trio['sharpe']:.2f}; SPY hizo {pct(spy['cagr'],1)} / {spy['sharpe']:.2f} y oro {pct(gld['cagr'],1)} / {gld['sharpe']:.2f}. La selección de pesos tiene PBO ≈ {pbo_range}. No es alpha demostrado.</p>
   {policy_note}
 </section>"""
 
@@ -786,6 +802,13 @@ def build_html(source):
 
 def main():
     source = load_source()
+    missing = [
+        name
+        for name in ("attribution.json", "pbo_trio.json", "policy_optimum.json", "trio_validation.json")
+        if _research_json(name) is None
+    ]
+    if missing:
+        print("WARN dashboard: missing research summaries:", ", ".join(missing))
     html, data, metrics = build_html(source)
     html = "\n".join(line.rstrip() for line in html.splitlines()).rstrip() + "\n"
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
