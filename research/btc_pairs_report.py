@@ -8,7 +8,7 @@ from btc_pairs import simulate
 
 ASSETS = ["BTCUSDT", "GLD", "TLT", "SHY", "SPY"]
 PAIRS = ["GLD", "TLT", "SHY", "SPY"]
-WEIGHTS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 1.0]
+WEIGHTS = [round(i / 10, 1) for i in range(11)]
 TRAIN_END = pd.Timestamp("2024-12-31")
 
 
