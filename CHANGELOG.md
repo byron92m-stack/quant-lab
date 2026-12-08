@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.31 — Report OOS drawdown in README
+- README now states the 2025-26 out-of-sample drawdown (-24.3%) and SPY's (-18.8%),
+  matching `docs/PORTFOLIO_RESULTS.md` §3.
+
 ## v0.1.30 — Security review and path sanitization
 - Removed local filesystem paths and usernames from docs, systemd units, and watchdog.
 - Translated the remaining data READMEs.

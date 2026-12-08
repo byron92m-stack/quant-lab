@@ -52,7 +52,8 @@ Published with **GitHub Pages** from `main` / `/docs`.
 max DD -29.8%** (2018-2026, **in-sample**). But:
 
 - **~4.2 pp of the CAGR is rebalancing premium** (buy & hold: 12.9%). It is not alpha.
-- **OOS 2025-26:** the trio returns 8.3% / Sharpe 0.51; **SPY 12.5% / 0.76**.
+- **OOS 2025-26:** the trio returns 8.3% / Sharpe 0.51 / max DD -24.3%;
+  **SPY 12.5% / 0.76 / -18.8%**.
 - **PBO ≈ 0.50-0.60** and the trio ranks **81st/231** by OOS Sharpe.
 - Robust base: **5/50/45** (14.4% / 1.02, holdout 0.89) or **10/50/40**
   (15.4% / 1.02, holdout 0.76). 20/50/30 only if the objective is maximum in-sample
