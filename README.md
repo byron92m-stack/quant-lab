@@ -1,4 +1,4 @@
-# Quant BTC Lab
+# Multi-Asset Quant Lab
 
 [![CI](https://github.com/byron92m-stack/quant-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/byron92m-stack/quant-lab/actions/workflows/ci.yml)
 [![Dashboard](https://img.shields.io/badge/dashboard-live-76b900)](https://byron92m-stack.github.io/quant-lab/)
@@ -6,9 +6,11 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Demo only](https://img.shields.io/badge/trading-demo--only-76b900)
 
-Systematic research lab for BTC/USDT, built on Freqtrade.
-Scope: spot, 1d, long/flat, one position, no leverage. The goal is not
-"a bot that wins", but **to build, validate, and discard strategies without self-deception**.
+Two tracks in one repo. The **research track** covers a multi-asset portfolio
+(BTC, GLD, SPY, plus macro series) with a direct ETL to Parquet and checksummed
+manifests. The **crypto bot track** is a Freqtrade spot bot (1d, long/flat, one
+position, no leverage). The goal is not "a bot that wins", but **to build,
+validate, and discard strategies without self-deception**.
 
 ## Dashboard
 
@@ -49,7 +51,7 @@ Published with **GitHub Pages** from `main` / `/docs`.
 ### Highlighted result
 
 **20% BTC / 50% GLD / 30% SPY**, monthly rebalancing: **17.0% CAGR, Sharpe 0.93,
-max DD -29.8%** (2018-2026, **in-sample**). But:
+max DD -29.8%** (full 2018-2026 sample). But:
 
 - **~4.2 pp of the CAGR is rebalancing premium** (buy & hold: 12.9%). It is not alpha.
 - **OOS 2025-26:** the trio returns 8.3% / Sharpe 0.51 / max DD -24.3%;
@@ -64,9 +66,9 @@ All demo, no live and no keys. Details: [`docs/SELECTION_BIAS.md`](docs/SELECTIO
 
 ## Objective
 
-Build a **reproducible quant lab for BTC** that makes it possible to:
+Build a **reproducible multi-asset quant lab** that makes it possible to:
 
-- formulate measurable trading hypotheses;
+- formulate measurable allocation and trading hypotheses;
 - validate them out-of-sample after costs;
 - discard those without edge;
 - keep in paper those that survive;
@@ -77,7 +79,7 @@ infrastructure.
 
 ## Non-goals
 
-- Not a Bloomberg terminal nor a multi-asset product.
+- Not a Bloomberg terminal, broker, or execution platform: research and paper only.
 - Not a bot to "recover" losses nor for discretionary trading.
 - Not HFT, market making nor latency arbitrage.
 - Not a directional ML platform.
@@ -88,14 +90,14 @@ infrastructure.
 
 - Reproducible research with `make` and public data.
 - Strategies discarded with evidence, not opinions.
-- VT7.5 in paper for 3–6 months without discretionary changes.
-- Drawdown within budget (≤20%).
+- Paper tracks run for 3–6 months without discretionary changes.
+- Drawdown within the configured budget (documented per track).
 - Watchdog, flatten, backups and reconciliation tested.
 - No move to live without positive holdout, stable paper and risk review.
 
 ## What it demonstrates
 
-- Reproducible data, backtesting and paper trading with Docker/Freqtrade.
+- Reproducible ETL (Binance + Yahoo + FRED → Parquet + manifests), backtesting and paper trading.
 - Honest validation: train/holdout, costs, walk-forward, bootstrap and PBO.
 - Simulation: Monte Carlo, trade bootstrap, ruin/leverage, regimes.
 - Level research: volume profile, swings, ATR, confluence.
@@ -107,14 +109,32 @@ infrastructure.
 
 ```mermaid
 flowchart LR
-    B[Binance / public data] --> F[Freqtrade]
-    F --> P[Paper trading]
-    F --> R[Research / validation]
-    R --> M[Monte Carlo / bootstrap]
-    P --> W[Watchdog]
-    W --> A[Alerts / flatten]
-    R --> D[docs / results]
+    subgraph DATA["Public data"]
+        B[Binance]
+        Y[Yahoo Finance]
+        F[FRED]
+    end
+    subgraph R["Research / portfolio"]
+        E[Direct ETL] --> P[("Parquet<br/>+ manifests")]
+        P --> BT[Portfolio backtest]
+        P --> V[Validation]
+        BT --> PB[Paper bot<br/>SQLite]
+        V --> DASH[Dashboard]
+    end
+    subgraph Q["Crypto bot"]
+        FD[Freqtrade download] --> OH[("OHLCV")]
+        OH --> ST[VT7.5]
+        ST --> DRY[Dry-run]
+        DRY --> WD[Watchdog]
+    end
+    B --> E
+    Y --> E
+    F --> E
+    B --> FD
 ```
+
+Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Data sources,
+storage and manifests: [`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md).
 
 ## Main results
 
@@ -182,16 +202,35 @@ Full index: [docs/INDEX.md](docs/INDEX.md) — bot track, portfolio research, an
 ## Requirements
 
 - Docker and Docker Compose.
+- The research track runs in the pinned `research` container (pandas/numpy/scipy).
+  Storage is Parquet + manifests; there is no database.
 - The Freqtrade image is pinned by digest in `docker-compose.yml`.
 - No exchange keys are needed for paper trading: the data is public and Freqtrade runs in `dry_run`.
 - Create `.env` from `.env.example`; it contains the credentials for the local watchdog API.
 
 ## Quickstart
 
-`make help` lists the main commands.
+`make help` lists all commands. Everything runs in the pinned Docker images.
+
+**Research / portfolio track**
 
 ```bash
-cp .env.example .env   # local, ignored by Git; needed for docker compose
+make ingest-data          # Binance + Yahoo + FRED → Parquet + manifests
+make verify-data
+make portfolio-backtest
+make btc-trio
+make validate-trio
+make attribution
+make pbo-trio
+make paper-init
+make paper-run
+make dashboard
+```
+
+**Crypto bot track**
+
+```bash
+cp .env.example .env      # local, ignored by Git
 make download
 make backtest
 make baselines
@@ -201,7 +240,7 @@ make up
 make logs
 ```
 
-Equivalent without `make`:
+Equivalent without `make` (bot track):
 
 ```bash
 docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -229,14 +268,14 @@ make dashboard     # regenerates docs/dashboard.html
 
 Details, configuration and systemd timer: `docs/PAPER_PORTFOLIO.md`.
 
-## Strategies
+## Bot strategies
 
 - `SmaVolTargetStrategy` (active in paper): long when the close is above SMA50;
   volatility sizing (target 7.5% annual on entry, cap 1x, no daily rebalancing). It is the `SMA50 + VT7.5` combination.
 - `SmaTrendStrategy` (baseline): SMA50/200 crossover. It is kept for comparison with
   `make backtest-trend`.
 
-## Current status
+## Bot track status
 
 - Harness aligned (entry-sized): VT7.5 train 2017-08-17 → 2024-12-31 Sharpe 1.185,
   max DD -15.7%, holdout 2025-01-01 → 2026-10-08 Sharpe 0.513, ann_log 0.034,

@@ -198,7 +198,7 @@ dashboard:
 	docker compose run --rm research /freqtrade/research/make_dashboard.py
 
 help:
-	@echo "Quant BTC Lab - main commands"
+	@echo "Multi-Asset Quant Lab - main commands"
 	@echo ""
 	@echo "  make ingest-data         Download public prices/macro to Parquet"
 	@echo "  make verify-data         Verify manifest checksums"
