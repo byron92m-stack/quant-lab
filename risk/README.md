@@ -86,10 +86,11 @@ Sizing and liquidation check:
 make position-size EQUITY=100000 RISK=1 ENTRY=45000 STOP=40000 LEV=3 TP=50000
 ```
 
-ETF flow analysis:
+ETF flow analysis and provenance:
 
 ```bash
 make etf-flows
+make etf-flows-check
 ```
 
 Journal stats:

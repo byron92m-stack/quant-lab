@@ -145,7 +145,7 @@ flowchart LR
 |---|---|---|---|---|
 | **Bot OHLCV** | Backtest/dry-run the BTC strategy; volume profile | `make download` | `user_data/data/binance/*.feather` | Bot, volume profile |
 | **Research ETL** | Multi-asset returns, risk and validation | `make ingest-data` / `verify-data` | `data/processed/*.parquet` + manifests | Portfolio, research, paper portfolio, dashboard |
-| **Manual external** | ETF flow, on-chain and sentiment context | `make etf-flows` | `data/external/...` | ETF analysis, risk context |
+| **Manual external** | ETF flow, on-chain and sentiment context | `make etf-flows` / `etf-flows-check` | `data/external/...` + manifest | ETF analysis, risk context |
 
 The routes share public data but not files: the bot does not read the portfolio
 Parquet, and ETF flows never become a portfolio weight. `make etf-flows` covers

@@ -17,33 +17,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-FUNDS = ("IBIT", "FBTC", "BITB", "ARKB", "BTCO", "EZBC", "BRRR", "HODL", "BTCW", "MSBT", "GBTC", "BTC")
+from quantlab.data.etf_flows import FUNDS, load_csv, verify, write_manifest
+
 HORIZONS = (1, 3, 5, 10, 20)
-
-
-def load_flows(path: str) -> pd.DataFrame:
-    frame = pd.read_csv(path)
-    frame.columns = [str(c).strip() for c in frame.columns]
-    frame = frame.rename(columns={c: "date" for c in frame.columns if c.lower() == "date"})
-    if "date" not in frame.columns:
-        raise ValueError("flow CSV needs a 'date' column")
-    frame["date"] = pd.to_datetime(frame["date"], errors="coerce")
-    frame = (
-        frame.dropna(subset=["date"])
-        .sort_values("date")
-        .drop_duplicates("date")
-        .set_index("date")
-    )
-    for column in (*FUNDS, "Total"):
-        if column in frame.columns:
-            frame[column] = pd.to_numeric(frame[column], errors="coerce")
-    if "Total" not in frame.columns:
-        present = [c for c in FUNDS if c in frame.columns]
-        frame["Total"] = frame[present].sum(axis=1, min_count=1)
-    frame = frame[frame["Total"].notna()].copy()
-    if frame.empty:
-        raise ValueError("flow CSV has no complete rows")
-    return frame
 
 
 def add_metrics(frame: pd.DataFrame) -> pd.DataFrame:
@@ -182,12 +158,30 @@ def print_summary(report: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--flows", default="data/external/etf_flows/btc_etf_flows.csv")
+    parser.add_argument("--manifest", default="data/external/etf_flows/manifest.json")
     parser.add_argument("--prices", default="data/processed/prices_daily.parquet")
     parser.add_argument("--out", default="research/out/etf_flows.json")
     parser.add_argument("--start", default="2024-01-11")
+    parser.add_argument("--verify", action="store_true", help="verify the manifest and exit")
+    parser.add_argument("--max-age-days", type=int, default=10)
     args = parser.parse_args()
 
-    flows = add_metrics(load_flows(args.flows))
+    if args.verify:
+        result = verify(args.flows, args.manifest, max_age_days=args.max_age_days)
+        print(json.dumps(result, indent=2))
+        if result.get("skipped"):
+            print("ETF flows: skipped (CSV not present)")
+        elif result["ok"]:
+            print("ETF flows: OK")
+            for warning in result.get("warnings", []):
+                print(f"  WARN {warning}")
+        else:
+            print(f"ETF flows: FAIL {result['reason']}")
+        raise SystemExit(0 if result["ok"] else 1)
+
+    flows_frame = load_csv(args.flows)
+    manifest = write_manifest(args.flows, args.manifest, frame=flows_frame)
+    flows = add_metrics(flows_frame)
     btc = load_btc(args.prices)
     frame = flows.join(btc, how="inner")
     frame = frame[frame.index >= pd.Timestamp(args.start)]
@@ -199,6 +193,7 @@ def main() -> None:
     out.write_text(json.dumps(report, indent=2))
     print_summary(report)
     print(f"\nWrote {out}")
+    print(f"Manifest: {args.manifest} ({manifest['rows']} rows, {manifest['start']} -> {manifest['end']})")
 
 
 if __name__ == "__main__":

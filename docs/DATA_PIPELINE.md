@@ -20,7 +20,7 @@ OpenBB is not used as a main dependency.
 |---|---|---|---|---|---|
 | **Bot OHLCV** | Backtest and dry-run the BTC strategy; build the volume profile | Binance via Freqtrade | `make download` | `user_data/data/binance/*.feather` | Bot, volume profile |
 | **Research ETL** | Multi-asset returns, risk, validation and dashboard | Binance + Yahoo + FRED | `make ingest-data` / `make verify-data` | `data/processed/*.parquet` + local manifests | Portfolio, research, paper portfolio, dashboard |
-| **External manual** | ETF flow regime, on-chain context, sentiment/carry | Farside CSV, OBM, F&G/funding | `make etf-flows` (ETF) | `data/external/...` | ETF analysis, risk context |
+| **External manual** | ETF flow regime, on-chain context, sentiment/carry | Farside CSV, OBM, F&G/funding | `make etf-flows` / `etf-flows-check` | `data/external/...` + manifest | ETF analysis, risk context |
 
 ## How they relate
 
@@ -45,7 +45,7 @@ OpenBB is not used as a main dependency.
 | Bot OHLCV | Strategy backtest, dry-run, volume profile | Binance via Freqtrade | `user_data/data/binance/*.feather` | `make download` | — | No |
 | Prices | Portfolio returns, risk, allocation | Binance + Yahoo | `data/processed/prices_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
 | Macro | Real yield, HY OAS, dollar, Fed balance sheet | FRED | `data/processed/macro_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
-| ETF flows | Flow regime and confirmation | Farside (US spot) | `data/external/etf_flows/btc_etf_flows.csv` | Manual, after US close | Not yet in `verify-data` | No |
+| ETF flows | Flow regime and confirmation | Farside (US spot) | `data/external/etf_flows/btc_etf_flows.csv` | Manual, after US close | manifest + SHA256 (when present) | No |
 | OBM on-chain | Exploratory on-chain features | External OBM audit | `data/external/obm_capa3/` | Static copy | SHA256SUMS | Partial |
 | F&G / funding | Sentiment and carry research | External CSVs | `data/external/*.csv` | Manual | — | No |
 
@@ -122,13 +122,17 @@ US spot BTC ETF flows are maintained separately from the price/macro ETL:
 - **Update:** manual, once per day after the US close. See
   `data/external/etf_flows/README.md`.
 - **Analysis:** `make etf-flows` writes `research/out/etf_flows.json`.
+- **Manifest:** `data/external/etf_flows/manifest.json` (local, gitignored) with
+  source, URL, `fetched_at` (manifest generation after the manual copy), rows,
+  range, SHA-256, path, units and funds. It is refreshed by `make etf-flows`.
 - **Relation:** `research/etf_flows.py` joins the CSV to BTC daily by date. It
   is a filter/context column, not a portfolio weight and not an input to the
   backtest.
 - **Timing:** the flow for day T is published after the close; the analysis
   enters at the close of T+1 to avoid look-ahead.
-- **Verification:** not yet covered by `make verify-data`; the manual CSV is
-  validated for schema/duplicates by the loader, not by a checksum manifest.
+- **Verification:** `make etf-flows-check` (also run by `make verify-data`)
+  checks the manifest checksum, rows, range and schema. If the CSV is absent,
+  the check is skipped instead of failing the price/macro verification.
 
 ## Storage
 
@@ -143,6 +147,7 @@ data/
 │   └── macro_daily.parquet
 ├── external/
 │   ├── etf_flows/btc_etf_flows.csv
+│   ├── etf_flows/manifest.json
 │   ├── obm_capa3/
 │   └── *.csv                  # F&G, funding
 └── catalog/
@@ -162,7 +167,8 @@ make verify-data
 
 It checks that every file referenced by a manifest still exists and that its
 SHA-256 matches. The ETL also verifies at the end of each run and fails if anything
-does not add up.
+does not add up. `make verify-data` also runs the ETF flow check; if the manual
+CSV is absent, that part is skipped.
 
 ## ETL
 

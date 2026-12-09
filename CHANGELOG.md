@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.40 — ETF flow manifest and check
+- Added `quantlab.data.etf_flows`: schema validation, SHA-256 manifest and
+  verifier.
+- `make etf-flows` now refreshes `data/external/etf_flows/manifest.json`.
+- Added `make etf-flows-check`; `make verify-data` runs it and skips cleanly when
+  the manual CSV is absent.
+- Tests: 35 OK.
+
 ## v0.1.39 — Document the three data routes
 - README: route table with objective, command, output and consumer.
 - ARCHITECTURE: two execution tracks, three data routes, and a relationship

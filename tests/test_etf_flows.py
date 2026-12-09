@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from etf_flows import _stats, add_metrics, add_returns, load_flows
+from etf_flows import _stats, add_metrics, add_returns
+from quantlab.data.etf_flows import load_csv, verify, write_manifest
 
 
 class EtfFlowsTest(unittest.TestCase):
@@ -17,10 +18,22 @@ class EtfFlowsTest(unittest.TestCase):
                 "2026-12-07,214.0,10.0,-5.0,219.0\n"
                 "2026-12-08,135.9,,-11.0,124.9\n"
             )
-            frame = load_flows(str(path))
+            frame = load_csv(str(path))
         self.assertEqual(frame.index.name, "date")
         self.assertAlmostEqual(frame.loc["2026-12-08", "IBIT"], 135.9)
         self.assertTrue(np.isnan(frame.loc["2026-12-08", "FBTC"]))
+
+    def test_load_csv_handles_parentheses_and_summary_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "flows.csv"
+            path.write_text(
+                "Date,IBIT,FBTC,GBTC,Total\n"
+                "2026-12-07,(5.0),10.0,-5.0,0.0\n"
+                "Total,10.0,10.0,-10.0,10.0\n"
+            )
+            frame = load_csv(str(path))
+        self.assertEqual(len(frame), 1)
+        self.assertAlmostEqual(frame.iloc[0]["IBIT"], -5.0)
 
     def test_metrics_use_total_and_exclude_gbtc(self):
         dates = pd.date_range("2026-01-01", periods=10, freq="B")
@@ -54,6 +67,44 @@ class EtfFlowsTest(unittest.TestCase):
         self.assertAlmostEqual(result["mean"], 0.023333, places=5)
         self.assertAlmostEqual(result["hit_rate"], 2 / 3, places=5)
         self.assertAlmostEqual(result["baseline_mean"], 0.01, places=5)
+
+    def test_manifest_round_trip_and_corruption(self):
+        rows = (
+            "Date,IBIT,FBTC,GBTC,Total\n"
+            "2026-12-07,214.0,10.0,-5.0,219.0\n"
+            "2026-12-08,135.9,5.0,-11.0,129.9\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            csv = tmp / "flows.csv"
+            manifest = tmp / "manifest.json"
+            csv.write_text(rows)
+
+            frame = load_csv(csv)
+            written = write_manifest(csv, manifest, frame=frame)
+            self.assertEqual(written["rows"], 2)
+            self.assertTrue(verify(csv, manifest)["ok"])
+
+            csv.write_text(rows + "2026-12-09,10.0,0.0,0.0,10.0\n")
+            result = verify(csv, manifest)
+            self.assertFalse(result["ok"])
+            self.assertIn("checksum", result["reason"])
+
+            manifest.unlink()
+            result = verify(csv, manifest)
+            self.assertFalse(result["ok"])
+            self.assertIn("manifest missing", result["reason"])
+
+            write_manifest(csv, manifest)
+            csv.unlink()
+            result = verify(csv, manifest)
+            self.assertFalse(result["ok"])
+            self.assertIn("CSV is missing", result["reason"])
+
+            manifest.unlink()
+            result = verify(csv, manifest)
+            self.assertTrue(result["ok"])
+            self.assertTrue(result["skipped"])
 
 
 if __name__ == "__main__":

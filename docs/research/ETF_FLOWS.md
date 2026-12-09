@@ -18,6 +18,9 @@ Farside Investors; the analysis is reproducible with `make etf-flows`.
 - **Local file:** `data/external/etf_flows/btc_etf_flows.csv` (gitignored).
   Update manually after the US close; see
   `data/external/etf_flows/README.md`.
+- **Provenance:** `make etf-flows` writes
+  `data/external/etf_flows/manifest.json` (source, URL, rows, range, SHA-256).
+  `make etf-flows-check` verifies it; `make verify-data` runs the same check.
 
 ### Timing and look-ahead
 
@@ -116,6 +119,8 @@ Flows are a **filter**, not a trigger:
 
 ```bash
 make etf-flows
+make etf-flows-check
 ```
 
-Output: `research/out/etf_flows.json` (gitignored) and the tables above.
+Output: `research/out/etf_flows.json` (gitignored), the manifest, and the tables
+above. `make verify-data` also checks the ETF manifest when the CSV is present.

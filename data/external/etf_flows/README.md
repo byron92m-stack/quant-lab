@@ -32,7 +32,17 @@ date,IBIT,FBTC,BITB,ARKB,BTCO,EZBC,BRRR,HODL,BTCW,MSBT,GBTC,BTC,Total
 make etf-flows
 ```
 
-The script writes `research/out/etf_flows.json` and prints the latest metrics.
+The script writes `research/out/etf_flows.json`, prints the latest metrics and
+refreshes `data/external/etf_flows/manifest.json` (local, gitignored).
+
+6. Verify the manifest and checksum:
+
+```bash
+make etf-flows-check
+```
+
+`make verify-data` also runs this check. If the CSV is absent, the check is
+skipped instead of failing the core price/macro verification.
 
 ## Schema
 
@@ -45,6 +55,15 @@ The script writes `research/out/etf_flows.json` and prints the latest metrics.
 `BTC` is the Grayscale Bitcoin Mini Trust ticker, not the BTC price. `GBTC` is
 the higher-fee Grayscale trust; its outflows can dominate the total, so the
 analysis also reports **ex-GBTC** flows.
+
+## Manifest
+
+`manifest.json` records source, URL, `fetched_at`, rows, start/end, SHA-256,
+path, units, fund list and `manual: true`. `fetched_at` is the manifest
+generation time after the manual copy, not an exchange timestamp. It is local
+and gitignored, like the CSV. The verifier recomputes the checksum and checks
+rows/range/schema; it does not check that the data is “correct”, only that it is
+the same file the manifest describes.
 
 ## Notes
 
