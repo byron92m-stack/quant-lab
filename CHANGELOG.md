@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.39 — Document the three data routes
+- README: route table with objective, command, output and consumer.
+- ARCHITECTURE: two execution tracks, three data routes, and a relationship
+  diagram.
+- DATA_PIPELINE: routes at a glance, how they relate, dataset catalog and a
+  three-route flow diagram.
+- data/README: route map and versioning rules.
+- No data or code change.
+
 ## v0.1.38 — Correct 10-day ETF flow value
 - Fixed the 10-day cumulative flow in `docs/research/ETF_FLOWS.md` to match the
   JSON output (-2,240.2m).

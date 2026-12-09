@@ -1,6 +1,9 @@
 # Architecture
 
-The repo has **two tracks** that share public data, Docker and tests:
+The repo has **two execution tracks** and **three data routes**. They share
+public data, Docker and tests, but not files.
+
+**Execution tracks**
 
 1. **Research / portfolio:** direct ETL → Parquet → backtest and validation →
    paper portfolio bot → dashboard.
@@ -8,11 +11,32 @@ The repo has **two tracks** that share public data, Docker and tests:
 
 Keeping them separate avoids mixing a multi-asset portfolio engine with a per-pair bot.
 
+**Data routes**
+
+| Route | Objective | Output | Feeds |
+|---|---|---|---|
+| Bot OHLCV (Freqtrade) | Backtest/dry-run the BTC strategy; volume profile | `user_data/data/binance/*.feather` | Bot, volume profile |
+| Research ETL (Binance/Yahoo/FRED) | Multi-asset returns, risk and validation | `data/processed/*.parquet` + manifests | Portfolio, research, paper portfolio, dashboard |
+| External manual (Farside, OBM, F&G/funding) | ETF flow, on-chain and sentiment context | `data/external/...` | ETF analysis, risk context |
+
+The portfolio does **not** use the bot feather; the bot does **not** use the
+portfolio Parquet. ETF flows are joined to BTC daily by date in
+`research/etf_flows.py` and never become a portfolio weight. Details:
+[`DATA_PIPELINE.md`](DATA_PIPELINE.md).
+
+```mermaid
+flowchart LR
+    FD[Freqtrade download] --> OH[("feather")] --> BOT[Bot / volume profile]
+    ETL[quantlab.data.ingest] --> PQ[("Parquet")] --> PORT[Portfolio]
+    PQ --> EF[etf_flows.py]
+    CSV[Farside CSV] --> EF --> CTX[Risk context]
+```
+
 ## Overview
 
 ```mermaid
 flowchart LR
-    subgraph S["Public data"]
+    subgraph S["Automated public data"]
         B[Binance]
         Y[Yahoo Finance]
         F[FRED]
@@ -70,6 +94,7 @@ data/processed/*.parquet + data/catalog/manifests
 | Paper CLI | `init / run / status / reset` | `src/quantlab/cli/paper_portfolio.py` |
 | Dashboard | Self-contained HTML from SQLite | `research/make_dashboard.py` |
 | Freqtrade | OHLCV download, backtest and dry-run | `user_data/`, `config/` |
+| ETF flows | Manual Farside CSV, flow metrics and regimes | `research/etf_flows.py` |
 | Operations | Watchdog, systemd, alerts | `ops/` |
 | Tests/CI | Rebalancing, costs, idempotency, watchdog | `tests/`, `.github/` |
 

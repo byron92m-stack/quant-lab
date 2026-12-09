@@ -6,11 +6,14 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Demo only](https://img.shields.io/badge/trading-demo--only-76b900)
 
-Two tracks in one repo. The **research track** covers a multi-asset portfolio
-(BTC, GLD, SPY, plus macro series) with a direct ETL to Parquet and checksummed
+Two execution tracks and three data routes in one repo. The **research track**
+covers a multi-asset portfolio (BTC, GLD, SPY, plus macro series) with a direct
+ETL to Parquet and checksummed
 manifests. The **crypto bot track** is a Freqtrade spot bot (1d, long/flat, one
-position, no leverage). The goal is not "a bot that wins", but **to build,
-validate, and discard strategies without self-deception**.
+position, no leverage). A third, **manual data route** adds ETF flows, on-chain
+and sentiment series for analysis and risk context; it does not feed the
+portfolio backtest. The goal is not "a bot that wins", but **to build, validate,
+and discard strategies without self-deception**.
 
 ## Dashboard
 
@@ -40,7 +43,8 @@ Published with **GitHub Pages** from `main` / `/docs`.
 5. **[docs/PAPER_PORTFOLIO.md](docs/PAPER_PORTFOLIO.md)** — the paper bot that runs
    the portfolio day to day (SQLite, heartbeat, systemd).
 6. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** and
-   **[docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)** — architecture and ETL.
+   **[docs/DATA_PIPELINE.md](docs/DATA_PIPELINE.md)** — tracks, three data
+   routes and ETL.
 7. **[docs/SELECTION_BIAS.md](docs/SELECTION_BIAS.md)** — why 20/50/30 is not the
    OOS winner (PBO, rank, attribution).
 8. **[docs/ALLOCATION_GRID.md](docs/ALLOCATION_GRID.md)** — full 5% grid of
@@ -135,8 +139,19 @@ flowchart LR
     B --> FD
 ```
 
-Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Data sources,
-storage and manifests: [`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md).
+### Data routes
+
+| Route | Objective | Command | Output | Feeds |
+|---|---|---|---|---|
+| **Bot OHLCV** | Backtest/dry-run the BTC strategy; volume profile | `make download` | `user_data/data/binance/*.feather` | Bot, volume profile |
+| **Research ETL** | Multi-asset returns, risk and validation | `make ingest-data` / `verify-data` | `data/processed/*.parquet` + manifests | Portfolio, research, paper portfolio, dashboard |
+| **Manual external** | ETF flow, on-chain and sentiment context | `make etf-flows` | `data/external/...` | ETF analysis, risk context |
+
+The routes share public data but not files: the bot does not read the portfolio
+Parquet, and ETF flows never become a portfolio weight. `make etf-flows` covers
+the ETF analysis only; OBM and F&G/funding are static or manual. Full detail:
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
+[`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md).
 
 ## Main results
 
@@ -173,12 +188,13 @@ executable code, and the rest are data, operations, and tests.
 | `config/` | Freqtrade configuration (paper/live) |
 | `user_data/strategies/` | Freqtrade strategies |
 | `user_data/data/` | OHLCV downloaded by Freqtrade |
+| `data/external/etf_flows/` | Manual Farside ETF flow CSV (local, ignored) |
 | `data/external/obm_capa3/` | On-chain series from the `obm` audit (read-only) |
 | `risk/` | Risk rules, manual playbook, post-mortem and journal |
 | `ops/` | systemd service and operations |
 | `docker-compose.yml` | Freqtrade and research services |
 | `Makefile` | Reproducible commands |
-| `data/`, `state/` | Local data and paper state (ignored by Git) |
+| `data/`, `state/` | Local data, manifests and paper state (ignored by Git) |
 
 ## Documentation
 
@@ -193,8 +209,8 @@ Start here:
 | `docs/ALLOCATION_GRID.md` | **5% BTC/GLD/SPY grid and heatmaps** |
 | `docs/TRIO_VALIDATION.md` | **Walk-forward, bootstrap, sensitivity** |
 | `docs/PAPER_PORTFOLIO.md` | **Paper portfolio bot** |
-| `docs/ARCHITECTURE.md` | Two tracks and data flow |
-| `docs/DATA_PIPELINE.md` | ETL, sources, storage |
+| `docs/ARCHITECTURE.md` | Two execution tracks, three data routes |
+| `docs/DATA_PIPELINE.md` | Three data routes, sources, catalog, storage |
 | `docs/DECISIONS.md` | Decisions and rationale |
 | `docs/ROADMAP.md` | Next steps |
 | `risk/PLAYBOOK.md` | Manual trading limits, checklist and journal |
@@ -210,6 +226,8 @@ Full index: [docs/INDEX.md](docs/INDEX.md) — bot track, portfolio research, an
 - Docker and Docker Compose.
 - The research track runs in the pinned `research` container (pandas/numpy/scipy).
   Storage is Parquet + manifests; there is no database.
+- ETF flows use a manual Farside CSV, not the ETL. See
+  `data/external/etf_flows/README.md`.
 - The Freqtrade image is pinned by digest in `docker-compose.yml`.
 - No exchange keys are needed for paper trading: the data is public and Freqtrade runs in `dry_run`.
 - Create `.env` from `.env.example`; it contains the credentials for the local watchdog API.

@@ -1,27 +1,94 @@
-# Data pipeline — direct, no OpenBB
+# Data pipeline — three routes, no OpenBB
 
-There are **two data tracks**:
+There are **three data routes**:
 
-- **Research / portfolio:** direct ETL (Binance + Yahoo + FRED) → Parquet + manifests.
-- **Crypto bot:** Freqtrade `download-data` → feather (see `docs/bot/DATA.md`).
+1. **Bot OHLCV (Freqtrade):** Binance → feather. Feeds the crypto bot and the
+   volume-profile research. Details in `docs/bot/DATA.md`.
+2. **Research / portfolio ETL:** Binance + Yahoo + FRED → Parquet + manifests.
+   Feeds the portfolio backtest, validation, paper portfolio and dashboard.
+3. **External manual inputs:** Farside ETF flows, OBM on-chain and F&G/funding
+   CSVs. Feed analysis and risk context; they do **not** feed the portfolio
+   backtest.
 
-This document covers the research track. OpenBB is not used as a main dependency.
+Routes 1 and 2 are automated. Route 3 is manual by design: the sources are
+HTML/CSV, have no stable API, or have terms that make a scraper a liability.
+OpenBB is not used as a main dependency.
+
+## Routes at a glance
+
+| Route | Objective | Source | Command | Output | Consumer |
+|---|---|---|---|---|---|
+| **Bot OHLCV** | Backtest and dry-run the BTC strategy; build the volume profile | Binance via Freqtrade | `make download` | `user_data/data/binance/*.feather` | Bot, volume profile |
+| **Research ETL** | Multi-asset returns, risk, validation and dashboard | Binance + Yahoo + FRED | `make ingest-data` / `make verify-data` | `data/processed/*.parquet` + local manifests | Portfolio, research, paper portfolio, dashboard |
+| **External manual** | ETF flow regime, on-chain context, sentiment/carry | Farside CSV, OBM, F&G/funding | `make etf-flows` (ETF) | `data/external/...` | ETF analysis, risk context |
+
+## How they relate
+
+- **The bot and the portfolio do not share files.** The bot reads feather
+  OHLCV; the portfolio reads Parquet panels. They use Binance data but through
+  different pipelines, and a change in one does not silently change the other.
+- **The portfolio Parquet is the backbone.** Prices and macro feed the portfolio
+  backtest, DCA, attribution, walk-forward, paper portfolio and dashboard.
+- **ETF flows are an overlay, not an input to the backtest.** `research/etf_flows.py`
+  joins the flow CSV to BTC daily prices by date. Flows are used as a filter or
+  context, never as a portfolio weight or a cause.
+- **Manual external data is deliberately outside the ETL.** OBM, F&G and funding
+  are research inputs. They are not versioned and do not affect the headline
+  portfolio result.
+- **Paper state is not a data route.** `state/*.sqlite` stores the paper account
+  and the journal; it is local and gitignored.
+
+## Dataset catalog
+
+| Dataset | Objective | Source | Path | Refresh | Verification | Versioned |
+|---|---|---|---|---|---|---|
+| Bot OHLCV | Strategy backtest, dry-run, volume profile | Binance via Freqtrade | `user_data/data/binance/*.feather` | `make download` | — | No |
+| Prices | Portfolio returns, risk, allocation | Binance + Yahoo | `data/processed/prices_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
+| Macro | Real yield, HY OAS, dollar, Fed balance sheet | FRED | `data/processed/macro_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
+| ETF flows | Flow regime and confirmation | Farside (US spot) | `data/external/etf_flows/btc_etf_flows.csv` | Manual, after US close | Not yet in `verify-data` | No |
+| OBM on-chain | Exploratory on-chain features | External OBM audit | `data/external/obm_capa3/` | Static copy | SHA256SUMS | Partial |
+| F&G / funding | Sentiment and carry research | External CSVs | `data/external/*.csv` | Manual | — | No |
+
+`data/`, `user_data/data/` and `state/` are gitignored. The repository versions
+the READMEs, the executable code, the docs and the derived summaries, not the raw
+data.
 
 ## Flow
 
 ```mermaid
 flowchart LR
-    B[Binance API] --> E[quantlab.data.ingest]
-    Y[Yahoo Finance] --> E
-    F[FRED CSV] --> E
-    E --> RAW[data/raw/*.parquet]
-    E --> PROC[data/processed/*.parquet]
-    E --> MAN[data/catalog/manifests/*.json]
-    RAW --> AUD[audit / checksum]
-    PROC --> BT[portfolio backtest]
-    PROC --> RES[research: pairs, trio, DCA]
-    PROC --> PB[paper portfolio bot]
+    subgraph BOT["Bot route"]
+        B1[Binance] --> FD[Freqtrade download]
+        FD --> OH[("feather<br/>user_data/data")]
+        OH --> BOTUSE[VT7.5 backtest / dry-run]
+        OH --> VP[Volume profile]
+    end
+
+    subgraph ETL["Research / portfolio route"]
+        B2[Binance] --> E[quantlab.data.ingest]
+        Y[Yahoo Finance] --> E
+        F[FRED] --> E
+        E --> RAW[("raw Parquet")]
+        E --> PROC[("processed Parquet")]
+        E --> MAN[("manifests")]
+        PROC --> BT[Portfolio backtest]
+        PROC --> RES[Research: pairs, trio, DCA]
+        PROC --> PB[Paper portfolio]
+        PB --> DASH[Dashboard]
+    end
+
+    subgraph EXT["Manual external route"]
+        FARS[Farside ETF flows] --> EF[etf_flows.py]
+        OBM[OBM CSV] -.-> EXT_RES[External research]
+        FG[F&G / funding CSV] -.-> EXT_RES
+        EF --> EXT_RES
+    end
+
+    PROC --> EF
+    EXT_RES --> RISK[Risk / trade context]
 ```
+
+Solid lines are automated; dashed lines are manual or exploratory.
 
 ## Sources
 
@@ -46,6 +113,8 @@ DCA uses 2016-12 → 2026-12 (Yahoo BTC-USD, GLD, SPY).
 
 US spot BTC ETF flows are maintained separately from the price/macro ETL:
 
+- **Objective:** measure whether ETF demand confirms or contradicts the BTC
+  price move (flow regime, divergence, breadth).
 - **Source:** Farside Investors,
   https://farside.co.uk/bitcoin-etf-flow-all-data/ (US spot only).
 - **File:** `data/external/etf_flows/btc_etf_flows.csv` (gitignored).
@@ -53,8 +122,13 @@ US spot BTC ETF flows are maintained separately from the price/macro ETL:
 - **Update:** manual, once per day after the US close. See
   `data/external/etf_flows/README.md`.
 - **Analysis:** `make etf-flows` writes `research/out/etf_flows.json`.
+- **Relation:** `research/etf_flows.py` joins the CSV to BTC daily by date. It
+  is a filter/context column, not a portfolio weight and not an input to the
+  backtest.
 - **Timing:** the flow for day T is published after the close; the analysis
   enters at the close of T+1 to avoid look-ahead.
+- **Verification:** not yet covered by `make verify-data`; the manual CSV is
+  validated for schema/duplicates by the loader, not by a checksum manifest.
 
 ## Storage
 
@@ -68,7 +142,9 @@ data/
 │   ├── prices_daily.parquet
 │   └── macro_daily.parquet
 ├── external/
-│   └── etf_flows/btc_etf_flows.csv
+│   ├── etf_flows/btc_etf_flows.csv
+│   ├── obm_capa3/
+│   └── *.csv                  # F&G, funding
 └── catalog/
     └── manifests/*.json
 ```
@@ -155,7 +231,9 @@ date, value, series
 - `BAMLH0A0HYM2` only covers from 2023-12 in the public download; the macro overlay
   is not reproducible with full HY OAS from 2018.
 
-## Freqtrade track
+## Freqtrade route (bot)
 
-The crypto bot uses another path (`user_data/data/binance/*.feather`) and another command
-(`make download`). Details in `docs/bot/DATA.md`.
+The crypto bot uses another path (`user_data/data/binance/*.feather`) and another
+command (`make download`). It is independent from the portfolio Parquet: do not
+mix feather and Parquet, and do not feed bot OHLCV into the portfolio backtest.
+Details in `docs/bot/DATA.md`.
