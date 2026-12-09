@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.37 — BTC ETF flows analysis
+- Added manual Farside CSV schema and `data/external/etf_flows/README.md`.
+- Added `research/etf_flows.py` + `make etf-flows`: 1d/5d/20d flows, ex-GBTC,
+  z-score, breadth, conditional forward returns and lead-lag.
+- Added `docs/research/ETF_FLOWS.md` and the flow context in the open experiment.
+- Tests: 33 OK.
+
 ## v0.1.36 — Pre-registered three-order paper experiment
 - Added `risk/EXPERIMENT_2026-12.md` with exact limits, stops, targets, order
   ids, risk, leverage deviation and evaluation protocol.

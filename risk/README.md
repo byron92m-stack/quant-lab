@@ -77,11 +77,19 @@ Pending for live:
 - [`docs/research/BTC_EVENT_STUDY.md`](../docs/research/BTC_EVENT_STUDY.md):
   what happened after -15% days and 20-day low sweeps (fixed thresholds, no
   optimization).
+- [`docs/research/ETF_FLOWS.md`](../docs/research/ETF_FLOWS.md): US spot BTC ETF
+  flows, regimes and the look-ahead rule.
 
 Sizing and liquidation check:
 
 ```bash
 make position-size EQUITY=100000 RISK=1 ENTRY=45000 STOP=40000 LEV=3 TP=50000
+```
+
+ETF flow analysis:
+
+```bash
+make etf-flows
 ```
 
 Journal stats:

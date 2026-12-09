@@ -6,6 +6,7 @@ Supporting research for the employer-facing portfolio docs.
 - [BTC pairs](BTC_PAIRS.md) — BTC vs gold, bonds, cash, SPY, DXY.
 - [BTC trio](BTC_TRIO.md) — BTC/GLD/SPY grid and frontier.
 - [BTC event study](BTC_EVENT_STUDY.md) — sell-offs and 20-day low sweeps.
+- [BTC ETF flows](ETF_FLOWS.md) — US spot ETF flows, regimes and caveats.
 - [DCA 10 years](DCA_10Y.md) — BTC-only DCA.
 - [DCA portfolios 10 years](DCA_PORTFOLIOS_10Y.md) — BTC vs 60/40 vs risk budget.
 - [DCA trio](DCA_TRIO.md) — 20/50/30 vs singles.

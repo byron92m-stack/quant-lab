@@ -61,6 +61,24 @@ Total margin if all fill: **6,178.86**. Total risk if all stop: **~3,002**
 - **Expected:** rejection at the POC; price returns to 55.4k, then 52k.
 - **Invalidation:** daily close above 61,800 or a strong break of 60.5k.
 
+## Flow context at entry
+
+Latest complete Farside print before the orders (2026-12-08 close):
+
+| Metric | Value |
+|---|---:|
+| 1-day net flow | +418.2m |
+| 5-day cumulative | -428.9m |
+| 20-day cumulative | -5,464.2m |
+| 5-day ex-GBTC | -347.2m |
+| 5-day z-score | +0.02 |
+| Breadth | 17% |
+
+Two positive sessions (+214.0m and +418.2m) inside a 20-day outflow. That is a
+short-term headwind for the two shorts and short-term support for the long, but
+it is not a flow regime change. Record these values in the post-mortem; the
+analysis lives in `docs/research/ETF_FLOWS.md`.
+
 ## Evaluation protocol
 
 For each order, record:

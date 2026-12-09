@@ -42,6 +42,20 @@ flowchart LR
 Research period: **2018-01-01 → today**. Train ≤2024-12-31; holdout 2025-2026.
 DCA uses 2016-12 → 2026-12 (Yahoo BTC-USD, GLD, SPY).
 
+### ETF flows (manual)
+
+US spot BTC ETF flows are maintained separately from the price/macro ETL:
+
+- **Source:** Farside Investors,
+  https://farside.co.uk/bitcoin-etf-flow-all-data/ (US spot only).
+- **File:** `data/external/etf_flows/btc_etf_flows.csv` (gitignored).
+- **Units:** USD millions; negative = net outflow; blanks = not reported.
+- **Update:** manual, once per day after the US close. See
+  `data/external/etf_flows/README.md`.
+- **Analysis:** `make etf-flows` writes `research/out/etf_flows.json`.
+- **Timing:** the flow for day T is published after the close; the analysis
+  enters at the close of T+1 to avoid look-ahead.
+
 ## Storage
 
 ```text
@@ -53,6 +67,8 @@ data/
 ├── processed/
 │   ├── prices_daily.parquet
 │   └── macro_daily.parquet
+├── external/
+│   └── etf_flows/btc_etf_flows.csv
 └── catalog/
     └── manifests/*.json
 ```

@@ -200,6 +200,7 @@ Start here:
 | `risk/PLAYBOOK.md` | Manual trading limits, checklist and journal |
 | `risk/POSTMORTEM_2026-12.md` | Anonymized review of a 10x paper trade |
 | `docs/research/BTC_EVENT_STUDY.md` | Sell-off and low-sweep study |
+| `docs/research/ETF_FLOWS.md` | US spot BTC ETF flows and regimes |
 | `docs/dashboard.html` | Self-contained HTML dashboard |
 
 Full index: [docs/INDEX.md](docs/INDEX.md) — bot track, portfolio research, and historical archive.
