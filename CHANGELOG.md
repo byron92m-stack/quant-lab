@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.35 — Manual trading review toolkit
+- Added `risk/PLAYBOOK.md`: hard limits, pre-trade checklist, entry/exit and
+  re-entry rules, account circuit breakers, journal and promotion gate.
+- Added `risk/POSTMORTEM_2026-12.md`: anonymized 10x paper-trade review.
+- Added `quantlab.risk.position` + CLI + `make position-size`: size from risk,
+  verify the stop against the liquidation price.
+- Added `research/journal_stats.py`, `risk/JOURNAL.md` and
+  `risk/journal_template.csv` + `make journal-stats`.
+- Added `research/btc_event_study.py` and
+  `docs/research/BTC_EVENT_STUDY.md` + `make btc-event-study`.
+- Tests: 29 OK.
+
 ## v0.1.34 — Align BTC_TRIO wording with full sample
 - `docs/research/BTC_TRIO.md` distinguishes full-sample metrics (2018-2026) from
   the 2018-2024 selection window.

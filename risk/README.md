@@ -1,5 +1,16 @@
 # Risk
 
+This folder covers two separate scopes:
+
+- the **systematic bot** rules below;
+- the **manual trading review** process in `PLAYBOOK.md`, `POSTMORTEM_2026-12.md`
+  and `JOURNAL.md`. Manual trades are journaled in `state/manual_journal.csv`
+  (gitignored) and never feed the systematic portfolio backtest.
+
+The repo remains paper-only. Live execution is outside its scope.
+
+## Systematic bot
+
 Initial lab rules:
 
 - A single position in BTC/USDT.
@@ -52,3 +63,30 @@ Pending for live:
 - test the flatten with a real position in paper;
 - automatic position reconciliation;
 - test Telegram/webhook with real credentials.
+
+## Manual trading review
+
+- [`PLAYBOOK.md`](PLAYBOOK.md): hard limits, pre-trade checklist, entry/exit and
+  re-entry rules, account circuit breakers, journal and promotion gate.
+- [`POSTMORTEM_2026-12.md`](POSTMORTEM_2026-12.md): anonymized review of one 10x
+  paper trade and the pending order that repeated the same leverage error.
+- [`JOURNAL.md`](JOURNAL.md) and [`journal_template.csv`](journal_template.csv):
+  one-row-per-trade journal and the stats command.
+- [`docs/research/BTC_EVENT_STUDY.md`](../docs/research/BTC_EVENT_STUDY.md):
+  what happened after -15% days and 20-day low sweeps (fixed thresholds, no
+  optimization).
+
+Sizing and liquidation check:
+
+```bash
+make position-size EQUITY=100000 RISK=1 ENTRY=45000 STOP=40000 LEV=3 TP=50000
+```
+
+Journal stats:
+
+```bash
+make journal-stats JOURNAL=state/manual_journal.csv
+```
+
+The manual track is a personal risk process, not a signal service. It does not
+change the systematic paper portfolio and it is not financial advice.

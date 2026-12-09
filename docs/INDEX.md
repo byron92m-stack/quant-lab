@@ -19,7 +19,10 @@
 - [Bot index](bot/README.md) — Freqtrade case study, data, strategy, runbook.
 
 ## Portfolio research
-- [Research index](research/README.md) — BTC pairs/trio/allocation, DCA, old portfolio test.
+- [Research index](research/README.md) — BTC pairs/trio/allocation, DCA, event study.
+
+## Risk and manual trading
+- [Risk index](../risk/README.md) — bot protections, playbook, post-mortem, journal.
 
 ## Historical archive
 - [Archive index](archive/README.md) — grid, Donchian, regime, EMA/RSI, levels,

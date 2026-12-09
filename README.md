@@ -80,7 +80,8 @@ infrastructure.
 ## Non-goals
 
 - Not a Bloomberg terminal, broker, or execution platform: research and paper only.
-- Not a bot to "recover" losses nor for discretionary trading.
+- Not a discretionary signal service: the systematic track is rules-based;
+  manual trades are journaled separately and never feed the portfolio backtest.
 - Not HFT, market making nor latency arbitrage.
 - Not a directional ML platform.
 - Not live with real money until the validation and paper gates are complete.
@@ -103,6 +104,7 @@ infrastructure.
 - Level research: volume profile, swings, ATR, confluence.
 - Operations: watchdog, flatten via API, alerts, systemd.
 - Multi-asset paper portfolio bot: 20/50/30 with SQLite, heartbeat and systemd.
+- Risk process: position sizing, liquidation checks, trade journal and event study.
 - Documented negative results: grid, DCA, Donchian, filters, EMA/RSI, softmax.
 
 ## Architecture
@@ -172,7 +174,7 @@ executable code, and the rest are data, operations, and tests.
 | `user_data/strategies/` | Freqtrade strategies |
 | `user_data/data/` | OHLCV downloaded by Freqtrade |
 | `data/external/obm_capa3/` | On-chain series from the `obm` audit (read-only) |
-| `risk/` | Risk rules and documentation |
+| `risk/` | Risk rules, manual playbook, post-mortem and journal |
 | `ops/` | systemd service and operations |
 | `docker-compose.yml` | Freqtrade and research services |
 | `Makefile` | Reproducible commands |
@@ -195,6 +197,9 @@ Start here:
 | `docs/DATA_PIPELINE.md` | ETL, sources, storage |
 | `docs/DECISIONS.md` | Decisions and rationale |
 | `docs/ROADMAP.md` | Next steps |
+| `risk/PLAYBOOK.md` | Manual trading limits, checklist and journal |
+| `risk/POSTMORTEM_2026-12.md` | Anonymized review of a 10x paper trade |
+| `docs/research/BTC_EVENT_STUDY.md` | Sell-off and low-sweep study |
 | `docs/dashboard.html` | Self-contained HTML dashboard |
 
 Full index: [docs/INDEX.md](docs/INDEX.md) — bot track, portfolio research, and historical archive.
