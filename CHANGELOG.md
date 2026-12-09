@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.34 — Align BTC_TRIO wording with full sample
+- `docs/research/BTC_TRIO.md` distinguishes full-sample metrics (2018-2026) from
+  the 2018-2024 selection window.
+- No metric changed.
+
 ## v0.1.33 — Use "full sample" for 2018-2026 metrics
 - `EXECUTIVE_SUMMARY.md` and `PORTFOLIO_RESULTS.md` label the 2018-2026 backtest as
   "full sample"; selection is stated as the 2018-2024 window.

@@ -1,11 +1,14 @@
 # BTC + GLD + SPY — trio
 
-> **Note (2026-12 audit):** 20/50/30 is the **in-sample** optimum under DD ≤ -30%,
-> not the OOS winner. PBO ≈ 0.50-0.60 and rank 81/231 by OOS Sharpe. See
+> **Note (2026-12 audit):** 20/50/30 is the **selection-window** optimum under
+> DD ≤ -30%, not the OOS winner. PBO ≈ 0.50-0.60 and rank 81/231 by OOS Sharpe. See
 > `docs/SELECTION_BIAS.md` and `docs/PORTFOLIO_RESULTS.md`.
 
 Date: 2026-12-08. 2018-01-02 → 2026-12-07. Monthly rebalance, 10 bps.
 Grid of weights in 5% steps (231 combinations). Train ≤2024; holdout 2025-26.
+
+Table columns: CAGR, Vol, Sharpe and DD are full sample 2018-2026;
+Train Sharpe is 2018-2024; Hold. is 2025-26.
 
 ## Correlations
 
@@ -82,9 +85,9 @@ peak pays -53.5% DD and a negative holdout: it is a return ceiling, not a risk o
 
 ## Warning
 
-This is an **in-sample** optimization over 2018-2026. The grid picks the past; the
-holdout only confirms. Before adopting it you have to validate with walk-forward,
-block bootstrap and sensitivity to weights/costs/rebalancing.
+This is a **selection-window** optimization over 2018-2024. The grid reports the
+full 2018-2026 sample; the holdout only confirms. Before adopting it you have to
+validate with walk-forward, block bootstrap and sensitivity to weights/costs/rebalancing.
 
 ## Reproduce
 
