@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.41 — Positioning data and regime
+- Added `quantlab.data.manual`: generic manifests/checks for external CSVs.
+- Added `research/positioning.py`: funding, basis, open interest, F&G and optional
+  liquidations; refresh, check and regime report.
+- Added `make positioning`, `positioning-refresh`, `positioning-check`; the check
+  is part of `make verify-data`.
+- Added `docs/research/BTC_POSITIONING.md`, playbook filters and experiment
+  context.
+- Tests: 39 OK.
+
 ## v0.1.40 — ETF flow manifest and check
 - Added `quantlab.data.etf_flows`: schema validation, SHA-256 manifest and
   verifier.

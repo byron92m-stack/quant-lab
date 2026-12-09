@@ -79,6 +79,25 @@ short-term headwind for the two shorts and short-term support for the long, but
 it is not a flow regime change. Record these values in the post-mortem; the
 analysis lives in `docs/research/ETF_FLOWS.md`.
 
+## Positioning context at entry
+
+Latest `make positioning` before the orders (2026-12-09):
+
+| Metric | Value |
+|---|---:|
+| Funding, last | +4.8% ann |
+| Funding, 30d mean | +4.3% ann |
+| Basis, last | -3.7 bp |
+| Open interest | 109,544 BTC ($5.18b) |
+| OI, 7d change | +7.3% |
+| F&G | 5 (Extreme Fear) |
+| Flags | extreme fear, negative basis |
+
+Low funding says longs are not crowded; high-ish OI plus extreme fear says the
+market is fragile to squeezes in both directions. That is a warning against
+adding size to either short, not a reason to flip long. Record these values in
+the post-mortem.
+
 ## Evaluation protocol
 
 For each order, record:

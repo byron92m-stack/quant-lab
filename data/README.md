@@ -7,7 +7,7 @@ READMEs, code, docs and derived summaries are versioned.
 |---|---|---|---|
 | Bot OHLCV (Freqtrade) | `user_data/data/binance/*.feather` | `make download` | Bot backtest/dry-run and volume profile |
 | Research ETL | `raw/`, `processed/`, `catalog/manifests/` | `make ingest-data` / `verify-data` | Multi-asset portfolio, validation and dashboard |
-| Manual external | `external/etf_flows/`, `external/obm_capa3/`, `external/*.csv` | `make etf-flows` | ETF flow, on-chain and sentiment context |
+| Manual external | `external/etf_flows/`, `external/obm_capa3/`, `external/*.csv` | `make etf-flows` / `make positioning` | ETF flow, positioning, on-chain and sentiment context |
 
 ## Research ETL
 
@@ -29,6 +29,17 @@ make verify-data
 
 Manual external data does **not** feed the portfolio backtest. ETF flows are
 joined to BTC daily by date in `research/etf_flows.py`.
+
+### Positioning
+
+- `funding_btcusdt.csv`, `spot_8h_btcusdt.csv`, `perp_8h_btcusdt.csv`,
+  `oi_btcusdt.csv`, `fear_greed.csv`: fetch with `make positioning-refresh`.
+- `liquidations_btcusdt.csv`: optional manual CSV; copy
+  `liquidations_template.csv` and fill it.
+- `manifests/`: local manifests written by the refresh; verify with
+  `make positioning-check`.
+- `make positioning` writes the regime report; `make verify-data` includes the
+  check.
 
 ## Bot OHLCV
 

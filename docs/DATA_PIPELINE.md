@@ -20,7 +20,7 @@ OpenBB is not used as a main dependency.
 |---|---|---|---|---|---|
 | **Bot OHLCV** | Backtest and dry-run the BTC strategy; build the volume profile | Binance via Freqtrade | `make download` | `user_data/data/binance/*.feather` | Bot, volume profile |
 | **Research ETL** | Multi-asset returns, risk, validation and dashboard | Binance + Yahoo + FRED | `make ingest-data` / `make verify-data` | `data/processed/*.parquet` + local manifests | Portfolio, research, paper portfolio, dashboard |
-| **External manual** | ETF flow regime, on-chain context, sentiment/carry | Farside CSV, OBM, F&G/funding | `make etf-flows` / `etf-flows-check` | `data/external/...` + manifest | ETF analysis, risk context |
+| **External manual** | ETF flow, positioning, on-chain and sentiment context | Farside, Binance funding/OI, Alternative.me, OBM | `make etf-flows` / `positioning` and checks | `data/external/...` + manifests | ETF analysis, positioning regime, risk context |
 
 ## How they relate
 
@@ -32,6 +32,9 @@ OpenBB is not used as a main dependency.
 - **ETF flows are an overlay, not an input to the backtest.** `research/etf_flows.py`
   joins the flow CSV to BTC daily prices by date. Flows are used as a filter or
   context, never as a portfolio weight or a cause.
+- **Positioning data is a regime filter.** Funding, basis, OI and F&G are joined
+  to BTC daily and used to avoid crowded or fragile trades. They are not
+  portfolio weights and do not change the systematic backtest.
 - **Manual external data is deliberately outside the ETL.** OBM, F&G and funding
   are research inputs. They are not versioned and do not affect the headline
   portfolio result.
@@ -46,8 +49,11 @@ OpenBB is not used as a main dependency.
 | Prices | Portfolio returns, risk, allocation | Binance + Yahoo | `data/processed/prices_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
 | Macro | Real yield, HY OAS, dollar, Fed balance sheet | FRED | `data/processed/macro_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
 | ETF flows | Flow regime and confirmation | Farside (US spot) | `data/external/etf_flows/btc_etf_flows.csv` | Manual, after US close | manifest + SHA256 (when present) | No |
+| Funding / basis | Crowding and carry | Binance | `data/external/funding_btcusdt.csv`, `spot_8h_btcusdt.csv`, `perp_8h_btcusdt.csv` | `make positioning-refresh` | manifest + SHA256 | No |
+| Open interest | Leverage and crowding | Binance USD-M | `data/external/oi_btcusdt.csv` | `make positioning-refresh` | manifest + SHA256 | No |
+| Fear & Greed | Sentiment regime | Alternative.me | `data/external/fear_greed.csv` | `make positioning-refresh` | manifest + SHA256 | No |
+| Liquidations | Flush / deleveraging | Manual export | `data/external/liquidations_btcusdt.csv` | Manual | manifest when present | No |
 | OBM on-chain | Exploratory on-chain features | External OBM audit | `data/external/obm_capa3/` | Static copy | SHA256SUMS | Partial |
-| F&G / funding | Sentiment and carry research | External CSVs | `data/external/*.csv` | Manual | — | No |
 
 `data/`, `user_data/data/` and `state/` are gitignored. The repository versions
 the READMEs, the executable code, the docs and the derived summaries, not the raw
@@ -134,6 +140,25 @@ US spot BTC ETF flows are maintained separately from the price/macro ETL:
   checks the manifest checksum, rows, range and schema. If the CSV is absent,
   the check is skipped instead of failing the price/macro verification.
 
+### Positioning (funding, basis, OI, F&G)
+
+- **Objective:** detect crowded or fragile BTC positioning before adding risk.
+- **Sources:** Binance USD-M funding, spot/perp 8h klines and open interest;
+  Alternative.me Fear & Greed; liquidations are a manual CSV.
+- **Files:** `funding_btcusdt.csv`, `spot_8h_btcusdt.csv`,
+  `perp_8h_btcusdt.csv`, `oi_btcusdt.csv`, `fear_greed.csv`,
+  `liquidations_btcusdt.csv` (optional).
+- **Refresh:** `make positioning-refresh` (public APIs, no key); liquidations
+  are copied manually from `liquidations_template.csv`.
+- **Analysis:** `make positioning` writes `research/out/positioning.json` and
+  prints funding, basis, OI, F&G and flags.
+- **Manifests:** `data/external/manifests/` (local, gitignored), written by the
+  refresh; `make positioning-check` verifies checksums.
+- **Relation:** joined to BTC daily as a regime filter. It does not enter the
+  portfolio backtest.
+- **Timing:** funding is 8h; OI/F&G are daily; Binance OI history is limited to
+  about 30 days.
+
 ## Storage
 
 ```text
@@ -148,8 +173,14 @@ data/
 ├── external/
 │   ├── etf_flows/btc_etf_flows.csv
 │   ├── etf_flows/manifest.json
-│   ├── obm_capa3/
-│   └── *.csv                  # F&G, funding
+│   ├── funding_btcusdt.csv
+│   ├── spot_8h_btcusdt.csv
+│   ├── perp_8h_btcusdt.csv
+│   ├── oi_btcusdt.csv
+│   ├── fear_greed.csv
+│   ├── liquidations_btcusdt.csv
+│   ├── manifests/
+│   └── obm_capa3/
 └── catalog/
     └── manifests/*.json
 ```
@@ -167,8 +198,8 @@ make verify-data
 
 It checks that every file referenced by a manifest still exists and that its
 SHA-256 matches. The ETL also verifies at the end of each run and fails if anything
-does not add up. `make verify-data` also runs the ETF flow check; if the manual
-CSV is absent, that part is skipped.
+does not add up. `make verify-data` also runs the ETF flow and positioning
+checks; optional files that are absent are skipped.
 
 ## ETL
 

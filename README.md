@@ -145,7 +145,7 @@ flowchart LR
 |---|---|---|---|---|
 | **Bot OHLCV** | Backtest/dry-run the BTC strategy; volume profile | `make download` | `user_data/data/binance/*.feather` | Bot, volume profile |
 | **Research ETL** | Multi-asset returns, risk and validation | `make ingest-data` / `verify-data` | `data/processed/*.parquet` + manifests | Portfolio, research, paper portfolio, dashboard |
-| **Manual external** | ETF flow, on-chain and sentiment context | `make etf-flows` / `etf-flows-check` | `data/external/...` + manifest | ETF analysis, risk context |
+| **Manual external** | ETF flow, positioning, on-chain and sentiment context | `make etf-flows` / `positioning` + checks | `data/external/...` + manifests | ETF analysis, positioning regime, risk context |
 
 The routes share public data but not files: the bot does not read the portfolio
 Parquet, and ETF flows never become a portfolio weight. `make etf-flows` covers
@@ -217,6 +217,7 @@ Start here:
 | `risk/POSTMORTEM_2026-12.md` | Anonymized review of a 10x paper trade |
 | `docs/research/BTC_EVENT_STUDY.md` | Sell-off and low-sweep study |
 | `docs/research/ETF_FLOWS.md` | US spot BTC ETF flows and regimes |
+| `docs/research/BTC_POSITIONING.md` | Funding, basis, OI, F&G and flags |
 | `docs/dashboard.html` | Self-contained HTML dashboard |
 
 Full index: [docs/INDEX.md](docs/INDEX.md) — bot track, portfolio research, and historical archive.

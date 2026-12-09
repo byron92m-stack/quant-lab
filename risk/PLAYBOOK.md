@@ -48,7 +48,24 @@ Do not open a position until every box is true.
       catalysts; no entry during a >5% daily drop without a confirmation.
 - [ ] **Journal:** the pre-trade row is written before the order is placed.
 
-## 3. Entry rules
+## 3. Positioning filters (BTC)
+
+Before a BTC entry, run `make positioning` and record funding, basis, OI
+percentile and F&G in the journal. These are filters, not triggers.
+
+- **No new long** if 30d funding > **+20% annualized** and OI percentile > **80%**
+  (crowded long).
+- **No new short** if 30d funding < **-10% annualized** and OI percentile > **80%**
+  (crowded short).
+- **Extreme fear (<20) + negative basis:** do not initiate shorts without a clear
+  rejection; squeeze risk is elevated.
+- **Extreme greed (>80):** do not initiate longs without a clear reclaim.
+- **OI +10% in 7 days with price stalling:** reduce size or wait; deleveraging
+  risk.
+- **Missing liquidations:** the deleveraging flag is unavailable; do not assume
+  it is false.
+
+## 4. Entry rules
 
 A long is allowed only when at least one of these is true:
 
@@ -69,7 +86,7 @@ A long is **not** allowed because:
 - funding is negative or the crowd is short;
 - a 10x position "only needs a small move".
 
-## 4. Exit rules
+## 5. Exit rules
 
 - **Stop:** fixed at the invalidation level. Never widen it. Move it to
   breakeven only after +1R and a confirmed higher low.
@@ -81,7 +98,7 @@ A long is **not** allowed because:
 - **Thesis stop:** if the reason for the trade disappears (regime change, broken
   level, news), exit even if the stop is not hit.
 
-## 5. Re-entry rules
+## 6. Re-entry rules
 
 - After a stop, wait **24 hours** and require a **new trigger**.
 - Do not place a limit below the low after a flush. If the level is interesting,
@@ -91,7 +108,7 @@ A long is **not** allowed because:
 - Never move the stop to "give it room". If it needs more room, the size was too
   big or the stop was in the wrong place.
 
-## 6. Account circuit breakers
+## 7. Account circuit breakers
 
 | Trigger | Action |
 |---|---|
@@ -106,7 +123,7 @@ A long is **not** allowed because:
 The circuit breakers are not suggestions. They are the reason the account is
 still there after a bad week.
 
-## 7. Journal
+## 8. Journal
 
 Every trade gets one row, before and after. Template:
 [`journal_template.csv`](journal_template.csv). Instructions:
@@ -130,7 +147,7 @@ Review weekly:
 - rule adherence: how many trades followed the checklist?
 - the three worst trades: which rule would have prevented them?
 
-## 8. Promotion gate to real money
+## 9. Promotion gate to real money
 
 The repo stays paper-only. If you decide to trade real money, it is outside this
 repo and your responsibility. Before that, require:
@@ -146,7 +163,7 @@ Then start real at **10-25% of the intended size**, with risk capital only, and
 scale only after 20+ real trades with similar stats. If the stats degrade, go
 back to paper. Never skip the gate because the last trade was a winner.
 
-## 9. Common failure modes
+## 10. Common failure modes
 
 - 10x leverage with a stop inside the daily range.
 - A stop at the prior low or a round number, where liquidity sits.
@@ -157,7 +174,7 @@ back to paper. Never skip the gate because the last trade was a winner.
 - Judging a rule by one trade, or by the last three trades.
 - Mixing the discretionary P&L with the systematic paper portfolio.
 
-## 10. Disclaimer
+## 11. Disclaimer
 
 This is an educational risk process for a paper-trading lab. It is not
 financial advice, not a signal service, and not a guarantee. Markets can gap

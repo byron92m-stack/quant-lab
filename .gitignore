@@ -13,6 +13,9 @@ __pycache__/
 *.pyc
 .venv/
 data/external/fear_greed.csv
+data/external/oi_btcusdt.csv
+data/external/liquidations_btcusdt.csv
+data/external/manifests/
 data/external/etf_flows/*.csv
 data/external/etf_flows/*.json
 data/external/funding_btcusdt.csv
