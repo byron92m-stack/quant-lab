@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.42 — Journal context and FRED fundamentals
+- Added CPIAUCSL, CPILFESL, DFF, DGS2, DGS10 and T10YIE to the macro ETL.
+- Added journal context columns and `make journal-context`: ETF flows, funding,
+  basis, OI and F&G as of each entry date, without look-ahead.
+- Updated `JOURNAL.md` and the playbook workflow.
+- Tests: 42 OK.
+
 ## v0.1.41 — Positioning data and regime
 - Added `quantlab.data.manual`: generic manifests/checks for external CSVs.
 - Added `research/positioning.py`: funding, basis, open interest, F&G and optional

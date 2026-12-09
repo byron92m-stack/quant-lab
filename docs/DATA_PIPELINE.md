@@ -47,7 +47,7 @@ OpenBB is not used as a main dependency.
 |---|---|---|---|---|---|---|
 | Bot OHLCV | Strategy backtest, dry-run, volume profile | Binance via Freqtrade | `user_data/data/binance/*.feather` | `make download` | — | No |
 | Prices | Portfolio returns, risk, allocation | Binance + Yahoo | `data/processed/prices_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
-| Macro | Real yield, HY OAS, dollar, Fed balance sheet | FRED | `data/processed/macro_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
+| Macro | Real yield, HY OAS, dollar, Fed balance sheet, CPI, fed funds, 2Y/10Y, breakeven | FRED | `data/processed/macro_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
 | ETF flows | Flow regime and confirmation | Farside (US spot) | `data/external/etf_flows/btc_etf_flows.csv` | Manual, after US close | manifest + SHA256 (when present) | No |
 | Funding / basis | Crowding and carry | Binance | `data/external/funding_btcusdt.csv`, `spot_8h_btcusdt.csv`, `perp_8h_btcusdt.csv` | `make positioning-refresh` | manifest + SHA256 | No |
 | Open interest | Leverage and crowding | Binance USD-M | `data/external/oi_btcusdt.csv` | `make positioning-refresh` | manifest + SHA256 | No |
@@ -111,9 +111,20 @@ Solid lines are automated; dashed lines are manual or exploratory.
 | BAMLH0A0HYM2 | FRED CSV | daily/weekly | 2023-12 → today (original series 1996; public CSV truncated) | HY OAS |
 | DTWEXBGS | FRED CSV | daily | 2006 → today | broad dollar |
 | WALCL | FRED CSV | weekly | 2002 → today | Fed balance sheet |
+| CPIAUCSL | FRED CSV | monthly | long history | headline CPI |
+| CPILFESL | FRED CSV | monthly | long history | core CPI |
+| DFF | FRED CSV | daily | long history | effective fed funds |
+| DGS2 | FRED CSV | daily | long history | 2Y Treasury |
+| DGS10 | FRED CSV | daily | long history | 10Y Treasury |
+| T10YIE | FRED CSV | daily | 2003 → today | 10Y breakeven inflation |
 
 Research period: **2018-01-01 → today**. Train ≤2024-12-31; holdout 2025-2026.
 DCA uses 2016-12 → 2026-12 (Yahoo BTC-USD, GLD, SPY).
+
+Macro also carries the fundamental block: headline/core CPI, effective fed
+funds, 2Y/10Y yields and 10Y breakeven. All FRED series are the **revised**
+values, not point-in-time vintages; the macro overlay is regime context, not a
+backtest input in the base portfolio.
 
 ### ETF flows (manual)
 

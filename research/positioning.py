@@ -305,6 +305,105 @@ def _change(series: pd.Series, periods: int) -> float | None:
     return float(series.iloc[-1] / series.iloc[-1 - periods] - 1.0)
 
 
+def compute_flags(
+    *,
+    funding_30d: float,
+    oi_pct: float | None = None,
+    oi_change_7d: float | None = None,
+    liq: bool = False,
+    fng: float | None = None,
+    basis_bp: float,
+    basis_pct: float | None = None,
+) -> dict:
+    flags = {}
+    if oi_pct is not None:
+        flags["crowded_long"] = bool(funding_30d > 20 and oi_pct >= 0.80)
+        flags["crowded_short"] = bool(funding_30d < -10 and oi_pct >= 0.80)
+        flags["deleveraging"] = bool(
+            oi_change_7d is not None and oi_change_7d < -10 and liq
+        )
+    if fng is not None:
+        flags["extreme_fear"] = bool(fng <= 20)
+        flags["extreme_greed"] = bool(fng >= 80)
+    flags["negative_basis"] = bool(basis_bp < 0)
+    flags["hot_basis"] = bool(basis_pct is not None and basis_pct >= 0.90)
+    return flags
+
+
+def context_asof(
+    funding: pd.DataFrame,
+    basis: pd.DataFrame,
+    fng: pd.DataFrame | None,
+    oi: pd.DataFrame | None,
+    when,
+) -> dict:
+    """Positioning context known at ``when`` (last observation <= date)."""
+    cutoff = pd.Timestamp(when)
+    if cutoff.tzinfo is not None:
+        cutoff = cutoff.tz_localize(None)
+
+    def naive(frame: pd.DataFrame | None) -> pd.DataFrame | None:
+        if frame is None:
+            return None
+        out = frame.copy()
+        if out.index.tz is not None:
+            out.index = out.index.tz_localize(None)
+        return out
+
+    f = naive(funding)
+    b = naive(basis)
+    o = naive(oi)
+    g = naive(fng)
+    f = f[f.index <= cutoff]
+    b = b[b.index <= cutoff]
+    if f.empty or b.empty:
+        return {
+            "positioning_date": None,
+            "funding_30d_ann_pct": None,
+            "basis_bp": None,
+            "oi_pct_30d": None,
+            "fng": None,
+            "context_flags": "",
+        }
+
+    funding_30d = float(f["rate"].tail(90).mean() * 3 * 365 * 100)
+    basis_bp = float(b["basis"].iloc[-1] * 1e4)
+    basis_pct = _pct(b["basis"].tail(3 * 365), b["basis"].iloc[-1])
+    oi_pct = None
+    oi_change_7d = None
+    o = o[o.index <= cutoff] if o is not None else None
+    if o is not None and not o.empty:
+        oi_pct = _pct(o["open_interest"].tail(30), o["open_interest"].iloc[-1])
+        oi_change_7d = _change(o["open_interest"], 7)
+        if oi_change_7d is not None:
+            oi_change_7d *= 100
+    g = g[g.index <= cutoff] if g is not None else None
+    fng_last = float(g["fng"].iloc[-1]) if g is not None and not g.empty else None
+
+    flags = compute_flags(
+        funding_30d=funding_30d,
+        oi_pct=oi_pct,
+        oi_change_7d=oi_change_7d,
+        liq=False,
+        fng=fng_last,
+        basis_bp=basis_bp,
+        basis_pct=basis_pct,
+    )
+    dates = [f.index.max(), b.index.max()]
+    if o is not None and not o.empty:
+        dates.append(o.index.max())
+    if g is not None and not g.empty:
+        dates.append(g.index.max())
+    return {
+        "positioning_date": str(max(dates).date()),
+        "funding_30d_ann_pct": funding_30d,
+        "basis_bp": basis_bp,
+        "oi_pct_30d": oi_pct * 100 if oi_pct is not None else None,
+        "fng": fng_last,
+        "context_flags": ";".join(sorted(name for name, active in flags.items() if active)),
+    }
+
+
 def analyze() -> dict:
     funding = load_funding(FUNDING)
     rate = funding["rate"]
@@ -363,22 +462,18 @@ def analyze() -> dict:
             "long_share_7d": float(total_7d["long_usd"] / total_7d.sum()) if total_7d.sum() else None,
         }
 
-    flags = {}
-    if oi is not None:
-        oi_pct = report["open_interest"]["percentile_30d"]
-        flags["crowded_long"] = bool(funding_30d > 20 and oi_pct is not None and oi_pct >= 0.80)
-        flags["crowded_short"] = bool(funding_30d < -10 and oi_pct is not None and oi_pct >= 0.80)
-        flags["deleveraging"] = bool(
-            report["open_interest"]["change_7d_pct"] is not None
-            and report["open_interest"]["change_7d_pct"] < -10
-            and liq is not None
-        )
-    if fng is not None:
-        flags["extreme_fear"] = bool(fng["fng"].iloc[-1] <= 20)
-        flags["extreme_greed"] = bool(fng["fng"].iloc[-1] >= 80)
-    flags["negative_basis"] = bool(basis_bp < 0)
-    flags["hot_basis"] = bool(report["basis"]["percentile_1y"] is not None and report["basis"]["percentile_1y"] >= 0.90)
-    report["flags"] = flags
+    oi_pct = report["open_interest"]["percentile_30d"] if "open_interest" in report else None
+    oi_change = report["open_interest"]["change_7d_pct"] if "open_interest" in report else None
+    fng_last = float(fng["fng"].iloc[-1]) if fng is not None else None
+    report["flags"] = compute_flags(
+        funding_30d=funding_30d,
+        oi_pct=oi_pct,
+        oi_change_7d=oi_change,
+        liq=liq is not None,
+        fng=fng_last,
+        basis_bp=basis_bp,
+        basis_pct=report["basis"]["percentile_1y"],
+    )
     report["caveats"] = [
         "Heuristic thresholds, not optimized signals.",
         "Funding/basis/OI are exchange-specific and can be revised.",

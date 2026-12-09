@@ -30,16 +30,34 @@ make journal-stats JOURNAL=state/manual_journal.csv
 | `setup` | One named setup, e.g. `pullback`, `reclaim`, `breakout-retest` |
 | `rule_id` | Rule from `PLAYBOOK.md`, e.g. `R-ENTRY-2` |
 | `notes` | Thesis, invalidation, mistake, lesson. No account numbers or keys |
+| `flow_5d_usd_m` | ETF net flow, 5 sessions before entry |
+| `flow_20d_usd_m` | ETF net flow, 20 sessions before entry |
+| `funding_30d_ann_pct` | 30d mean funding, annualized |
+| `basis_bp` | Perp-spot basis at entry, bp |
+| `oi_pct_30d` | Open-interest percentile (30d) |
+| `fng` | Fear & Greed at entry |
+| `context_flags` | Active positioning flags, e.g. `extreme_fear;negative_basis` |
 
 ## Example
 
 ```csv
-trade_id,date_open,date_close,symbol,side,entry,stop,take_profit,exit,size_units,leverage,fees,risk_amount,pnl,r_multiple,setup,rule_id,notes
-2026-12-001,2026-12-04 18:52,2026-12-05 05:33,BTCUSD,long,44991.59,42000,50000,42002.70,0.33,10,0,987.22,-986.33,-1.00,pullback,R-ENTRY-1,Stop at prior low; swept; 10x too high
+trade_id,date_open,date_close,symbol,side,entry,stop,take_profit,exit,size_units,leverage,fees,risk_amount,pnl,r_multiple,setup,rule_id,notes,flow_5d_usd_m,flow_20d_usd_m,funding_30d_ann_pct,basis_bp,oi_pct_30d,fng,context_flags
+2026-12-001,2026-12-04 18:52,2026-12-05 05:33,BTCUSD,long,44991.59,42000,50000,42002.70,0.33,10,0,987.22,-986.33,-1.00,pullback,R-ENTRY-1,Stop at prior low; swept; 10x too high,-1799.0,-6709.3,5.39,-5.0,100.0,6.0,extreme_fear;negative_basis
 ```
 
 The example is the trade from `POSTMORTEM_2026-12.md`. It is intentionally a
 losing trade: the journal is for learning, not for a highlight reel.
+
+## Context before entry
+
+1. `make etf-flows`
+2. `make positioning`
+3. Write the pre-trade row with the setup and risk.
+4. Run `make journal-context JOURNAL=state/manual_journal.csv`.
+
+The helper looks up the **last observation on or before `date_open`** for ETF
+flows, funding, basis, OI and F&G. It never uses data published after the entry.
+Existing values are preserved unless you pass `--force` via the CLI.
 
 ## Rules
 

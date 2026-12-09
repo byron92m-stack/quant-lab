@@ -1,1 +1,1 @@
-trade_id,date_open,date_close,symbol,side,entry,stop,take_profit,exit,size_units,leverage,fees,risk_amount,pnl,r_multiple,setup,rule_id,notes
+trade_id,date_open,date_close,symbol,side,entry,stop,take_profit,exit,size_units,leverage,fees,risk_amount,pnl,r_multiple,setup,rule_id,notes,flow_5d_usd_m,flow_20d_usd_m,funding_30d_ann_pct,basis_bp,oi_pct_30d,fng,context_flags

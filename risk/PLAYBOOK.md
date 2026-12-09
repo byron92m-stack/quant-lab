@@ -133,10 +133,14 @@ Pre-trade fields: date, symbol, side, setup, rule_id, entry, stop, take_profit,
 size, leverage, risk_amount, R:R, thesis, invalidation.
 Post-trade fields: exit, pnl, r_multiple, fees, rule followed (yes/no), mistake,
 lesson.
+Context fields: ETF flow 5d/20d, funding 30d, basis, OI percentile, F&G and flags.
 
-Run:
+Before the entry, run `make etf-flows` and `make positioning`, then
+`make journal-context` after writing the row. The helper uses only data
+available on or before `date_open`.
 
 ```bash
+make journal-context JOURNAL=state/manual_journal.csv
 make journal-stats JOURNAL=state/manual_journal.csv
 ```
 

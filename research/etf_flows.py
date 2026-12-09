@@ -124,6 +124,30 @@ def summarize(frame: pd.DataFrame, horizons=HORIZONS) -> dict:
     return report
 
 
+def context_asof(flows: pd.DataFrame, when) -> dict:
+    """Flow context known at ``when`` (last observation <= date)."""
+    cutoff = pd.Timestamp(when)
+    if cutoff.tzinfo is not None:
+        cutoff = cutoff.tz_localize(None)
+    frame = flows[flows.index <= cutoff]
+    if frame.empty:
+        return {
+            "flow_date": None,
+            "flow_5d_usd_m": None,
+            "flow_20d_usd_m": None,
+            "flow_5d_ex_gbtc_usd_m": None,
+        }
+    total = frame["Total"]
+    gbtc = frame["GBTC"].fillna(0.0) if "GBTC" in frame.columns else 0.0
+    ex_gbtc = total - gbtc
+    return {
+        "flow_date": str(frame.index.max().date()),
+        "flow_5d_usd_m": float(total.tail(5).sum()),
+        "flow_20d_usd_m": float(total.tail(20).sum()),
+        "flow_5d_ex_gbtc_usd_m": float(ex_gbtc.tail(5).sum()),
+    }
+
+
 def print_summary(report: dict) -> None:
     latest = report["latest"]
     z5 = f"{latest['z5']:+.2f}" if latest["z5"] is not None else "n/a"

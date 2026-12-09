@@ -16,7 +16,18 @@ PROCESSED = ROOT / "data/processed"
 
 CRYPTO = ["BTCUSDT", "ETHUSDT"]
 ETFS = ["GLD", "SPY", "TLT", "SHY", "AAPL"]
-MACRO = ["DFII10", "BAMLH0A0HYM2", "DTWEXBGS", "WALCL"]
+MACRO = [
+    "DFII10",
+    "BAMLH0A0HYM2",
+    "DTWEXBGS",
+    "WALCL",
+    "CPIAUCSL",
+    "CPILFESL",
+    "DFF",
+    "DGS2",
+    "DGS10",
+    "T10YIE",
+]
 
 
 def main():

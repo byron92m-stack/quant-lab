@@ -1,4 +1,4 @@
-.PHONY: check-research allocation-grid policy-optimum verify-data attribution pbo-trio position-size btc-event-study etf-flows etf-flows-check positioning positioning-refresh positioning-check journal-stats help dashboard paper-init paper-run paper-loop paper-status paper-reset charts dca-trio validate-trio btc-trio btc-dxy btc-pairs btc-allocation dca-portfolios dca-monthly portfolio-backtest ingest-data timeframe-sweep test test-watchdog test-research montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
+.PHONY: check-research allocation-grid policy-optimum verify-data attribution pbo-trio position-size btc-event-study etf-flows etf-flows-check positioning positioning-refresh positioning-check journal-stats journal-context help dashboard paper-init paper-run paper-loop paper-status paper-reset charts dca-trio validate-trio btc-trio btc-dxy btc-pairs btc-allocation dca-portfolios dca-monthly portfolio-backtest ingest-data timeframe-sweep test test-watchdog test-research montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -224,6 +224,7 @@ help:
 	@echo "  make positioning-refresh Refresh positioning data + manifests"
 	@echo "  make positioning-check   Verify positioning manifests/checksums"
 	@echo "  make journal-stats       Manual trading journal stats"
+	@echo "  make journal-context     Fill funding/OI/F&G at entry dates"
 	@echo "  make test                Tests"
 	@echo "  make up / make logs      Freqtrade paper + logs"
 
@@ -272,3 +273,6 @@ positioning-check:
 
 journal-stats:
 	docker compose run --rm research /freqtrade/research/journal_stats.py --journal $(or $(JOURNAL),state/manual_journal.csv)
+
+journal-context:
+	docker compose run --rm research /freqtrade/research/journal_context.py --journal $(or $(JOURNAL),state/manual_journal.csv)

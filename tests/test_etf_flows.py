@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from etf_flows import _stats, add_metrics, add_returns
+from etf_flows import _stats, add_metrics, add_returns, context_asof
 from quantlab.data.etf_flows import load_csv, verify, write_manifest
 
 
@@ -67,6 +67,17 @@ class EtfFlowsTest(unittest.TestCase):
         self.assertAlmostEqual(result["mean"], 0.023333, places=5)
         self.assertAlmostEqual(result["hit_rate"], 2 / 3, places=5)
         self.assertAlmostEqual(result["baseline_mean"], 0.01, places=5)
+
+    def test_context_asof_uses_only_past_data(self):
+        index = pd.date_range("2026-12-01", periods=10, freq="D")
+        flows = pd.DataFrame(
+            {"Total": list(range(10, 110, 10)), "GBTC": [0.0] * 10},
+            index=index,
+        )
+        context = context_asof(flows, "2026-12-07")
+        self.assertEqual(context["flow_date"], "2026-12-07")
+        self.assertAlmostEqual(context["flow_5d_usd_m"], 250.0)
+        self.assertAlmostEqual(context["flow_20d_usd_m"], 280.0)
 
     def test_manifest_round_trip_and_corruption(self):
         rows = (
