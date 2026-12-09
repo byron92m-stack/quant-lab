@@ -70,6 +70,8 @@ Pending for live:
   re-entry rules, account circuit breakers, journal and promotion gate.
 - [`POSTMORTEM_2026-12.md`](POSTMORTEM_2026-12.md): anonymized review of one 10x
   paper trade and the pending order that repeated the same leverage error.
+- [`EXPERIMENT_2026-12.md`](EXPERIMENT_2026-12.md): pre-registered three-order
+  test with exact entries, stops, targets, order ids and evaluation protocol.
 - [`JOURNAL.md`](JOURNAL.md) and [`journal_template.csv`](journal_template.csv):
   one-row-per-trade journal and the stats command.
 - [`docs/research/BTC_EVENT_STUDY.md`](../docs/research/BTC_EVENT_STUDY.md):

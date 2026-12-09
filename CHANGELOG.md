@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.36 — Pre-registered three-order paper experiment
+- Added `risk/EXPERIMENT_2026-12.md` with exact limits, stops, targets, order
+  ids, risk, leverage deviation and evaluation protocol.
+- Three paper orders placed on 2026-12-09; results table left for the
+  post-mortem.
+
 ## v0.1.35 — Manual trading review toolkit
 - Added `risk/PLAYBOOK.md`: hard limits, pre-trade checklist, entry/exit and
   re-entry rules, account circuit breakers, journal and promotion gate.
