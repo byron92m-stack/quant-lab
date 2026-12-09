@@ -26,7 +26,7 @@ and how to know whether the result holds out-of-sample instead of being overfitt
 | Dashboard | Self-contained HTML with equity, DD, heatmap, trades and honest reading | `docs/dashboard.html` |
 | Operations | Docker, tests, CI, systemd timer | `Makefile`, `tests/`, `.github/`, `ops/systemd/` |
 
-## 3. Main result (in-sample)
+## 3. Main result (full sample)
 
 Portfolio **20% BTC / 50% GLD / 30% SPY**, monthly rebalancing, 10 bps, 2018-2026:
 
@@ -38,7 +38,9 @@ Portfolio **20% BTC / 50% GLD / 30% SPY**, monthly rebalancing, 10 bps, 2018-202
 | 100% SPY | 13.4% | 0.75 | -33.7% | 0.76 |
 | 60/40 SPY-TLT | 7.4% | 0.65 | -27.7% | 0.68 |
 
-**This is in-sample.** It is not a forward expectation nor proven alpha.
+**This is a full-sample backtest.** Weights were selected on 2018-2024; the
+2025-26 holdout is shown separately and was not used in selection. It is not a
+forward expectation nor proven alpha.
 
 ## 4. What the full sample does not say
 
@@ -64,7 +66,7 @@ not from choosing assets. Costs explain 0.09 pp.
 | 100% BTC | -29.7% | -0.60 | -63.5% |
 
 In 2025-26 **SPY dominates the trio in return, Sharpe and DD**. The phrase "beats gold and
-SPY in return and DD" is only true in-sample.
+SPY in return and DD" is only true in the full sample.
 
 ### 4.3 Selection bias
 
@@ -72,7 +74,7 @@ SPY in return and DD" is only true in-sample.
 - **PBO CSCV ≈ 0.50-0.60**; the trio ranks **81st/231** by OOS Sharpe.
 - The best train Sharpe is **10/55/35**, with holdout **13.2% / 0.76 / -23.3%**
   (rank 38/231), better than 20/50/30.
-- Conclusion: 20/50/30 is an in-sample candidate; for a robust base,
+- Conclusion: 20/50/30 is a selection-window candidate; for a robust base,
   **5/50/45** (14.4% / 1.02, holdout 0.89) or **10/50/40** (15.4% / 1.02, holdout
   0.76). Without BTC, 0/55/45 has holdout 1.01.
 

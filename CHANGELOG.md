@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.33 — Use "full sample" for 2018-2026 metrics
+- `EXECUTIVE_SUMMARY.md` and `PORTFOLIO_RESULTS.md` label the 2018-2026 backtest as
+  "full sample"; selection is stated as the 2018-2024 window.
+- No metric changed.
+
+## v0.1.32 — README: multi-asset research track
+- README title and intro describe both tracks: direct ETL (Binance/Yahoo/FRED →
+  Parquet + manifests) and the Freqtrade bot.
+- Removed the outdated "not a multi-asset product" non-goal; architecture and
+  quickstart are split by track.
+
 ## v0.1.31 — Report OOS drawdown in README
 - README now states the 2025-26 out-of-sample drawdown (-24.3%) and SPY's (-18.8%),
   matching `docs/PORTFOLIO_RESULTS.md` §3.

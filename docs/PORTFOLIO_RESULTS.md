@@ -9,17 +9,19 @@ drawdown, and does the result hold out-of-sample?
 ## Short answer (honest)
 
 **Decision (2026-12-08):** the author keeps **20/50/30** as the paper base for
-maximum in-sample CAGR, accepting a -30% target DD and -40% stress. It is not live.
+maximum CAGR in the 2018-2024 selection window, accepting a -30% target DD and
+-40% stress. It is not live.
 
-**20/50/30 is the best in-sample under DD ≤ -30%, but it is not the best OOS.**
+**20/50/30 is the best in the selection window under DD ≤ -30%, but it is not
+the best OOS.**
 The 17.0% includes **~4.2 pp of rebalancing premium**, not alpha. In 2025-26 the
 trio did **8.3% / Sharpe 0.51**; **SPY did 12.5% / 0.76** and **gold 20.4% / 0.86**.
 The selection of 231 portfolios has **PBO ≈ 0.50-0.60** and the trio ranks **81st/231**
 by OOS Sharpe. For a robust base: **5/50/45** (14.4% / 1.02, holdout 0.89)
 or **10/50/40** (15.4% / 1.02, holdout 0.76). 20/50/30 only if the objective is
-maximum in-sample CAGR.
+maximum selection-window CAGR.
 
-## 1. The portfolio vs alternatives (in-sample)
+## 1. The portfolio vs alternatives (full sample)
 
 ![Equity and drawdown](img/equity.png)
 
@@ -32,9 +34,10 @@ maximum in-sample CAGR.
 | 60/40 SPY-TLT | 7.4% | 12.1% | 0.65 | -27.7% | 0.68 |
 
 2018-01-02 → 2026-12-07, monthly rebalancing, 10 bps. Holdout = 2025-2026.
+Weights were selected on 2018-2024; the holdout was not used in selection.
 
-**Note:** "beats gold and SPY in return and DD" is true **in-sample**. In the 2025-26
-holdout, SPY dominates on all three metrics. See §3.
+**Note:** "beats gold and SPY in return and DD" is true **in the full sample**. In the
+2025-26 holdout, SPY dominates on all three metrics. See §3.
 
 ## 2. Attribution: the 17% is not alpha
 
@@ -95,9 +98,9 @@ Reading:
 - **If you do not rebalance**, the optimum is mostly SPY: 0/55/45 for Sharpe,
   5/15/80 for CAGR with DD ≤ 30%. The 20% BTC is not buy & hold optimal.
 - **The 12.9% is not "your return dropped"**: it is the 20/50/30 without rebalancing. The
-  rebalanced portfolio still gives 17% in-sample, but its OOS is 8.3%.
+  rebalanced portfolio still gives 17% over the full sample, but its OOS is 8.3%.
 - For a robust base: **5/50/45** or **10/50/40**; 20/50/30 only if the explicit
-  objective is maximum in-sample CAGR accepting -30% DD and weak OOS.
+  objective is maximum selection-window CAGR accepting -30% DD and weak OOS.
 - Reproduce: `make policy-optimum` (`research/policy_optimum.py`).
 
 ## 4. How much BTC to add
