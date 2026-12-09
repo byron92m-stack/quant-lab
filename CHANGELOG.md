@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.38 — Correct 10-day ETF flow value
+- Fixed the 10-day cumulative flow in `docs/research/ETF_FLOWS.md` to match the
+  JSON output (-2,240.2m).
+
 ## v0.1.37 — BTC ETF flows analysis
 - Added manual Farside CSV schema and `data/external/etf_flows/README.md`.
 - Added `research/etf_flows.py` + `make etf-flows`: 1d/5d/20d flows, ex-GBTC,

@@ -33,7 +33,7 @@ As of **2026-12-08**:
 |---|---:|
 | 1-day net flow | **+418.2** |
 | 5-day cumulative | **-428.9** |
-| 10-day cumulative | -2,008.8 |
+| 10-day cumulative | -2,240.2 |
 | 20-day cumulative | **-5,464.2** |
 | 5-day ex-GBTC | -347.2 |
 | 5-day z-score (vs 60d) | **+0.02** |
