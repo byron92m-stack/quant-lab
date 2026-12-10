@@ -17,7 +17,7 @@
 - [Roadmap](ROADMAP.md)
 
 ## Bot track
-- [Bot index](bot/README.md) — Freqtrade case study, data, strategy, runbook.
+- [Bot index](bot/README.md) — Freqtrade case study, data, strategy, status, runbook.
 
 ## Portfolio research
 - [Research index](research/README.md) — BTC pairs/trio/allocation, DCA, event study.

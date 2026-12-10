@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.46 — Recruiter-friendly README
+- Added a 30-second summary, recruiter/engineer paths, skills and scope.
+- Portfolio is the main result; the bot is a secondary track.
+- Moved bot operations/status to `docs/bot/STATUS.md`; README is now 217 lines.
+- Tests: 45 OK.
+
 ## v0.1.45 — Fix dashboard language declaration
 - Dashboard and generator now declare `<html lang="en">`; visible text was
   already English.
