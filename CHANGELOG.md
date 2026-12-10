@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.45 — Fix dashboard language declaration
+- Dashboard and generator now declare `<html lang="en">`; visible text was
+  already English.
+- Added a regression test for the language attribute and Spanish accents.
+- Tests: 45 OK.
+
 ## v0.1.44 — Add AGENTS.md
 - Short agent contract: non-negotiables, commands, data/trading rules and
   definition of done, with links to the canonical docs.
