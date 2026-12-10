@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.44 — Add AGENTS.md
+- Short agent contract: non-negotiables, commands, data/trading rules and
+  definition of done, with links to the canonical docs.
+
 ## v0.1.43 — Experiment amendment and as-of journal lag
 - Cancelled the three unfilled original orders; Amendment 1 uses a long at
   47,600 and a short at 51,500, 1% risk each (2% total).

@@ -180,6 +180,7 @@ executable code, and the rest are data, operations, and tests.
 | `src/quantlab/` | Library: data, portfolio, paper bot, CLI |
 | `tests/` | Unit tests |
 | `.github/workflows/` | CI: tests and research check |
+| `AGENTS.md` | Agent instructions and repo guardrails |
 | `research/` | Executable research scripts (not duplicate docs) |
 | `docs/` | Writeups, dashboard, images, research summaries |
 | `docs/bot/` | Freqtrade bot docs |
