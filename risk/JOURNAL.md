@@ -55,8 +55,9 @@ losing trade: the journal is for learning, not for a highlight reel.
 3. Write the pre-trade row with the setup and risk.
 4. Run `make journal-context JOURNAL=state/manual_journal.csv`.
 
-The helper looks up the **last observation on or before `date_open`** for ETF
-flows, funding, basis, OI and F&G. It never uses data published after the entry.
+The helper looks up the **last observation known at `date_open`**. Daily series
+(ETF flows, OI, F&G) are lagged by one day for intraday entries; funding and
+basis use their exact 8h timestamps. It never uses data published after the entry.
 Existing values are preserved unless you pass `--force` via the CLI.
 
 ## Rules

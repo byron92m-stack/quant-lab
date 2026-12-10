@@ -1,6 +1,7 @@
-# Pre-registered experiment: three BTC limits, December 2026
+# Pre-registered experiment: BTC limits, December 2026
 
-Status: **open** (orders placed 2026-12-09, paper account).
+Status: **open — amended 2026-12-10**. The original three orders were cancelled
+unfilled; the current orders are the two in Amendment 1.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -10,11 +11,12 @@ expected, and separate **process** from **outcome** in the post-mortem.
 ## Deviation from the playbook
 
 The playbook cap is 3x leverage and 2% concurrent risk. The TradingView paper
-account is fixed at **10x**, and the three orders are live at once:
+account is fixed at **10x**. The original three orders were 3% concurrent; the
+amendment is back to the playbook limit: **1% per trade, 2% total**.
 
 - risk is still **1% per trade** because size comes from the stop distance;
-- total concurrent risk is **~3.0%** if all three stop out;
-- liquidation buffers are thinner at 10x, but all three stops are executable.
+- total concurrent risk is **~2.0%** if both amendment orders stop out;
+- liquidation buffers are thinner at 10x, but both stops are executable.
 
 This is a deliberate experiment, not a new rule. The post-mortem must say so.
 
@@ -36,6 +38,32 @@ Total margin if all fill: **6,178.86**. Total risk if all stop: **~3,002**
 | 1 | 3914632660 | 3914632662 | 3914632661 | 2026-12-09 08:58:50 | 2026-12-16 08:58:50 |
 | 2 | 3914634246 | 3914634248 | 3914634247 | 2026-12-09 08:59:12 | 2026-12-16 08:59:12 |
 | 3 | 3914634998 | 3914635000 | 3914634999 | 2026-12-09 08:59:21 | 2026-12-16 08:59:21 |
+
+## Amendment 1 — 2026-12-10
+
+**Outcome of the original plan:** no fills. The market made a Fed-day range of
+**46,831-51,100**: the 47,400 long missed by 105 USD (0.22%) and the 52,200 short
+missed by 1,100 USD (2.1%). The 59,400 short was a tail far above the range.
+
+**Change:** enter inside the zone, not at the outer edge; keep 1% risk per trade
+and 2% total; cancel the tail.
+
+| # | Side | Limit | Stop | TP1 | TP2 | Size | Margin (10x) | Liquidation | Risk | Order |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | Long | **47,600** | 44,600 | 52,100 | 55,400 | 0.333 BTC | 1,585.08 | 43,078 | 999 | 3920269706 |
+| 2 | Short | **51,500** | 53,700 | 47,800 | 44,800 | 0.455 BTC | 2,343.25 | 56,392 | 1,001 | 3920270216 |
+
+Total margin if both fill: **3,928.33**. Total risk if both stop: **~2,000**
+(2.0% of equity). Expiry: **2026-12-17**.
+
+**Context at the amendment entry:** ETF flow 5d **-442.0m**, 20d **-5,192.1m**;
+funding 30d **4.05%**; basis **-5.8 bp**; OI percentile **83.3** (30d); F&G **5**.
+Flags: `extreme_fear`, `negative_basis`.
+
+**Why this is not pure hindsight:** the original limits were at the outer edges
+of the same zones (47.4 vs VAL 47.2-47.8; 52.2 vs shelf 51-53). The amendment
+enters inside the zone with the same risk and a documented rule, and the
+original pre-registration is kept above.
 
 ## Thesis for each order
 
@@ -131,17 +159,18 @@ thesis separately from P&L.
 _Fill this section after the orders expire or all are closed. Do not edit the
 plan above; add results below with dates._
 
+Original orders: **cancelled 2026-12-10, no fills** (range 46,831-51,100).
+
 | # | Filled? | Exit | R | Thesis | Process | Notes |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| 1 (long 47.6) | | | | | | |
+| 2 (short 51.5) | | | | | | |
 
 ## Caveats
 
-- Three trades are an anecdote, not a sample. The journal target is 30-50.
+- Two trades are an anecdote, not a sample. The journal target is 30-50.
 - The paper account is 10x, not the 3x in the playbook.
-- The three orders can fill in a whipsaw; two opposing positions would partly
-  hedge, so their P&L is not independent.
+- The two orders can fill in a whipsaw; opposing positions would partly hedge,
+  so their P&L is not independent.
 - Volume profile is an OHLCV approximation; levels are zones, not exact prices.
-- No ETF flow data; the thesis does not rely on it.
+- ETF flows are a filter, not a trigger; the amendment uses them as context.

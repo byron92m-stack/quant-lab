@@ -72,6 +72,7 @@ def update_journal(
     fng: pd.DataFrame | None,
     oi: pd.DataFrame | None,
     force: bool = False,
+    daily_lag_days: int = 1,
 ) -> pd.DataFrame:
     journal = pd.read_csv(path)
     journal.columns = [str(c).strip() for c in journal.columns]
@@ -86,9 +87,15 @@ def update_journal(
         if not force and all(pd.notna(row.get(column)) and str(row.get(column)).strip() for column in CONTEXT_COLUMNS):
             continue
 
-        flow = flow_context(flows, when) if flows is not None and not flows.empty else _empty_flow()
+        flow = (
+            flow_context(flows, when, lag_days=daily_lag_days)
+            if flows is not None and not flows.empty
+            else _empty_flow()
+        )
         pos = (
-            positioning_context(funding, basis, fng, oi, when)
+            positioning_context(
+                funding, basis, fng, oi, when, daily_lag_days=daily_lag_days
+            )
             if funding is not None and basis is not None and not funding.empty and not basis.empty
             else _empty_positioning()
         )

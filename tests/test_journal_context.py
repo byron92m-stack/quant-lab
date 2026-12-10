@@ -41,8 +41,8 @@ class JournalContextTest(unittest.TestCase):
                 fng=fng,
                 oi=oi,
             )
-        self.assertEqual(frame.loc[0, "flow_5d_usd_m"], 250.0)
-        self.assertEqual(frame.loc[1, "flow_5d_usd_m"], 400.0)
+        self.assertEqual(frame.loc[0, "flow_5d_usd_m"], 200.0)
+        self.assertEqual(frame.loc[1, "flow_5d_usd_m"], 350.0)
         self.assertAlmostEqual(frame.loc[0, "funding_30d_ann_pct"], 10.95, places=2)
         self.assertAlmostEqual(frame.loc[0, "basis_bp"], 10.0)
         self.assertEqual(frame.loc[0, "fng"], 10.0)

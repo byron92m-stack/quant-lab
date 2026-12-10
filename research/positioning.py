@@ -336,11 +336,13 @@ def context_asof(
     fng: pd.DataFrame | None,
     oi: pd.DataFrame | None,
     when,
+    daily_lag_days: int = 0,
 ) -> dict:
-    """Positioning context known at ``when`` (last observation <= date)."""
+    """Positioning context known at ``when`` (daily series can lag by N days)."""
     cutoff = pd.Timestamp(when)
     if cutoff.tzinfo is not None:
         cutoff = cutoff.tz_localize(None)
+    daily_cutoff = cutoff.normalize() - pd.Timedelta(days=daily_lag_days)
 
     def naive(frame: pd.DataFrame | None) -> pd.DataFrame | None:
         if frame is None:
@@ -371,13 +373,13 @@ def context_asof(
     basis_pct = _pct(b["basis"].tail(3 * 365), b["basis"].iloc[-1])
     oi_pct = None
     oi_change_7d = None
-    o = o[o.index <= cutoff] if o is not None else None
+    o = o[o.index <= daily_cutoff] if o is not None else None
     if o is not None and not o.empty:
         oi_pct = _pct(o["open_interest"].tail(30), o["open_interest"].iloc[-1])
         oi_change_7d = _change(o["open_interest"], 7)
         if oi_change_7d is not None:
             oi_change_7d *= 100
-    g = g[g.index <= cutoff] if g is not None else None
+    g = g[g.index <= daily_cutoff] if g is not None else None
     fng_last = float(g["fng"].iloc[-1]) if g is not None and not g.empty else None
 
     flags = compute_flags(

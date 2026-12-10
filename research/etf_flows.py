@@ -124,11 +124,12 @@ def summarize(frame: pd.DataFrame, horizons=HORIZONS) -> dict:
     return report
 
 
-def context_asof(flows: pd.DataFrame, when) -> dict:
-    """Flow context known at ``when`` (last observation <= date)."""
+def context_asof(flows: pd.DataFrame, when, lag_days: int = 0) -> dict:
+    """Flow context known at ``when`` (last observation <= date - lag)."""
     cutoff = pd.Timestamp(when)
     if cutoff.tzinfo is not None:
         cutoff = cutoff.tz_localize(None)
+    cutoff = cutoff.normalize() - pd.Timedelta(days=lag_days)
     frame = flows[flows.index <= cutoff]
     if frame.empty:
         return {

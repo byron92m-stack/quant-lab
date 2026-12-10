@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.43 — Experiment amendment and as-of journal lag
+- Cancelled the three unfilled original orders; Amendment 1 uses a long at
+  47,600 and a short at 51,500, 1% risk each (2% total).
+- Journal context now lags daily ETF/OI/F&G series by one day for intraday
+  entries, while funding/basis use exact 8h timestamps.
+- Tests: 42 OK.
+
 ## v0.1.42 — Journal context and FRED fundamentals
 - Added CPIAUCSL, CPILFESL, DFF, DGS2, DGS10 and T10YIE to the macro ETL.
 - Added journal context columns and `make journal-context`: ETF flows, funding,
