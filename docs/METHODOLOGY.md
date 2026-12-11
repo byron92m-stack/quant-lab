@@ -40,9 +40,9 @@ drawdown, and does the result hold out-of-sample?
 - **Costs:** `turnover × equity × cost_bps / 1e4`; default **10 bps**.
 - Between rebalances the weights **drift** with prices (there is no daily rebalancing).
 - No leverage, no short, no non-zero cash (except residual).
-- The **paper bot** trades on T+1 closes: it processes the already-closed daily candle and
-  rebalances at the close of the first common day of the month. That is why it can differ
-  slightly from the backtest.
+- The **paper bot** processes the already-closed daily candle and rebalances at the close
+  of the first common day of the month. The engine and research simulators use the same
+  calendar; remaining differences are rounding/units, not a calendar offset.
 
 ### 3.1 Research window
 
@@ -57,13 +57,13 @@ of the direct ETL; it prevents a single exceptional year from dominating the con
 | Start | CAGR 20/50/30 |
 |---|---:|
 | 2017-08 (external audit) | ~20.5% |
-| **2018-01** | **17.0%** |
+| **2018-01** | **17.2%** |
 | 2019-01 | 23.1% |
-| 2020-01 | 20.9% |
+| 2020-01 | 21.0% |
 | 2021-01 | 14.4% |
 
 The result depends on the start; that is why the window and the sensitivity are reported,
-and the 17% is not presented as a constant.
+and the 17.2% is not presented as a constant.
 
 ## 4. Metrics
 
@@ -85,11 +85,11 @@ it is a relative Sharpe for comparing portfolios, not an absolute excess.
 
 | Portfolio | CAGR | Sharpe | Max DD |
 |---|---:|---:|---:|
-| 20/50/30 rebalanced | 17.0% | 0.93 | -29.8% |
+| 20/50/30 rebalanced | 17.2% | 0.94 | -29.7% |
 | 20/50/30 buy & hold | 12.9% | 0.69 | -39.7% |
-| 20/50/30 without costs | 17.1% | 0.94 | -29.7% |
+| 20/50/30 without costs | 17.3% | 0.94 | -29.7% |
 
-The difference (**+4.2 pp of CAGR, +0.24 Sharpe, +9.9 pp of DD**) is rebalancing/diversification
+The difference (**+4.3 pp of CAGR, +0.25 Sharpe, +10.0 pp of DD**) is rebalancing/diversification
 premium, not alpha. Costs explain only 0.09 pp.
 Script: `research/attribution.py`, `make attribution`.
 
@@ -110,7 +110,7 @@ Script: `research/attribution.py`, `make attribution`.
 - Criterion: maximize CAGR subject to **max DD ≥ -30%** in train.
 - Those weights are applied to the following year (out-of-sample) and chained.
 - It is compared with the **fixed weights 20/50/30**.
-- Result: the fixed weights won (15.0% vs 14.1%); re-optimizing added noise.
+- Result: the fixed weights won (15.1% vs 14.3%); re-optimizing added noise.
 
 ### 5.3 Block bootstrap
 
@@ -142,25 +142,25 @@ The result is considered fragile if:
 ### 5.6 Selection bias (PBO)
 
 - The grid has **231 portfolios**; 20/50/30 is the argmax with DD ≤ -30% in train.
-- **PBO CSCV**: 0.60 (S=6), 0.50 (S=8), 0.55 (S=10). It is high.
+- **PBO CSCV**: 0.60 (S=6), 0.50 (S=8), 0.53 (S=10). It is high.
 - **20/50/30 ranks 81st/231** by OOS Sharpe.
-- The best train Sharpe is **10/55/35**, with holdout **13.2% / 0.76 / -23.3%**
-  (rank 38/231), better than 20/50/30.
+- The best train Sharpe is **10/55/35**, with holdout **13.0% / 0.76 / -23.4%**
+  (rank 39/231), better than 20/50/30.
 - Conclusion: 20/50/30 is an in-sample candidate, not an OOS winner. For a robust
   base, 5/50/45 or 10/50/40. Detail: `docs/SELECTION_BIAS.md`.
 
 ### 5.7 Optimum by policy
 
-The 12.9% is buy & hold 20/50/30, not a drop from the rebalanced 17%. Separating
+The 12.9% is buy & hold 20/50/30, not a drop from the rebalanced 17.2%. Separating
 policies:
 
 | Policy | Objective | Portfolio | CAGR | Sharpe | DD | Holdout |
 |---|---|---|---:|---:|---:|---:|
 | Buy & hold | Max CAGR DD ≤ 30% | 5/15/80 | 13.2% | 0.80 | -29.3% | 0.60 |
 | Buy & hold | Max Sharpe | 0/55/45 | 12.7% | 0.94 | -21.7% | 0.94 |
-| Rebalanced | Max CAGR DD ≤ 30% | 20/50/30 | 17.0% | 0.93 | -29.8% | 0.51 |
-| Rebalanced | Max Sharpe | 5/50/45 | 14.4% | 1.02 | -20.8% | 0.89 |
-| Rebalanced | Max Sharpe without BTC | 0/55/45 | 13.2% | 0.98 | -20.8% | 1.01 |
+| Rebalanced | Max CAGR DD ≤ 30% | 20/50/30 | 17.2% | 0.94 | -29.7% | 0.50 |
+| Rebalanced | Max Sharpe | 5/50/45 | 14.5% | 1.03 | -20.6% | 0.89 |
+| Rebalanced | Max Sharpe without BTC | 0/55/45 | 13.3% | 0.99 | -20.7% | 1.01 |
 
 Script: `research/policy_optimum.py`, `make policy-optimum`.
 
@@ -186,7 +186,7 @@ Script: `research/policy_optimum.py`, `make policy-optimum`.
 - No taxes, no real slippage, no order book, no financing costs.
 - FRED delivers revised data, not a point-in-time vintage.
 - BTC trades 24/7; ETFs have holidays and different hours.
-- The paper bot uses T+1 and does not know holidays: the "first business day" is approximate.
+- The paper bot uses already-closed daily data; the first common day is taken from the price panel.
 - The current `paper bot` is a **backfill** 2018-2026; the real forward track starts
   on the account creation date.
 - The -30% is a sample result, not a guarantee.

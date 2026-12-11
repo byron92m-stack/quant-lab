@@ -21,12 +21,12 @@
 | Do not do BTCUSDT market making | Spread far below retail fees; it is an HFT business |
 | DCA base + boost only as accumulation | Improvement vs base DCA, but it is beta/timing; it is not an edge and does not go to paper |
 | No live until 3-6 months of paper | The backtest is not enough evidence |
-| 20/50/30 portfolio in paper | Maximum in-sample CAGR with DD ≤ -30% (17.0% / 0.93); OOS 8.3% / 0.51 and PBO ~0.5-0.6 are accepted; fixed weights, paper only |
+| 20/50/30 portfolio in paper | Maximum selection-window CAGR with DD ≤ -30% (17.2% / 0.94); OOS 8.1% / 0.50 and PBO ~0.5-0.6 are accepted; fixed weights, paper only |
 
 ## 2026-12-08 — 20/50/30 portfolio as the paper base
 
-- Chosen for **maximum in-sample CAGR with DD ≤ -30%**: 17.0% / 0.93 / -29.8%.
-- Accepted risk: OOS 2025-26 8.3% / 0.51; PBO ~0.5-0.6; **stress -40%**.
+- Chosen for **maximum selection-window CAGR with DD ≤ -30%**: 17.2% / 0.94 / -29.7%.
+- Accepted risk: OOS 2025-26 8.1% / 0.50; PBO ~0.5-0.6; **stress -40%**.
 - Fixed weights, monthly rebalancing, **no annual re-optimization**.
 - Paper only; monthly review. If DD exceeds -40% or the forward does not hold,
   it is reviewed against **10/50/40** (holdout 0.76) and **5/50/45** (holdout 0.89).

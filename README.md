@@ -10,8 +10,8 @@
 
 I built a multi-asset lab that tests allocation hypotheses out-of-sample, discards
 what fails, and runs the survivors in paper. Headline: **20% BTC / 50% GLD / 30%
-SPY, monthly rebalancing, 17.0% CAGR, Sharpe 0.93, max DD -29.8%** (2018-2026).
-The honest OOS check is weaker: **8.3% / 0.51 / -24.3%** in 2025-26, while SPY did
+SPY, monthly rebalancing, 17.2% CAGR, Sharpe 0.94, max DD -29.7%** (2018-2026).
+The honest OOS check is weaker: **8.1% / 0.50 / -24.5%** in 2025-26, while SPY did
 **12.5% / 0.76**. The repo documents both, including what failed.
 
 **Demo only.** No exchange keys, no live orders, no real money.
@@ -67,20 +67,20 @@ Details: [`docs/PAPER_PORTFOLIO.md`](docs/PAPER_PORTFOLIO.md).
 
 | Portfolio | CAGR | Sharpe | Max DD | Holdout Sharpe |
 |---|---:|---:|---:|---:|
-| **20/50/30** | **17.0%** | **0.93** | **-29.8%** | 0.51 |
+| **20/50/30** | **17.2%** | **0.94** | **-29.7%** | 0.50 |
 | 100% BTC | 14.0% | 0.53 | -81.0% | -0.60 |
 | 100% GLD | 12.1% | 0.75 | -34.9% | 0.86 |
 | 100% SPY | 13.4% | 0.75 | -33.7% | 0.76 |
-| 60/40 SPY-TLT | 7.4% | 0.65 | -27.7% | 0.68 |
+| 60/40 SPY-TLT | 7.5% | 0.66 | -27.6% | 0.68 |
 
 What the table does **not** say:
 
-- **~4.2 pp of the CAGR is rebalancing premium** (buy & hold: 12.9%), not alpha.
-- **OOS 2025-26 is weaker:** 20/50/30 did 8.3% / 0.51 / -24.3%; SPY did 12.5% /
+- **~4.3 pp of the CAGR is rebalancing premium** (buy & hold: 12.9%), not alpha.
+- **OOS 2025-26 is weaker:** 20/50/30 did 8.1% / 0.50 / -24.5%; SPY did 12.5% /
   0.76; BTC did -29.7% / -0.60 / -63.5%.
 - **PBO ≈ 0.50-0.60** and the trio ranks **81st/231** by OOS Sharpe.
-- Robust alternatives: **5/50/45** (14.4% / 1.02, holdout 0.89) or **10/50/40**
-  (15.4% / 1.02, holdout 0.76). 20/50/30 was selected as the maximum CAGR under
+- Robust alternatives: **5/50/45** (14.5% / 1.03, holdout 0.89) or **10/50/40**
+  (15.5% / 1.02, holdout 0.76). 20/50/30 was selected as the maximum CAGR under
   a -30% DD budget; it is not the OOS winner.
 - 10-year DCA: 12,100 → 34,003 USD, XIRR 19.7%, account DD -24.4%.
 
@@ -133,7 +133,7 @@ overlays, never portfolio weights. Full detail:
 
 | Track | What it is | Evidence | Status |
 |---|---|---|---|
-| **Portfolio** (main) | BTC/GLD/SPY allocation, validation, paper bot | 17.0% CAGR / 0.93 / -29.8%; OOS 8.3% / 0.51 | [`docs/PORTFOLIO_RESULTS.md`](docs/PORTFOLIO_RESULTS.md) |
+| **Portfolio** (main) | BTC/GLD/SPY allocation, validation, paper bot | 17.2% CAGR / 0.94 / -29.7%; OOS 8.1% / 0.50 | [`docs/PORTFOLIO_RESULTS.md`](docs/PORTFOLIO_RESULTS.md) |
 | **Crypto bot** (secondary) | Freqtrade BTC spot, VT7.5, no leverage | +15.1% CAGR / DD -15.7% | Paper only; [`docs/bot/STATUS.md`](docs/bot/STATUS.md) |
 
 The bot is a sandbox, not the main product. It runs in paper; the active

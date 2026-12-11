@@ -1,15 +1,13 @@
 """Characterize the monthly rebalancing rule across paper, engine and research.
 
-Known divergence (2026-12): ``backtest.run`` and ``btc_pairs.simulate`` set the
-target on the first *return* date of the month, which makes it effective at the
-previous common close. The paper bot rebalances at the first common close of the
-month. The documented rule is in ``docs/METHODOLOGY.md`` §3: first common trading
-day of the month, at the close.
+The documented rule is in ``docs/METHODOLOGY.md`` §3: first common trading day
+of the month, at the close. ``backtest.run`` and ``btc_pairs.simulate`` now use
+that calendar, matching the paper bot; the historical one-common-date offset was
+fixed on 2026-12-11.
 
-This file is test-only. It does not change the engine, the paper bot, the research
-scripts, the docs or any published metric. The hard characterization test asserts
-the current one-common-date offset; when the engine is aligned with the doc, that
-test will fail and this file must be updated in the same fix PR.
+This file freezes the documented calendar. The characterization test is a hard
+gate: if the engine or research simulator moves back to the old calendar, it fails
+and the change must be deliberate.
 """
 
 import tempfile
@@ -120,7 +118,7 @@ class RebalanceParityTest(unittest.TestCase):
         )
         self.assertEqual(
             list(result.turnover[result.turnover > 0].index),
-            [pd.Timestamp("2024-01-18"), pd.Timestamp("2024-02-01"), pd.Timestamp("2024-03-04")],
+            [pd.Timestamp("2024-01-18"), pd.Timestamp("2024-02-02"), pd.Timestamp("2024-03-05")],
         )
 
     def test_turnover_rule_matches_with_flat_boundary(self):
@@ -131,14 +129,17 @@ class RebalanceParityTest(unittest.TestCase):
 
         self.assertEqual(float(paper["turnover"].iloc[0]), 1.0)
         self.assertEqual(float(engine.turnover[engine.turnover > 0].iloc[0]), 1.0)
-        for date in (pd.Timestamp("2024-02-01"), pd.Timestamp("2024-03-04")):
+        for paper_date, engine_date in (
+            (pd.Timestamp("2024-02-01"), pd.Timestamp("2024-02-02")),
+            (pd.Timestamp("2024-03-04"), pd.Timestamp("2024-03-05")),
+        ):
             self.assertAlmostEqual(
-                float(paper.loc[date, "turnover"]),
-                float(engine.turnover.loc[date]),
+                float(paper.loc[paper_date, "turnover"]),
+                float(engine.turnover.loc[engine_date]),
                 places=12,
             )
 
-    def test_characterization_offset_is_hard_gate(self):
+    def test_characterization_calendar_matches_document(self):
         prices = drift_prices()
         history = process_paper(prices)
         paper_dates = list(history.index[history["rebalance"] == 1])
@@ -149,15 +150,8 @@ class RebalanceParityTest(unittest.TestCase):
             paper_dates,
             [pd.Timestamp("2024-01-17"), pd.Timestamp("2024-02-01"), pd.Timestamp("2024-03-04")],
         )
-        self.assertEqual(
-            engine_dates,
-            [pd.Timestamp("2024-01-17"), pd.Timestamp("2024-01-31"), pd.Timestamp("2024-02-29")],
-        )
-        self.assertEqual(engine_dates[0], paper_dates[0])
-        for paper_date, engine_date in zip(paper_dates[1:], engine_dates[1:]):
-            self.assertEqual(engine_date, previous_common(prices.index, paper_date))
+        self.assertEqual(engine_dates, paper_dates)
 
-    @unittest.expectedFailure
     def test_engine_matches_documented_calendar(self):
         prices = drift_prices()
         history = process_paper(prices)
@@ -175,7 +169,7 @@ class RebalanceParityTest(unittest.TestCase):
             paper_dates,
             [pd.Timestamp("2024-01-17"), pd.Timestamp("2024-02-01"), pd.Timestamp("2024-03-04")],
         )
-        self.assertEqual(engine_dates, [pd.Timestamp("2024-01-17"), pd.Timestamp("2024-01-31"), pd.Timestamp("2024-02-29")])
+        self.assertEqual(engine_dates, paper_dates)
 
     @unittest.skipUnless(
         Path("data/processed/prices_daily.parquet").exists(),
@@ -195,10 +189,7 @@ class RebalanceParityTest(unittest.TestCase):
 
         result = run(prices, "equal", cost_bps=10.0)
         engine_dates = engine_effective_dates(result, prices)
-        self.assertEqual(len(engine_dates), len(paper_dates))
-        self.assertEqual(engine_dates[0], paper_dates[0])
-        for paper_date, engine_date in zip(paper_dates[1:], engine_dates[1:]):
-            self.assertEqual(engine_date, previous_common(prices.index, paper_date))
+        self.assertEqual(engine_dates, paper_dates)
 
         research = simulate(prices, WEIGHTS, cost_bps=10.0)
         pd.testing.assert_series_equal(

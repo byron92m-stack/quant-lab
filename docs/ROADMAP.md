@@ -60,8 +60,8 @@
 - DCA 10y: risk budget + AAPL 10% XIRR 8.2%/DD -15.2%, better than 60/40 5.0%/-18.9%; BTC 32.1%/-79.4% (`docs/research/DCA_PORTFOLIOS_10Y.md`).
 - BTC weight: maximum full Sharpe with 5% BTC + ex-BTC risk budget; holdout favors 0%; >20% worsens DD/Sharpe (`docs/research/BTC_ALLOCATION.md`).
 - Pairs: BTC+GLD/SPY 10–20% lower DD to ~-34%; BTC+TLT fails; BTC+SHY protects but yields 1.9% (`docs/research/BTC_PAIRS.md`).
-- Trio BTC+GLD+SPY: 10% BTC / 50 GLD / 40 SPY → 15.4% CAGR, DD -23.5%, Sharpe 1.02, holdout 0.76 (`docs/research/BTC_TRIO.md`).
-- 20/50/30 validation: 17.0%/-29.8% full but 8.3% holdout; bootstrap ~50% of breaking -30% and ~20% of -40%; annual reselection does not improve (`docs/TRIO_VALIDATION.md`).
+- Trio BTC+GLD+SPY: 10% BTC / 50 GLD / 40 SPY → 15.5% CAGR, DD -23.4%, Sharpe 1.02, holdout 0.76 (`docs/research/BTC_TRIO.md`).
+- 20/50/30 validation: 17.2%/-29.7% full but 8.1% holdout; bootstrap ~50% of breaking -30% and ~20% of -40%; annual reselection does not improve (`docs/TRIO_VALIDATION.md`).
 - DCA 10y 20/50/30: 12,100 → 34,003, XIRR 19.7%, account DD -24.4%; BTC 66,523/32.1%/-79.4%; the trio beats gold and SPY in return and DD (`docs/research/DCA_TRIO.md`).
 - Paper portfolio bot 20/50/30: daily engine in SQLite, monthly rebalancing, heartbeat and systemd timer; reproduces the backtest (17.2% CAGR, -29.7% DD) (`docs/PAPER_PORTFOLIO.md`).
 - Self-contained HTML dashboard over the paper bot (equity, drawdown, heatmap, trades, validation); ready for GitHub Pages from `/docs` (`docs/dashboard.html`).

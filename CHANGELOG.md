@@ -1,5 +1,38 @@
 # Changelog
 
+## v0.1.50 — Align the engine to the documented rebalance calendar
+- `backtest.run`, `btc_pairs.simulate` and the research frequency simulator now
+  rebalance at the close of the first **common price** day of the month, matching
+  the documented calendar and the paper backfill. `paper.py` is unchanged.
+- Published metrics move: full 2018-2026 CAGR 17.04% → 17.22% (+0.19 pp),
+  Sharpe 0.933 → 0.940, max DD -29.76% → -29.70%; OOS 2025-26 CAGR
+  8.33% → 8.14% (-0.18 pp), Sharpe 0.508 → 0.499, max DD -24.31% → -24.49%.
+  Final equity 40,723.82 → 41,307.76; the paper backfill is 41,307.23, a $0.53
+  difference from data source and rounding.
+- Rebalancing premium 4.16 → 4.34 pp (rounded 4.2 → 4.3 pp); cost drag 0.087 pp.
+  PBO min/max 0.50/0.60 and rank 81/231 are unchanged; CSCV S=10 moves
+  0.548 → 0.528.
+- Regenerated `research/out/*.json`, `docs/data/*.json`, `docs/ALLOCATION_GRID.md`,
+  charts and dashboard; updated README and the results/methodology docs.
+- Refreshed the pair, dollar and BTC-allocation research snapshots; the allocation
+  overlay now uses the same first-common-close calendar.
+- Tightened `research/check_expected.py` tolerances so future drift fails.
+- Tests: 69 OK.
+
+## v0.1.49 — Unify manifest implementation
+- Added `quantlab.data.manifest` as the shared schema and SHA-256 core.
+- Price, macro, positioning and ETF-flow manifests delegate to it without
+  changing public APIs or JSON shapes.
+- Added manifest tests; `make verify-data` 17/17.
+
+## v0.1.48 — Freeze rebalance turnover and cost under drift
+- Extended the parity tests to pin turnover and cost while weights drift between
+  rebalances.
+
+## v0.1.47 — Rebalancing parity characterization tests
+- Added `tests/test_rebalance_parity.py` to compare the engine and paper on
+  calendar, dates, turnover and costs.
+
 ## v0.1.46 — Recruiter-friendly README
 - Added a 30-second summary, recruiter/engineer paths, skills and scope.
 - Portfolio is the main result; the bot is a secondary track.

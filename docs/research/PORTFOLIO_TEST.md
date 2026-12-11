@@ -6,6 +6,10 @@
 > historical series used when this doc was written). The overlay is exploratory and
 > **is not adopted**. See `docs/DATA_PIPELINE.md`.
 
+> **Snapshot note:** the 60/40 and risk-budget rows are from 2026-12-08. Current
+> engine values after the 2026-12-11 calendar alignment are in
+> [`BTC_ALLOCATION.md`](BTC_ALLOCATION.md).
+
 Date: 2026-12-08. Direct data: Binance BTC; Yahoo GLD/SPY/TLT/SHY/AAPL.
 Common period: 2018-01-02 → 2026-12-07 (2,245 days). Costs 10 bps.
 Monthly rebalancing. Train ≤2024-12-31; holdout 2025-2026.

@@ -17,14 +17,19 @@ ALL = ["BTCUSDT", "GLD", "SPY", "TLT"]
 def simulate_freq(prices, weights, cost_bps=10.0, freq="M"):
     returns = prices.pct_change().dropna()
     dates = returns.index
-    periods = dates.to_period(freq)
-    rebalance = set(dates[periods != np.roll(periods, 1)])
-    rebalance.add(dates[0])
+    price_dates = prices.index
+    positions = price_dates.get_indexer(dates)
+    if (positions <= 0).any():
+        raise ValueError("returns must align to prices after the first close")
+    start_dates = price_dates[positions - 1]
+    first_of_period = {}
+    for day in price_dates:
+        first_of_period.setdefault(day.to_period(freq), day)
     target = pd.Series(weights, index=prices.columns).fillna(0.0)
     current = pd.Series(0.0, index=prices.columns)
     out = []
-    for date in dates:
-        if date in rebalance:
+    for date, start_date in zip(dates, start_dates):
+        if first_of_period[start_date.to_period(freq)] == start_date:
             turnover = float((target - current).abs().sum())
             current = target.copy()
         else:

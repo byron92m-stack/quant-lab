@@ -18,15 +18,15 @@ document quantifies that bias instead of hiding it.
 | Metric | Value |
 |---|---:|
 | Portfolios in the grid | 231 |
-| 20/50/30 full | 17.0% CAGR / 0.93 Sharpe / -29.8% DD |
-| 20/50/30 holdout | 8.3% CAGR / 0.51 Sharpe / -24.3% DD |
+| 20/50/30 full | 17.2% CAGR / 0.94 Sharpe / -29.7% DD |
+| 20/50/30 holdout | 8.1% CAGR / 0.50 Sharpe / -24.5% DD |
 | Rank of 20/50/30 by OOS Sharpe | **81 / 231** |
 | PBO CSCV S=6 | **0.60** |
 | PBO CSCV S=8 | **0.50** |
-| PBO CSCV S=10 | **0.55** |
+| PBO CSCV S=10 | **0.53** |
 | Best portfolio by Sharpe in train | 10/55/35 |
-| That portfolio in holdout | **13.2% CAGR / 0.76 Sharpe / -23.3% DD** |
-| Its OOS rank | 38 / 231 |
+| That portfolio in holdout | **13.0% CAGR / 0.76 Sharpe / -23.4% DD** |
+| Its OOS rank | 39 / 231 |
 
 ## Reading
 
@@ -35,30 +35,30 @@ document quantifies that bias instead of hiding it.
 - The selection rule matters: the best train Sharpe is **10/55/35**, not
   20/50/30. The DD ≤ -30% constraint pushes toward more BTC (and more DD) than
   pure Sharpe would have chosen.
-- **10/55/35** had a better holdout than 20/50/30 (13.2% / 0.76 vs 8.3% / 0.51).
+- **10/55/35** had a better holdout than 20/50/30 (13.0% / 0.76 vs 8.1% / 0.50).
   That does not make it "the winner", but it does show that 20/50/30 is not robust.
 - Mitigating factor: the weights are fixed, they are not re-optimized every year; the
-  annual walk-forward reselection already showed that it gets worse (14.1% vs 15.0%).
+  annual walk-forward reselection already showed that it gets worse (14.3% vs 15.1%).
 - The honest conclusion: **20/50/30 is an in-sample candidate, not an OOS edge**.
   For a robust base, 5/50/45 (holdout 0.89) or 10/50/40 (0.76) are better.
 
 ## The optimum depends on the policy
 
-The 12.9% from the audit is **buy & hold 20/50/30**, not a drop from the 17%
+The 12.9% from the audit is **buy & hold 20/50/30**, not a drop from the 17.2%
 rebalanced. Separating policies, the optimum changes:
 
 | Policy | Objective | Portfolio | CAGR | Sharpe | DD | Holdout |
 |---|---|---:|---:|---:|---:|
 | Buy & hold | Max CAGR DD ≤ 30% | 5/15/80 | 13.2% | 0.80 | -29.3% | 0.60 |
 | Buy & hold | Max Sharpe | 0/55/45 | 12.7% | 0.94 | -21.7% | 0.94 |
-| Rebalanced | Max CAGR DD ≤ 30% | **20/50/30** | **17.0%** | 0.93 | -29.8% | 0.51 |
-| Rebalanced | Max Sharpe | **5/50/45** | 14.4% | **1.02** | -20.8% | **0.89** |
-| Rebalanced | Max Sharpe without BTC | 0/55/45 | 13.2% | 0.98 | -20.8% | **1.01** |
+| Rebalanced | Max CAGR DD ≤ 30% | **20/50/30** | **17.2%** | 0.94 | -29.7% | 0.50 |
+| Rebalanced | Max Sharpe | **5/50/45** | 14.5% | **1.03** | -20.6% | **0.89** |
+| Rebalanced | Max Sharpe without BTC | 0/55/45 | 13.3% | 0.99 | -20.7% | **1.01** |
 
 - If you rebalance, 20/50/30 is the maximum in-sample CAGR, but **5/50/45** has
   better Sharpe, less DD and a holdout of 0.89. **0/55/45** has a holdout of 1.01.
 - If you do not rebalance, the optimum is mostly SPY; 20% BTC is not the BH optimum.
-- **10/50/40** is a good compromise: 15.4% / 1.02 / -23.5%, holdout 0.76.
+- **10/50/40** is a good compromise: 15.5% / 1.02 / -23.4%, holdout 0.76.
 
 ## What I would do with this
 

@@ -11,13 +11,14 @@ from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 ASSETS = ["BTCUSDT", "GLD", "SHY", "SPY", "TLT", "AAPL"]
 
 
-def overlay(btc_ret, sleeve_ret, btc_weight, cost_bps=10.0):
+def overlay(btc_ret, sleeve_ret, btc_weight, cost_bps=10.0, rebalance=None):
     dates = btc_ret.index.intersection(sleeve_ret.index)
     btc_ret = btc_ret.loc[dates]
     sleeve_ret = sleeve_ret.loc[dates]
-    months = dates.to_period("M")
-    rebalance = set(dates[months != np.roll(months, 1)])
-    rebalance.add(dates[0])
+    if rebalance is None:
+        months = dates.to_period("M")
+        rebalance = set(dates[months != np.roll(months, 1)])
+        rebalance.add(dates[0])
     current = 0.0
     out = []
     weights = []
@@ -46,6 +47,14 @@ def main():
 
     prices = research_window(load_prices(args.prices, ASSETS))
     btc_ret = prices["BTCUSDT"].pct_change().dropna()
+    first_of_month = {}
+    for day in prices.index:
+        first_of_month.setdefault(day.to_period("M"), day)
+    rebalance = {
+        date
+        for date, start in zip(prices.index[1:], prices.index[:-1])
+        if first_of_month[start.to_period("M")] == start
+    }
     sleeves = {
         "60_40": run(prices, "60_40", cost_bps=args.cost_bps).returns,
         "risk_budget_nobtc": run(prices, "risk_budget_nobtc", cost_bps=args.cost_bps).returns,
@@ -54,7 +63,7 @@ def main():
     weights = [round(i * args.step, 2) for i in range(int(1 / args.step) + 1)]
     for sleeve_name, sleeve_ret in sleeves.items():
         for weight in weights:
-            ret, w = overlay(btc_ret, sleeve_ret, weight, args.cost_bps)
+            ret, w = overlay(btc_ret, sleeve_ret, weight, args.cost_bps, rebalance)
             train = ret[ret.index <= pd.Timestamp(TRAIN_END)]
             holdout = ret[ret.index > pd.Timestamp(TRAIN_END)]
             rows.append(

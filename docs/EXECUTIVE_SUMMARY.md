@@ -32,11 +32,11 @@ Portfolio **20% BTC / 50% GLD / 30% SPY**, monthly rebalancing, 10 bps, 2018-202
 
 | Portfolio | CAGR | Sharpe | Max DD | Holdout Sharpe |
 |---|---:|---:|---:|---:|
-| **20/50/30** | **17.0%** | **0.93** | **-29.8%** | 0.51 |
+| **20/50/30** | **17.2%** | **0.94** | **-29.7%** | 0.50 |
 | 100% BTC | 14.0% | 0.53 | -81.0% | -0.60 |
 | 100% GLD | 12.1% | 0.75 | -34.9% | 0.86 |
 | 100% SPY | 13.4% | 0.75 | -33.7% | 0.76 |
-| 60/40 SPY-TLT | 7.4% | 0.65 | -27.7% | 0.68 |
+| 60/40 SPY-TLT | 7.5% | 0.66 | -27.6% | 0.68 |
 
 **This is a full-sample backtest.** Weights were selected on 2018-2024; the
 2025-26 holdout is shown separately and was not used in selection. It is not a
@@ -48,18 +48,18 @@ forward expectation nor proven alpha.
 
 | Portfolio | CAGR | Sharpe | Max DD |
 |---|---:|---:|---:|
-| 20/50/30 rebalanced | 17.0% | 0.93 | -29.8% |
+| 20/50/30 rebalanced | 17.2% | 0.94 | -29.7% |
 | 20/50/30 buy & hold | 12.9% | 0.69 | -39.7% |
-| 20/50/30 without costs | 17.1% | 0.94 | -29.7% |
+| 20/50/30 without costs | 17.3% | 0.94 | -29.7% |
 
-**+4.2 pp of CAGR, +0.24 Sharpe and +9.9 pp of DD** come from rebalancing/diversification,
+**+4.3 pp of CAGR, +0.25 Sharpe and +10.0 pp of DD** come from rebalancing/diversification,
 not from choosing assets. Costs explain 0.09 pp.
 
 ### 4.2 Out-of-sample 2025-26: the trio does not win
 
 | Portfolio | CAGR | Sharpe | Max DD |
 |---|---:|---:|---:|
-| 20/50/30 | 8.3% | 0.51 | -24.3% |
+| 20/50/30 | 8.1% | 0.50 | -24.5% |
 | 100% SPY | **12.5%** | **0.76** | **-18.8%** |
 | 100% GLD | **20.4%** | **0.86** | -34.9% |
 | 60/40 SPY-TLT | 7.7% | 0.68 | -11.4% |
@@ -72,22 +72,22 @@ SPY in return and DD" is only true in the full sample.
 
 - 20/50/30 is the argmax of **231 portfolios** with DD ≤ -30% in train.
 - **PBO CSCV ≈ 0.50-0.60**; the trio ranks **81st/231** by OOS Sharpe.
-- The best train Sharpe is **10/55/35**, with holdout **13.2% / 0.76 / -23.3%**
-  (rank 38/231), better than 20/50/30.
+- The best train Sharpe is **10/55/35**, with holdout **13.0% / 0.76 / -23.4%**
+  (rank 39/231), better than 20/50/30.
 - Conclusion: 20/50/30 is a selection-window candidate; for a robust base,
-  **5/50/45** (14.4% / 1.02, holdout 0.89) or **10/50/40** (15.4% / 1.02, holdout
+  **5/50/45** (14.5% / 1.03, holdout 0.89) or **10/50/40** (15.5% / 1.02, holdout
   0.76). Without BTC, 0/55/45 has holdout 1.01.
 
 ### 4.4 The optimum depends on the policy
 
-The 12.9% is buy & hold 20/50/30, not a drop from the rebalanced 17%.
+The 12.9% is buy & hold 20/50/30, not a drop from the rebalanced 17.2%.
 
 | Policy | Objective | Portfolio | CAGR | Sharpe | DD | Holdout |
 |---|---|---|---:|---:|---:|---:|
 | Buy & hold | Max CAGR DD ≤ 30% | 5/15/80 | 13.2% | 0.80 | -29.3% | 0.60 |
 | Buy & hold | Max Sharpe | 0/55/45 | 12.7% | 0.94 | -21.7% | 0.94 |
-| Rebalanced | Max CAGR DD ≤ 30% | 20/50/30 | 17.0% | 0.93 | -29.8% | 0.51 |
-| Rebalanced | Max Sharpe | 5/50/45 | 14.4% | 1.02 | -20.8% | 0.89 |
+| Rebalanced | Max CAGR DD ≤ 30% | 20/50/30 | 17.2% | 0.94 | -29.7% | 0.50 |
+| Rebalanced | Max Sharpe | 5/50/45 | 14.5% | 1.03 | -20.6% | 0.89 |
 
 Detail: `docs/SELECTION_BIAS.md`, `docs/PORTFOLIO_RESULTS.md` and the full grid
 in `docs/ALLOCATION_GRID.md`.

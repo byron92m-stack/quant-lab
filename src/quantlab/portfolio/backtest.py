@@ -119,9 +119,14 @@ def target_weights(history, columns, method, risk_off=False, satellite="AAPL", s
 def run(prices, method, macro_risk=None, cost_bps=10.0, satellite="AAPL", sat_weight=0.0):
     returns = prices.pct_change().dropna()
     dates = returns.index
-    months = dates.to_period("M")
-    rebalance = set(dates[months != np.roll(months, 1)])
-    rebalance.add(dates[0])
+    price_dates = prices.index
+    positions = price_dates.get_indexer(dates)
+    if (positions <= 0).any():
+        raise ValueError("returns must align to prices after the first close")
+    start_dates = price_dates[positions - 1]
+    first_of_month = {}
+    for day in price_dates:
+        first_of_month.setdefault(day.to_period("M"), day)
     risk_flags = pd.Series(False, index=prices.index)
     if macro_risk is not None:
         risk_flags = macro_risk.reindex(prices.index).ffill().fillna(False).shift(1).fillna(False)
@@ -130,9 +135,9 @@ def run(prices, method, macro_risk=None, cost_bps=10.0, satellite="AAPL", sat_we
     out_weights = []
     out_turnover = []
 
-    for date in dates:
+    for date, start_date in zip(dates, start_dates):
         day_ret = returns.loc[date]
-        if date in rebalance:
+        if first_of_month[start_date.to_period("M")] == start_date:
             target = target_weights(
                 returns.loc[:date].iloc[:-1],
                 prices.columns,

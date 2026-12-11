@@ -4,18 +4,18 @@
     "end": "2026-12-07"
   },
   "selected": {
-    "cagr": 0.17,
-    "sharpe": 0.93,
-    "max_dd": -0.298
+    "cagr": 0.172250,
+    "sharpe": 0.939526,
+    "max_dd": -0.296962
   },
   "holdout": {
-    "cagr": 0.083,
-    "sharpe": 0.51
+    "cagr": 0.081446,
+    "sharpe": 0.499495
   },
   "attribution": {
-    "buy_hold_cagr": 0.129,
-    "premium_cagr": 0.042,
-    "cost_drag_cagr": 0.0009
+    "buy_hold_cagr": 0.128831,
+    "premium_cagr": 0.043419,
+    "cost_drag_cagr": 0.000877
   },
   "pbo": {
     "min": 0.50,

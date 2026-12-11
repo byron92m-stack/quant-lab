@@ -32,7 +32,7 @@ The first run does a *backfill* from `start_date` (2018-01-01 by default),
 so the bot starts with a full track record and then follows day by day.
 
 **Chosen base (2026-12-08): 20/50/30**, for maximum in-sample CAGR with DD ≤ -30%.
-OOS 8.3% / 0.51, PBO ~0.5-0.6 and -40% stress are accepted. Fixed weights, paper only.
+OOS 8.1% / 0.50, PBO ~0.5-0.6 and -40% stress are accepted. Fixed weights, paper only.
 
 ### Backfill vs forward
 
@@ -177,7 +177,7 @@ dashboard also works in a clean clone.
 - **No taxes** or withholdings.
 - **No leverage** and no short.
 - The backfill track record may differ slightly from the backtest because of the
-  T+1 lag and the exact timing of the rebalance.
+  data source and rounding; both use the same documented calendar.
 - This is not financial advice.
 
 ## Relationship to the results
@@ -186,13 +186,15 @@ The bot reproduces the backtest in `docs/PORTFOLIO_RESULTS.md`:
 
 | Metric | Backtest | Backfill research | Forward $10k |
 |---|---:|---:|---:|
-| CAGR | 17.0% | 17.2% | n/a (1 close) |
-| Max DD | -29.8% | -29.7% | 0.0% |
-| Sharpe | 0.93 | ≈0.93 | n/a |
+| CAGR | 17.2% | 17.2% | n/a (1 close) |
+| Max DD | -29.7% | -29.7% | 0.0% |
+| Sharpe | 0.94 | ≈0.94 | n/a |
 | Equity | — | 41,307 | 9,990 |
 
-The backfill validates the implementation (T+1, Yahoo prices, rebalancing). The
-forward is not compared yet: it has one close. Do not mix the two.
+The backfill validates the implementation (Yahoo prices, rebalancing). Engine and
+backfill use the same first-common-close calendar; the $0.53 gap (41,307.23 vs
+41,307.76, 0.0013%) is data source and rounding. The forward is not compared yet:
+it has one close. Do not mix the two.
 
 ## Next step
 
