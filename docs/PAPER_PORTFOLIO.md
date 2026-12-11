@@ -10,10 +10,16 @@ first business day of each month.
 Freqtrade trades per pair and allocates stake per trade; it is not a portfolio engine with
 target weights. This bot is a small separate portfolio engine:
 
-- Binance (BTC) + Yahoo (GLD, SPY) for daily prices.
+- Binance (BTC) + Yahoo (GLD, SPY) for daily prices, fetched **directly**.
 - Target weights, monthly rebalance, costs and drift between rebalances.
 - Auditable state: daily history, trades and heartbeat.
 - No keys: public APIs only.
+
+**Data route:** the paper bot does **not** read
+`data/processed/prices_daily.parquet`. It keeps its own direct price route so the
+paper track stays independent from the research ETL. `make paper-check` validates
+the local state; `make verify-data` covers the research Parquet, not the paper
+closes.
 
 ## How it works
 
@@ -56,6 +62,7 @@ OOS 8.1% / 0.50, PBO ~0.5-0.6 and -40% stress are accepted. Fixed weights, paper
 make paper-init      # creates the account (10,000 USD by default)
 make paper-run       # processes the latest available close
 make paper-status    # equity, DD, weights, drift, next rebalance
+make paper-check     # validates state, freshness and heartbeat
 ```
 
 Typical output:
@@ -82,6 +89,7 @@ next rebalance  2027-01-01
 | `make paper-run` | Processes the new closes (idempotent) |
 | `make paper-loop` | Same, but in a loop every hour (foreground) |
 | `make paper-status` | Readable snapshot; exits with code 1 if stale |
+| `make paper-check` | Validates DB, history, heartbeat, freshness and trade fields |
 | `make paper-reset` | Deletes the state and recreates the account |
 
 Directly in the container:
@@ -89,7 +97,12 @@ Directly in the container:
 ```bash
 docker compose run --rm research -m quantlab.cli.paper_portfolio status --json
 docker compose run --rm research -m quantlab.cli.paper_portfolio run --as-of 2026-12-08
+docker compose run --rm research -m quantlab.cli.paper_portfolio check
+docker compose run --rm research -m quantlab.cli.paper_portfolio check --fetch
 ```
+
+`check --fetch` also compares the last rebalance trade prices with a fresh
+Binance/Yahoo fetch; it needs network. The default check is offline.
 
 `--as-of` lets you simulate a date "as if today were" that date, useful for testing.
 
@@ -176,13 +189,18 @@ dashboard also works in a clean clone.
   if the market is closed, the rebalance happens on the next day with data.
 - **No taxes** or withholdings.
 - **No leverage** and no short.
-- The backfill track record may differ slightly from the backtest because of the
-  data source and rounding; both use the same documented calendar.
+- The backfill track record differs from the research simulator by **$0.53
+  (0.0013%)** because the paper deducts costs from equity before investing while
+  the simulator subtracts them from the period return; rounding adds a little.
+  Both use the same documented calendar. The price source is not the cause: a
+  paper backfill from the same Parquet ends at 41,307.2300, so the source effect
+  is only **$0.0029**.
 - This is not financial advice.
 
 ## Relationship to the results
 
-The bot reproduces the backtest in `docs/PORTFOLIO_RESULTS.md`:
+The bot tracks the backtest in `docs/PORTFOLIO_RESULTS.md`; the backfill is shown
+separately:
 
 | Metric | Backtest | Backfill research | Forward $10k |
 |---|---:|---:|---:|
@@ -191,10 +209,27 @@ The bot reproduces the backtest in `docs/PORTFOLIO_RESULTS.md`:
 | Sharpe | 0.94 | ≈0.94 | n/a |
 | Equity | — | 41,307 | 9,990 |
 
-The backfill validates the implementation (Yahoo prices, rebalancing). Engine and
-backfill use the same first-common-close calendar; the $0.53 gap (41,307.23 vs
-41,307.76, 0.0013%) is data source and rounding. The forward is not compared yet:
-it has one close. Do not mix the two.
+The backfill validates the implementation (direct Binance/Yahoo prices,
+rebalancing). Engine and backfill use the same first-common-close calendar; the
+$0.53 gap (41,307.23 vs 41,307.76, 0.0013%) is paper cost timing/compounding plus
+rounding, not the price source. The forward is not compared yet: it has one
+close. Do not mix the two.
+
+## Paper check
+
+`make paper-check` is the local data check for the paper route. It verifies:
+
+- the SQLite DB and account exist;
+- history is non-empty, unique, sorted and matches `last_processed`;
+- equity/initial cash are positive and cash is not negative;
+- target and current weights sum to 1 and match the config;
+- trade prices, units, notionals and costs are finite and non-negative;
+- `status.stale_days` is within `max_stale_days`;
+- the heartbeat exists, is `ok`, has the same last date and equity.
+
+`--fetch` adds a network check that the last rebalance trade prices still match a
+fresh Binance/Yahoo fetch. The paper closes are intentionally **not** part of the
+research Parquet manifests; this check is the paper-specific alternative.
 
 ## Next step
 

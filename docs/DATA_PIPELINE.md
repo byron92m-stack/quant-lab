@@ -1,16 +1,20 @@
-# Data pipeline — three routes, no OpenBB
+# Data pipeline — four routes, no OpenBB
 
-There are **three data routes**:
+There are **four data routes**:
 
 1. **Bot OHLCV (Freqtrade):** Binance → feather. Feeds the crypto bot and the
    volume-profile research. Details in `docs/bot/DATA.md`.
 2. **Research / portfolio ETL:** Binance + Yahoo + FRED → Parquet + manifests.
-   Feeds the portfolio backtest, validation, paper portfolio and dashboard.
-3. **External manual inputs:** Farside ETF flows, OBM on-chain and F&G/funding
+   Feeds the portfolio backtest, validation and dashboard.
+3. **Paper prices:** Binance + Yahoo → local SQLite. The paper bot does **not**
+   read the research Parquet, so the paper track stays independent from the
+   research ETL. `make paper-check` validates that local state; it is not part of
+   the Parquet manifests.
+4. **External manual inputs:** Farside ETF flows, OBM on-chain and F&G/funding
    CSVs. Feed analysis and risk context; they do **not** feed the portfolio
    backtest.
 
-Routes 1 and 2 are automated. Route 3 is manual by design: the sources are
+Routes 1, 2 and 3 are automated. Route 4 is manual by design: the sources are
 HTML/CSV, have no stable API, or have terms that make a scraper a liability.
 OpenBB is not used as a main dependency.
 
@@ -19,7 +23,8 @@ OpenBB is not used as a main dependency.
 | Route | Objective | Source | Command | Output | Consumer |
 |---|---|---|---|---|---|
 | **Bot OHLCV** | Backtest and dry-run the BTC strategy; build the volume profile | Binance via Freqtrade | `make download` | `user_data/data/binance/*.feather` | Bot, volume profile |
-| **Research ETL** | Multi-asset returns, risk, validation and dashboard | Binance + Yahoo + FRED | `make ingest-data` / `make verify-data` | `data/processed/*.parquet` + local manifests | Portfolio, research, paper portfolio, dashboard |
+| **Research ETL** | Multi-asset returns, risk, validation and dashboard | Binance + Yahoo + FRED | `make ingest-data` / `make verify-data` | `data/processed/*.parquet` + local manifests | Portfolio, research, dashboard |
+| **Paper prices** | Daily closes for the paper account | Binance + Yahoo (direct) | `make paper-run` / `make paper-check` | `state/portfolio-paper.sqlite` | Paper bot, dashboard |
 | **External manual** | ETF flow, positioning, on-chain and sentiment context | Farside, Binance funding/OI, Alternative.me, OBM | `make etf-flows` / `positioning` and checks | `data/external/...` + manifests | ETF analysis, positioning regime, risk context |
 
 ## How they relate
@@ -27,8 +32,12 @@ OpenBB is not used as a main dependency.
 - **The bot and the portfolio do not share files.** The bot reads feather
   OHLCV; the portfolio reads Parquet panels. They use Binance data but through
   different pipelines, and a change in one does not silently change the other.
-- **The portfolio Parquet is the backbone.** Prices and macro feed the portfolio
-  backtest, DCA, attribution, walk-forward, paper portfolio and dashboard.
+- **The portfolio Parquet is the research backbone.** Prices and macro feed the
+  portfolio backtest, DCA, attribution, walk-forward and dashboard.
+- **The paper bot has its own direct price route.** It fetches Binance/Yahoo
+  directly and writes local SQLite state; it does not consume the research
+  Parquet. This keeps the paper track independent and is deliberate, not an
+  undocumented bypass. `make paper-check` validates the paper state.
 - **ETF flows are an overlay, not an input to the backtest.** `research/etf_flows.py`
   joins the flow CSV to BTC daily prices by date. Flows are used as a filter or
   context, never as a portfolio weight or a cause.
@@ -38,8 +47,10 @@ OpenBB is not used as a main dependency.
 - **Manual external data is deliberately outside the ETL.** OBM, F&G and funding
   are research inputs. They are not versioned and do not affect the headline
   portfolio result.
-- **Paper state is not a data route.** `state/*.sqlite` stores the paper account
-  and the journal; it is local and gitignored.
+- **Paper prices are a separate route; paper state is local.** `state/*.sqlite`
+  stores the paper account, history, trades and heartbeat. It is local and
+  gitignored, and it is not part of the research Parquet manifests.
+  `make paper-check` validates it.
 
 ## Dataset catalog
 
@@ -47,6 +58,7 @@ OpenBB is not used as a main dependency.
 |---|---|---|---|---|---|---|
 | Bot OHLCV | Strategy backtest, dry-run, volume profile | Binance via Freqtrade | `user_data/data/binance/*.feather` | `make download` | — | No |
 | Prices | Portfolio returns, risk, allocation | Binance + Yahoo | `data/processed/prices_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
+| Paper closes | Paper account mark-to-market | Binance + Yahoo (direct) | `state/portfolio-paper.sqlite` | `make paper-run` | `make paper-check` | No |
 | Macro | Real yield, HY OAS, dollar, Fed balance sheet, CPI, fed funds, 2Y/10Y, breakeven | FRED | `data/processed/macro_daily.parquet` | `make ingest-data` | manifest + SHA256 | No |
 | ETF flows | Flow regime and confirmation | Farside (US spot) | `data/external/etf_flows/btc_etf_flows.csv` | Manual, after US close | manifest + SHA256 (when present) | No |
 | Funding / basis | Crowding and carry | Binance | `data/external/funding_btcusdt.csv`, `spot_8h_btcusdt.csv`, `perp_8h_btcusdt.csv` | `make positioning-refresh` | manifest + SHA256 | No |
@@ -79,8 +91,13 @@ flowchart LR
         E --> MAN[("manifests")]
         PROC --> BT[Portfolio backtest]
         PROC --> RES[Research: pairs, trio, DCA]
-        PROC --> PB[Paper portfolio]
-        PB --> DASH[Dashboard]
+        PROC --> DASH[Dashboard research cards]
+    end
+
+    subgraph PAPER["Paper route"]
+        B3[Binance] --> PB[Paper portfolio]
+        Y2[Yahoo Finance] --> PB
+        PB --> DASH
     end
 
     subgraph EXT["Manual external route"]

@@ -89,7 +89,7 @@ Details: [`docs/PORTFOLIO_RESULTS.md`](docs/PORTFOLIO_RESULTS.md) and
 
 ## Architecture and data
 
-Two execution tracks and three data routes. They share public data, Docker and
+Two execution tracks and four data routes. They share public data, Docker and
 tests, but not files.
 
 ```mermaid
@@ -103,8 +103,9 @@ flowchart LR
         E[Direct ETL] --> P[("Parquet<br/>+ manifests")]
         P --> BT[Portfolio backtest]
         P --> V[Validation]
-        BT --> PB[Paper bot<br/>SQLite]
         V --> DASH[Dashboard]
+        PB[Paper bot<br/>SQLite]
+        PB --> DASH
     end
     subgraph Q["Crypto bot"]
         FD[Freqtrade download] --> OH[("feather")]
@@ -115,6 +116,8 @@ flowchart LR
     B --> E
     Y --> E
     F --> E
+    B --> PB
+    Y --> PB
     B --> FD
 ```
 
@@ -122,9 +125,11 @@ flowchart LR
 |---|---|---|---|
 | **Bot OHLCV** | Bot backtest/dry-run; volume profile | `make download` | `user_data/data/binance/*.feather` |
 | **Research ETL** | Portfolio returns, risk and validation | `make ingest-data` / `verify-data` | `data/processed/*.parquet` + manifests |
+| **Paper prices** | Paper account mark-to-market | `make paper-run` / `paper-check` | `state/portfolio-paper.sqlite` |
 | **Manual external** | ETF flows, positioning, on-chain and sentiment context | `make etf-flows` / `positioning-refresh` | `data/external/...` + manifests |
 
-The bot does not read the portfolio Parquet; ETF flows and positioning are
+The bot does not read the portfolio Parquet. The paper bot fetches Binance/Yahoo
+directly and is validated by `make paper-check`; ETF flows and positioning are
 overlays, never portfolio weights. Full detail:
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and
 [`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md).
@@ -156,6 +161,7 @@ make btc-trio
 make validate-trio
 make paper-init
 make paper-run
+make paper-check
 make dashboard
 ```
 

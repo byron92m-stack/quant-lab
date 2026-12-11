@@ -1,12 +1,14 @@
 # Architecture
 
-The repo has **two execution tracks** and **three data routes**. They share
+The repo has **two execution tracks** and **four data routes**. They share
 public data, Docker and tests, but not files.
 
 **Execution tracks**
 
 1. **Research / portfolio:** direct ETL → Parquet → backtest and validation →
-   paper portfolio bot → dashboard.
+   dashboard.
+   - The paper portfolio is a separate price route inside this track:
+     Binance/Yahoo → paper SQLite → dashboard.
 2. **Crypto bot (Freqtrade):** OHLCV → VT7.5 strategy → dry-run → watchdog.
 
 Keeping them separate avoids mixing a multi-asset portfolio engine with a per-pair bot.
@@ -16,12 +18,15 @@ Keeping them separate avoids mixing a multi-asset portfolio engine with a per-pa
 | Route | Objective | Output | Feeds |
 |---|---|---|---|
 | Bot OHLCV (Freqtrade) | Backtest/dry-run the BTC strategy; volume profile | `user_data/data/binance/*.feather` | Bot, volume profile |
-| Research ETL (Binance/Yahoo/FRED) | Multi-asset returns, risk and validation | `data/processed/*.parquet` + manifests | Portfolio, research, paper portfolio, dashboard |
+| Research ETL (Binance/Yahoo/FRED) | Multi-asset returns, risk and validation | `data/processed/*.parquet` + manifests | Portfolio, research, dashboard |
+| Paper prices (Binance/Yahoo direct) | Daily closes for the paper account | `state/portfolio-paper.sqlite` | Paper bot, dashboard |
 | External manual (Farside, OBM, F&G/funding) | ETF flow, on-chain and sentiment context | `data/external/...` | ETF analysis, risk context |
 
 The portfolio does **not** use the bot feather; the bot does **not** use the
-portfolio Parquet. ETF flows are joined to BTC daily by date in
-`research/etf_flows.py` and never become a portfolio weight. Details:
+portfolio Parquet. The paper bot fetches Binance/Yahoo directly and does **not**
+read the research Parquet; `make paper-check` validates its local state, while
+`make verify-data` covers the research Parquet. ETF flows are joined to BTC daily
+by date in `research/etf_flows.py` and never become a portfolio weight. Details:
 [`DATA_PIPELINE.md`](DATA_PIPELINE.md).
 
 ```mermaid
@@ -46,7 +51,7 @@ flowchart LR
         ETL["Direct ETL<br/>quantlab.data.ingest"] --> P[("Parquet<br/>+ manifests")]
         P --> BT["Portfolio backtest<br/>quantlab.portfolio.backtest"]
         P --> RES["Research<br/>pairs · trio · DCA · validation"]
-        RES --> PB["Paper portfolio bot<br/>SQLite + heartbeat"]
+        PB["Paper portfolio bot<br/>SQLite + heartbeat"]
         PB --> DASH["HTML dashboard"]
         BT --> DOCS["docs/*.md + charts"]
         RES --> DOCS
@@ -62,13 +67,15 @@ flowchart LR
     B --> ETL
     Y --> ETL
     F --> ETL
+    B --> PB
+    Y --> PB
     B --> FD
 ```
 
-Equivalent text for the research track:
+Equivalent text for the two portfolio routes:
 
 ```text
-Binance / Yahoo / FRED
+Research: Binance / Yahoo / FRED
         │
         ▼
 Direct ETL (src/quantlab/data)
@@ -78,8 +85,15 @@ data/processed/*.parquet + data/catalog/manifests
         │
         ├── portfolio backtest (src/quantlab/portfolio/backtest.py)
         ├── research (pairs, trio, DCA, walk-forward, bootstrap)
-        ├── paper portfolio bot (src/quantlab/portfolio/paper.py → SQLite)
-        └── dashboard (research/make_dashboard.py → docs/dashboard.html)
+        └── dashboard research cards
+
+Paper: Binance / Yahoo (direct)
+        │
+        ▼
+paper portfolio bot (src/quantlab/portfolio/paper.py → SQLite)
+        │
+        ▼
+dashboard (research/make_dashboard.py → docs/dashboard.html)
 ```
 
 ## Components

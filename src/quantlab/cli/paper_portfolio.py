@@ -7,6 +7,7 @@ Examples (inside the research container):
     python -m quantlab.cli.paper_portfolio run --loop --interval 3600
     python -m quantlab.cli.paper_portfolio status
     python -m quantlab.cli.paper_portfolio status --json
+    python -m quantlab.cli.paper_portfolio check
     python -m quantlab.cli.paper_portfolio reset --yes
 
 The bot never places orders: it only simulates a virtual account.
@@ -19,6 +20,7 @@ import time
 from datetime import UTC, datetime
 
 from quantlab.portfolio.paper import PaperPortfolio, load_config, run_once
+from quantlab.portfolio.paper_check import check_paper
 
 ROOT = "/freqtrade"
 DEFAULT_CONFIG = f"{ROOT}/config/portfolio-paper.json"
@@ -125,6 +127,20 @@ def _print_status(status, max_stale_days):
         print("status: STALE — data older than the configured limit", file=sys.stderr)
 
 
+def cmd_check(args):
+    config = _config(args.config)
+    checks = check_paper(config, fetch=args.fetch)
+    for check in checks:
+        suffix = f": {check.detail}" if check.detail else ""
+        print(f"{'OK  ' if check.ok else 'FAIL'} {check.name}{suffix}")
+    failed = [check for check in checks if not check.ok]
+    if failed:
+        print(f"\n{len(failed)} check(s) failed", file=sys.stderr)
+        return 1
+    print(f"\npaper check: {len(checks)} OK")
+    return 0
+
+
 def cmd_reset(args):
     config = _config(args.config)
     if not args.yes:
@@ -161,6 +177,14 @@ def main(argv=None):
     status = sub.add_parser("status", help="show the account snapshot")
     status.add_argument("--json", action="store_true")
     status.set_defaults(func=cmd_status)
+
+    check = sub.add_parser("check", help="validate the local paper state")
+    check.add_argument(
+        "--fetch",
+        action="store_true",
+        help="also compare the last rebalance prices with fresh providers",
+    )
+    check.set_defaults(func=cmd_check)
 
     reset = sub.add_parser("reset", help="wipe and recreate the account")
     reset.add_argument("--yes", action="store_true")

@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.54 — Keep the paper price route direct and add paper-check
+- Decided #2: the paper bot keeps its direct Binance/Yahoo route. The docs now
+  show it as a separate price route instead of a Parquet consumer.
+- Added `make paper-check` / `paper_portfolio check`: DB and account, history,
+  `last_processed`, equity/cash, target weights, trade fields, freshness and
+  heartbeat. Optional `--fetch` compares the last rebalance prices with fresh
+  providers.
+- Corrected the explanation of the $0.53 paper-vs-research gap: it is paper cost
+  timing/compounding plus rounding, not the price source. A paper backfill from
+  the same Parquet ends at 41,307.2300; the source effect is $0.0029.
+- No changes to paper weights, SQLite schema, research metrics, Parquet or the
+  dashboard JSON.
+- Tests: 82 OK; `make check-research` 14/14; `make verify-data` 17/17.
+
 ## v0.1.53 — Extract the dashboard snapshot seam
 - Added `src/quantlab/portfolio/snapshot.py`: `load_snapshot` for paper,
   backfill and injected fallback sources; `snapshot_metrics`, `monthly_returns`
@@ -42,7 +56,8 @@
   Sharpe 0.933 → 0.940, max DD -29.76% → -29.70%; OOS 2025-26 CAGR
   8.33% → 8.14% (-0.18 pp), Sharpe 0.508 → 0.499, max DD -24.31% → -24.49%.
   Final equity 40,723.82 → 41,307.76; the paper backfill is 41,307.23, a $0.53
-  difference from data source and rounding.
+  difference from paper cost timing/compounding and rounding. The price-source
+  effect is only $0.0029; see v0.1.54.
 - Rebalancing premium 4.16 → 4.34 pp (rounded 4.2 → 4.3 pp); cost drag 0.087 pp.
   PBO min/max 0.50/0.60 and rank 81/231 are unchanged; CSCV S=10 moves
   0.548 → 0.528.

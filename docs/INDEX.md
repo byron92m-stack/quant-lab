@@ -10,8 +10,8 @@
 - [Paper portfolio](PAPER_PORTFOLIO.md) — SQLite paper bot and backfill/forward.
 
 ## Engineering
-- [Architecture](ARCHITECTURE.md) — two execution tracks, three data routes.
-- [Data pipeline](DATA_PIPELINE.md) — three routes, sources, catalog, storage.
+- [Architecture](ARCHITECTURE.md) — two execution tracks, four data routes.
+- [Data pipeline](DATA_PIPELINE.md) — four routes, sources, catalog, storage.
 - [Data folder](../data/README.md) — local paths and what is versioned.
 - [Decisions](DECISIONS.md)
 - [Roadmap](ROADMAP.md)
