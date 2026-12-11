@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.51 — Make research metric drift fail on purpose
+- Tightened `research/check_expected.py`: full/holdout CAGR ±0.1 pp, Sharpe
+  ±0.005, max DD ±0.05 pp, rebalancing premium ±0.1 pp, cost drag ±0.01 pp and
+  OOS rank ±1.
+- The pre-alignment calendar delta (17.04% → 17.22%, 8.33% → 8.14%) now fails
+  every headline check, so a future refresh must update `expected.json`
+  explicitly.
+- No metric or data changes; `expected.json` already contains the exact
+  post-alignment values.
+- Tests: 69 OK; `make check-research` 14/14.
+
 ## v0.1.50 — Align the engine to the documented rebalance calendar
 - `backtest.run`, `btc_pairs.simulate` and the research frequency simulator now
   rebalance at the close of the first **common price** day of the month, matching

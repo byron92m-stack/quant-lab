@@ -29,35 +29,38 @@ def main():
     pbo_values = [
         item["pbo"] for item in pbo.get("pbo", {}).values() if isinstance(item, dict) and "pbo" in item
     ]
+    # Tolerances are tighter than one documented calendar step: the 2026-12-11
+    # alignment moved full CAGR by 0.19 pp, so a future drift must explicitly
+    # re-baseline expected.json instead of passing silently.
     checks = [
         ("window.start", pbo.get("start"), expected["window"]["start"], None),
         ("window.end", pbo.get("end"), expected["window"]["end"], None),
-        ("selected.cagr", selected["cagr"], expected["selected"]["cagr"], 0.002),
-        ("selected.sharpe", selected["sharpe"], expected["selected"]["sharpe"], 0.01),
-        ("selected.max_dd", selected["max_dd"], expected["selected"]["max_dd"], 0.002),
-        ("holdout.cagr", holdout["cagr"], expected["holdout"]["cagr"], 0.002),
-        ("holdout.sharpe", holdout["sharpe"], expected["holdout"]["sharpe"], 0.01),
+        ("selected.cagr", selected["cagr"], expected["selected"]["cagr"], 0.001),
+        ("selected.sharpe", selected["sharpe"], expected["selected"]["sharpe"], 0.005),
+        ("selected.max_dd", selected["max_dd"], expected["selected"]["max_dd"], 0.0005),
+        ("holdout.cagr", holdout["cagr"], expected["holdout"]["cagr"], 0.001),
+        ("holdout.sharpe", holdout["sharpe"], expected["holdout"]["sharpe"], 0.005),
         (
             "attribution.buy_hold_cagr",
             attribution["full"]["buy_hold"]["cagr"],
             expected["attribution"]["buy_hold_cagr"],
-            0.002,
+            0.001,
         ),
         (
             "attribution.premium_cagr",
             attribution["rebalancing_premium"]["cagr"],
             expected["attribution"]["premium_cagr"],
-            0.002,
+            0.001,
         ),
         (
             "attribution.cost_drag_cagr",
             attribution["rebalancing_premium"]["cost_drag_cagr"],
             expected["attribution"]["cost_drag_cagr"],
-            0.0003,
+            0.0001,
         ),
         ("pbo.min", min(pbo_values), expected["pbo"]["min"], 0.01),
         ("pbo.max", max(pbo_values), expected["pbo"]["max"], 0.01),
-        ("pbo.rank", pbo.get("selected_holdout_rank"), expected["pbo"]["rank"], 2),
+        ("pbo.rank", pbo.get("selected_holdout_rank"), expected["pbo"]["rank"], 1),
         ("pbo.n", pbo.get("n"), expected["pbo"]["n"], 0),
     ]
 
