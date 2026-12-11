@@ -176,5 +176,18 @@ class ManifestCoreTest(unittest.TestCase):
                 manifest.read(out)
 
 
+class StoreAdapterTest(unittest.TestCase):
+    def test_store_verify_manifests_reports_invalid_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root / "data/catalog/manifests"
+            directory.mkdir(parents=True)
+            (directory / "bad.json").write_text("{")
+            results = store.verify_manifests(root)
+            self.assertEqual(len(results), 1)
+            self.assertFalse(results[0]["ok"])
+            self.assertIn("invalid manifest", results[0]["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()
