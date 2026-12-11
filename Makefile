@@ -1,4 +1,4 @@
-.PHONY: check-research allocation-grid policy-optimum verify-data attribution pbo-trio position-size btc-event-study etf-flows etf-flows-check positioning positioning-refresh positioning-check journal-stats journal-context help dashboard paper-init paper-run paper-loop paper-status paper-reset paper-check charts dca-trio validate-trio btc-trio btc-dxy btc-pairs btc-allocation dca-portfolios dca-monthly portfolio-backtest ingest-data timeframe-sweep test test-watchdog test-research montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
+.PHONY: check-research allocation-grid policy-optimum verify-data attribution pbo-trio position-size btc-event-study etf-flows etf-flows-check positioning positioning-refresh positioning-check journal-stats journal-context help dashboard paper-init paper-run paper-loop paper-status paper-reset paper-check base-robustness charts dca-trio validate-trio btc-trio btc-dxy btc-pairs btc-allocation dca-portfolios dca-monthly portfolio-backtest ingest-data timeframe-sweep test test-watchdog test-research montecarlo ruin-leverage montecarlo-nested montecarlo-soft montecarlo-regime all-levels level-probabilities support-confluence volume-profile volume-profile-5m fng-dca fng-dca-boost fng-dca-sensitivity funding market-making validate-ema-rsi downside downside-deep direction download backtest backtest-trend backtest-protections official baselines validate validate-entry validate-entry-vol validate-donchian validate-regime dca backtest-dca up down logs watchdog watchdog-check watchdog-api watchdog-test-alert test-watchdog resume install-systemd
 
 download:
 	docker compose run --rm freqtrade download-data --exchange binance --pairs BTC/USDT --timeframes 1d 4h --timerange 20170101-
@@ -218,6 +218,7 @@ help:
 	@echo "  make pbo-trio            PBO / selection rank"
 	@echo "  make policy-optimum      Buy & hold vs rebalanced optimum"
 	@echo "  make allocation-grid     5% BTC/GLD/SPY grid + heatmaps"
+	@echo "  make base-robustness     Compare 20/50/30 with lower-BTC bases"
 	@echo "  make check-research      Validate attribution + PBO against expected"
 	@echo "  make position-size       Size a long trade and check liquidation"
 	@echo "  make btc-event-study     Sell-off / low-sweep event study"
@@ -247,6 +248,9 @@ policy-optimum:
 
 allocation-grid:
 	docker compose run --rm --entrypoint sh research -c "pip install --quiet -r /freqtrade/research/requirements-charts.txt && python /freqtrade/research/allocation_grid.py --plots"
+
+base-robustness:
+	docker compose run --rm research /freqtrade/research/base_robustness.py
 
 check-research:
 	docker compose run --rm research /freqtrade/research/attribution.py

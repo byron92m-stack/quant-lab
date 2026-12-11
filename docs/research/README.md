@@ -4,6 +4,7 @@ Supporting research for the employer-facing portfolio docs.
 
 - [BTC allocation](BTC_ALLOCATION.md) — BTC weight sweep against sleeves.
 - [BTC pairs](BTC_PAIRS.md) — BTC vs gold, bonds, cash, SPY, DXY.
+- [Base robustness](BASE_ROBUSTNESS.md) — 20/50/30 vs lower-BTC bases.
 - [BTC trio](BTC_TRIO.md) — BTC/GLD/SPY grid and frontier.
 - [BTC event study](BTC_EVENT_STUDY.md) — sell-offs and 20-day low sweeps.
 - [BTC ETF flows](ETF_FLOWS.md) — US spot ETF flows, regimes and caveats.

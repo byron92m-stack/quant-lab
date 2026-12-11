@@ -5,6 +5,7 @@
 - [Portfolio results](PORTFOLIO_RESULTS.md) — full sample, attribution, and OOS.
 - [Methodology](METHODOLOGY.md) — data, metrics, and validation.
 - [Selection bias](SELECTION_BIAS.md) — PBO, OOS rank, and policy optimum.
+- [Base robustness](research/BASE_ROBUSTNESS.md) — 20/50/30 vs lower-BTC bases.
 - [Allocation grid](ALLOCATION_GRID.md) — 5% BTC/GLD/SPY grid and heatmaps.
 - [Trio validation](TRIO_VALIDATION.md) — walk-forward, bootstrap, sensitivity.
 - [Paper portfolio](PAPER_PORTFOLIO.md) — SQLite paper bot and backfill/forward.

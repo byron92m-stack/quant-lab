@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.1.57 — Base robustness review
+- Added `research/base_robustness.py` and `docs/research/BASE_ROBUSTNESS.md`.
+- Compared 20/50/30 with 15/45/40, 10/50/40, 5/50/45 and 0/55/45 on full
+  sample, holdout, rolling 3-year windows, subperiods, turnover, block bootstrap
+  tails and OOS rank.
+- Result: 20/50/30 remains the max in-sample CAGR under a -30% DD budget, but
+  5/50/45 is the robust risk-adjusted base (full 14.5% / 1.03 / -20.6%, OOS
+  14.9% / 0.89 / -20.3%, rank 17/231). 10/50/40 is the growth compromise.
+- No weights changed; the paper base remains 20/50/30. A switch would be a
+  separate metric-changing decision.
+- Added `make base-robustness`; no changes to research outputs or dashboard.
+- Tests: 106 OK; `make check-research` 14/14; `make verify-data` 17/17.
+
 ## v0.1.56 — Extract the research calendar, metrics and simulation core
 - Added `src/quantlab/portfolio/calendar.py`: first common date of each
   period/month plus next/previous common helpers. `backtest.run`,
