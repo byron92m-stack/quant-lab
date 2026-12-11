@@ -15,7 +15,10 @@ def load(name):
     for base in (ROOT / "research/out", ROOT / "docs/data"):
         path = base / name
         if path.exists():
-            return json.loads(path.read_text())
+            try:
+                return json.loads(path.read_text())
+            except (OSError, json.JSONDecodeError) as exc:
+                raise SystemExit(f"invalid {path}: {exc}") from exc
     raise SystemExit(f"missing {name}; run the research pipeline first")
 
 

@@ -4,18 +4,31 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Compile Python sources
         run: python3 -m compileall -q src research ops
       - name: Prepare local env
         run: cp .env.example .env
-      - name: Validate compose
-        run: docker compose config --quiet
       - name: Watchdog tests
         run: python3 ops/test_watchdog.py -v
       - name: Research tests in pinned image
-        run: docker compose run --rm research -m unittest discover -s /freqtrade/tests -v
+        run: |
+          docker run --rm \
+            --user 1000:1000 \
+            --network none \
+            -v "$PWD":/freqtrade:ro \
+            -w /freqtrade \
+            -e PYTHONPATH=/freqtrade/src:/freqtrade/research \
+            -e PYTHONDONTWRITEBYTECODE=1 \
+            --entrypoint python \
+            freqtradeorg/freqtrade@sha256:9d67afb8eb5f4e1210f4fb067efcbd5e005bd4f1c27f6f3888b8b9fc7f9b5199 \
+            -m unittest discover -s /freqtrade/tests -v

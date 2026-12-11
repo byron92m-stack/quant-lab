@@ -7,6 +7,7 @@ that ``PaperPortfolio`` uses on every processed close.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 
@@ -32,6 +33,28 @@ class DayResult:
     rebalance: bool
 
 
+def _validate_inputs(cash, units, prices, target, assets):
+    if not math.isfinite(float(cash)):
+        raise ValueError("cash must be finite")
+    for asset in assets:
+        price = prices.get(asset)
+        if price is None or not math.isfinite(float(price)) or float(price) <= 0:
+            raise ValueError(f"price must be positive and finite: {asset}")
+        units_value = units.get(asset, 0.0)
+        if not math.isfinite(float(units_value)) or float(units_value) < 0:
+            raise ValueError(f"units must be finite and non-negative: {asset}")
+    if target is None:
+        return
+    weights = {asset: target.get(asset, 0.0) for asset in assets}
+    if any(
+        not math.isfinite(float(value)) or float(value) < 0
+        for value in weights.values()
+    ):
+        raise ValueError("target weights must be finite and non-negative")
+    if abs(sum(float(value) for value in weights.values()) - 1.0) > 1e-6:
+        raise ValueError("target weights must sum to 1")
+
+
 def mark_to_market(cash, units, prices, assets):
     """Return equity and current weights for a cash/units/price state."""
 
@@ -50,6 +73,7 @@ def rebalance(cash, units, prices, target, cost_bps, assets, date_label=None):
     the new units are bought, then cash is the residual.
     """
 
+    _validate_inputs(cash, units, prices, target, assets)
     equity, current = mark_to_market(cash, units, prices, assets)
     if equity <= 0:
         raise RuntimeError(f"non-positive equity on {date_label}")
@@ -90,6 +114,7 @@ def rebalance(cash, units, prices, target, cost_bps, assets, date_label=None):
 def process_day(cash, units, prices, target, cost_bps, assets, rebalance_day, date_label=None):
     """Apply one close and return the new state."""
 
+    _validate_inputs(cash, units, prices, target if rebalance_day else None, assets)
     equity, _ = mark_to_market(cash, units, prices, assets)
     if equity <= 0:
         raise RuntimeError(f"non-positive equity on {date_label}")

@@ -92,6 +92,32 @@ class PaperEngineTest(unittest.TestCase):
                 "2024-01-02",
             )
 
+    def test_invalid_prices_and_weights_raise(self):
+        bad_prices = dict(self.prices, GLD=0.0)
+        with self.assertRaises(ValueError):
+            paper_engine.process_day(
+                1000.0,
+                self.zero,
+                bad_prices,
+                self.target,
+                10.0,
+                self.assets,
+                True,
+                "2024-01-02",
+            )
+        bad_target = dict(self.target, SPY=0.40)
+        with self.assertRaises(ValueError):
+            paper_engine.process_day(
+                1000.0,
+                self.zero,
+                self.prices,
+                bad_target,
+                10.0,
+                self.assets,
+                True,
+                "2024-01-02",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

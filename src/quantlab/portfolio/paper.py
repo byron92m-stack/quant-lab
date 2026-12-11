@@ -124,24 +124,26 @@ class PaperPortfolio:
         cost_bps=10.0,
         name=TARGET_ID,
         store=None,
+        read_only=False,
     ):
         self.weights = {k: float(v) for k, v in (weights or DEFAULT_WEIGHTS).items()}
         self.initial_cash = float(initial_cash)
         self.cost_bps = float(cost_bps)
         self.name = name
         self.assets = [a for a, w in self.weights.items() if w > 0]
-        self.store = store or PaperStore(db_path, self.assets)
+        self.store = store or PaperStore(db_path, self.assets, read_only=read_only)
         self.db_path = Path(db_path) if db_path is not None else self.store.db_path
 
     # ------------------------------------------------------------------ setup
     @classmethod
-    def from_config(cls, config):
+    def from_config(cls, config, read_only=False):
         return cls(
             db_path=config["db_path"],
             weights=config.get("weights"),
             initial_cash=config.get("initial_cash", 10000.0),
             cost_bps=config.get("cost_bps", 10.0),
             name=config.get("name", TARGET_ID),
+            read_only=read_only,
         )
 
     def close(self):
@@ -163,7 +165,8 @@ class PaperPortfolio:
         start = str(start_date or date.today().isoformat())
         last = (pd.Timestamp(start) - pd.Timedelta(days=1)).date().isoformat()
         now = datetime.now(UTC).isoformat(timespec="seconds")
-        self.store.initialize(start, cash, now, last)
+        mode = "backfill" if (date.today() - pd.Timestamp(start).date()).days > 7 else "forward"
+        self.store.initialize(start, cash, now, last, mode=mode)
         return self
 
     def reset(self, start_date=None, cash=None):
@@ -284,9 +287,11 @@ class PaperPortfolio:
         created_at = account["created_at"]
         created_date = pd.Timestamp(created_at).date()
         start_date = pd.Timestamp(account["start_date"]).date()
-        # A few days of lag (weekend/holiday) is still a forward start; only a
-        # material gap means the history was simulated as a backfill.
-        mode = "backfill" if (created_date - start_date).days > 7 else "forward"
+        # Prefer the explicit mode stored at initialization; keep the old
+        # heuristic for databases created before the meta field existed.
+        mode = self.store.get_meta("mode")
+        if mode not in {"backfill", "forward"}:
+            mode = "backfill" if (created_date - start_date).days > 7 else "forward"
         forward_days = max(0, (last_date - created_date).days) if last_date else 0
 
         return {

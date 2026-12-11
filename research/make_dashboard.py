@@ -15,7 +15,11 @@ built from data/processed/prices_daily.parquet (run `make ingest-data` first),
 so `make dashboard` always produces something.
 """
 
+import base64
+import hashlib
+import html
 import json
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -77,6 +81,26 @@ def _fallback_snapshot(config, root):
 
 
 # --------------------------------------------------------------------------- format
+def _esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def _now():
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if epoch:
+        return datetime.fromtimestamp(int(epoch), UTC)
+    return datetime.now(UTC)
+
+
+def _script_json(value):
+    # Prevent a literal </script> inside embedded JSON from closing the tag.
+    return json.dumps(value).replace("</", "<\\/")
+
+
+def _script_hashes(*scripts):
+    return [base64.b64encode(hashlib.sha256(s.encode()).digest()).decode() for s in scripts]
+
+
 def money(value, compact=False):
     if value is None:
         return "n/a"
@@ -196,7 +220,7 @@ def allocation_rows(status):
         rows.append(
             f"""
 <div class="alloc-row">
-  <div class="alloc-name">{asset.replace('USDT','')}</div>
+  <div class="alloc-name">{_esc(asset.replace('USDT',''))}</div>
   <div class="alloc-track">
     <div class="alloc-fill" style="width:{max(0,min(100,current*100)):.1f}%"></div>
     <div class="alloc-marker" style="left:{max(0,min(100,target*100)):.1f}%"></div>
@@ -254,9 +278,9 @@ def trades_table(trades, source):
         cls = "buy" if side == "buy" else "sell"
         rows.append(
             f"""<tr>
-  <td>{row['date']}</td>
-  <td>{str(row['asset']).replace('USDT','')}</td>
-  <td><span class="badge {cls}">{side}</span></td>
+  <td>{_esc(row['date'])}</td>
+  <td>{_esc(str(row['asset']).replace('USDT',''))}</td>
+  <td><span class="badge {cls}">{_esc(side)}</span></td>
   <td class="num">{money(float(row['notional']), compact=True)}</td>
   <td class="num">{money(float(row['price']), compact=True)}</td>
 </tr>"""
@@ -386,7 +410,12 @@ JS = """
       let i = Math.round((x - padL) / (W - padL - padR) * (s.values.length - 1));
       i = Math.max(0, Math.min(s.values.length - 1, i));
       tip.style.display = 'block';
-      tip.innerHTML = '<b>' + s.labels[i] + '</b><span>' + s.dates[i] + '</span>';
+      tip.replaceChildren();
+      const label = document.createElement('b');
+      label.textContent = String(s.labels[i]);
+      const date = document.createElement('span');
+      date.textContent = String(s.dates[i]);
+      tip.append(label, date);
       const bx = box.getBoundingClientRect();
       let left = ev.clientX - bx.left + 14;
       if(left > bx.width - 150) left = ev.clientX - bx.left - 150;
@@ -412,7 +441,7 @@ def build_html(snapshot, cards, *, generated_at=None):
     attribution = cards.get("attribution")
     pbo = cards.get("pbo")
     policy = cards.get("policy")
-    generated = (generated_at or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
+    generated = (generated_at or _now()).strftime("%Y-%m-%d %H:%M UTC")
 
     idx = _indices(len(equity))
     eq_values = [float(equity.iloc[i]) for i in idx]
@@ -429,8 +458,9 @@ def build_html(snapshot, cards, *, generated_at=None):
         drawdown_svg = _line(dd_values, eq_dates, gid="dd", color="#ff5a5a", zero=True, kind="pct")
     else:
         equity_svg = (
-            f'<div class="chart-empty">Forward track iniciado el {status.get("start_date")} '
-            f'with {money(initial)}. The curve fills as daily closes arrive.</div>'
+            f'<div class="chart-empty">Forward track started on '
+            f'{_esc(status.get("start_date"))} with {money(initial)}. '
+            f'The curve fills as daily closes arrive.</div>'
         )
         drawdown_svg = '<div class="chart-empty">No drawdown history yet.</div>'
     eq_labels = [money(v, compact=False) for v in eq_values]
@@ -439,13 +469,22 @@ def build_html(snapshot, cards, *, generated_at=None):
         "equity": {"dates": eq_dates, "values": eq_values, "labels": eq_labels},
         "drawdown": {"dates": eq_dates, "values": dd_values, "labels": dd_labels},
     }
+    series_script = f"window.__SERIES__ = {_script_json(series_js)};"
+    script_hashes = " ".join(
+        f"'sha256-{value}'" for value in _script_hashes(series_script, JS)
+    )
+    csp = (
+        "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; "
+        f"script-src {script_hashes}; "
+        "base-uri 'none'; form-action 'none'; connect-src 'none'"
+    )
 
-    if snapshot.source == "paper":
+    if snapshot.source in {"paper", "backfill"}:
         mode = status.get("mode", "forward")
         created = (status.get("created_at") or "")[:10]
         start_year = (status.get("start_date") or "")[:4]
         last_year = (status.get("last_date") or "")[:4]
-        if mode == "backfill":
+        if mode == "backfill" or snapshot.source == "backfill":
             source_label = f"Research backfill {start_year}–{last_year}"
             track_note = f"Research backfill {start_year}–{last_year}."
             pill_label = "RESEARCH · BACKFILL"
@@ -459,7 +498,13 @@ def build_html(snapshot, cards, *, generated_at=None):
         track_note = "Backtest preview; not the paper bot."
         pill_label = "BACKTEST"
     stale = status.get("stale_days")
-    stale_text = "n/a" if stale is None else f"{stale}d"
+    is_backfill = status.get("mode") == "backfill" or snapshot.source == "backfill"
+    if is_backfill:
+        stale_label = "As of"
+        stale_text = status.get("last_date") or "n/a"
+    else:
+        stale_label = "Stale"
+        stale_text = "n/a" if stale is None else f"{stale}d"
     trades = snapshot.trades
     trades_count = 0 if trades is None or trades.empty else len(trades)
 
@@ -493,7 +538,7 @@ def build_html(snapshot, cards, *, generated_at=None):
         bf, bh = policy["best_full"], policy["best_holdout"]
         policy_note = (
             f'<p class="sub" style="margin:8px 0 0">Max Sharpe rebalanced: '
-            f'<b>{policy["best_name"]}</b> · {pct(bf["cagr"],1)} / {bf["sharpe"]:.2f}, '
+            f'<b>{_esc(policy["best_name"])}</b> · {pct(bf["cagr"],1)} / {bf["sharpe"]:.2f}, '
             f'holdout {pct(bh["cagr"],1)} / {bh["sharpe"]:.2f}. '
             f'0/55/45 without BTC: holdout {pct(policy["no_btc_holdout"]["cagr"],1)} / '
             f'{policy["no_btc_holdout"]["sharpe"]:.2f}. {TARGET_NAME} is not the OOS optimum.</p>'
@@ -551,6 +596,7 @@ def build_html(snapshot, cards, *, generated_at=None):
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="{csp}"/>
 <title>Quant Lab · {TARGET_NAME}</title>
 <style>{CSS}</style>
 </head>
@@ -558,12 +604,12 @@ def build_html(snapshot, cards, *, generated_at=None):
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow"><span class="dot"></span> Quant Lab · {source_label}</div>
+      <div class="eyebrow"><span class="dot"></span> Quant Lab · {_esc(source_label)}</div>
       <h1>{TARGET_NAME.replace("/", " / ")} <span>BTC · GLD · SPY · monthly rebalance</span></h1>
-      <p class="sub">Paper portfolio with public daily closes, 10 bps costs, and no real execution. {track_note} Research demo, not financial advice.</p>
+      <p class="sub">Paper portfolio with public daily closes, 10 bps costs, and no real execution. {_esc(track_note)} Research demo, not financial advice.</p>
     </div>
     <div class="meta">
-      <span class="pill">{pill_label}</span>
+      <span class="pill">{_esc(pill_label)}</span>
       <span>generated {generated}</span>
       <a class="btn" href="dashboard_data.json">JSON</a>
     </div>
@@ -576,9 +622,9 @@ def build_html(snapshot, cards, *, generated_at=None):
       <div class="hero-sub"><span class="{css_class(metrics['total_return'])}">{pct(metrics['total_return'])}</span> since {money(initial)} · {metrics['days']:,} days</div>
     </div>
     <div class="hero-side">
-      <div><span>Last close</span><b>{status.get('last_date') or 'n/a'}</b></div>
-      <div><span>Stale</span><b>{stale_text}</b></div>
-      <div><span>Next rebalance</span><b>{status.get('next_rebalance') or 'n/a'}</b></div>
+      <div><span>Last close</span><b>{_esc(status.get('last_date') or 'n/a')}</b></div>
+      <div><span>{_esc(stale_label)}</span><b>{_esc(stale_text)}</b></div>
+      <div><span>Next rebalance</span><b>{_esc(status.get('next_rebalance') or 'n/a')}</b></div>
     </div>
   </section>
 
@@ -623,7 +669,7 @@ def build_html(snapshot, cards, *, generated_at=None):
     <p><a href="PORTFOLIO_RESULTS.md">Results</a> · <a href="PAPER_PORTFOLIO.md">Paper bot</a> · <a href="TRIO_VALIDATION.md">Validation</a> · <a href="../README.md">README</a> · <a href="dashboard_data.json">Data</a></p>
   </footer>
 </div>
-<script>window.__SERIES__ = {json.dumps(series_js).replace('</', '<\\/')};</script>
+<script>{series_script}</script>
 <script>{JS}</script>
 </body>
 </html>

@@ -73,6 +73,14 @@ class PaperCheckTest(unittest.TestCase):
         self.assertEqual([check.name for check in checks], ["db.exists"])
         self.assertFalse(checks[0].ok)
 
+    def test_corrupt_database_fails_cleanly(self):
+        self.db.write_text("not a sqlite database")
+        checks = check_paper(self.config)
+        self.assertTrue(any(not check.ok for check in checks))
+        self.assertTrue(
+            any(check.name in {"db.open", "state.read"} for check in checks)
+        )
+
     def test_missing_heartbeat_fails(self):
         self.build()
         self.db.with_suffix(".heartbeat.json").unlink()

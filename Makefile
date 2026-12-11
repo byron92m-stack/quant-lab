@@ -258,7 +258,7 @@ check-research:
 	docker compose run --rm research /freqtrade/research/check_expected.py
 
 position-size:
-	docker compose run --rm research -m quantlab.cli.position --equity $(or $(EQUITY),100000) --risk-pct $(or $(RISK),1) --entry $(or $(ENTRY),45000) --stop $(or $(STOP),40000) --leverage $(or $(LEV),3) $(if $(TP),--take-profit $(TP),)
+	docker compose run --rm research -m quantlab.cli.position --equity "$(or $(EQUITY),100000)" --risk-pct "$(or $(RISK),1)" --entry "$(or $(ENTRY),45000)" --stop "$(or $(STOP),40000)" --leverage "$(or $(LEV),3)" $(if $(TP),--take-profit "$(TP)",)
 
 btc-event-study:
 	docker compose run --rm research /freqtrade/research/btc_event_study.py
@@ -279,7 +279,7 @@ positioning-check:
 	docker compose run --rm research /freqtrade/research/positioning.py --check
 
 journal-stats:
-	docker compose run --rm research /freqtrade/research/journal_stats.py --journal $(or $(JOURNAL),state/manual_journal.csv)
+	docker compose run --rm research /freqtrade/research/journal_stats.py --journal "$(or $(JOURNAL),state/manual_journal.csv)"
 
 journal-context:
-	docker compose run --rm research /freqtrade/research/journal_context.py --journal $(or $(JOURNAL),state/manual_journal.csv)
+	docker compose run --rm research /freqtrade/research/journal_context.py --journal "$(or $(JOURNAL),state/manual_journal.csv)"

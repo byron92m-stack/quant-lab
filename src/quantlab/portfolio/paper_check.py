@@ -86,7 +86,7 @@ def check_paper(config: dict, fetch: bool = False, fetch_fn=None) -> list[Check]
         return checks
 
     try:
-        portfolio = PaperPortfolio.from_config(config)
+        portfolio = PaperPortfolio.from_config(config, read_only=True)
     except Exception as exc:  # noqa: BLE001 - corrupt state is a check
         _add(checks, "db.open", False, str(exc))
         return checks
@@ -217,6 +217,9 @@ def check_paper(config: dict, fetch: bool = False, fetch_fn=None) -> list[Check]
 
         if fetch:
             _price_check(checks, status, trades, fetch_fn or fetch_prices)
+    except Exception as exc:  # noqa: BLE001 - corrupt state is a check
+        _add(checks, "state.read", False, str(exc))
+        return checks
     finally:
         portfolio.close()
 

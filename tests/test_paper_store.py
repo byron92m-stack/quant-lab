@@ -1,6 +1,8 @@
 import sys
+import tempfile
 import unittest
 from datetime import date
+from pathlib import Path
 
 sys.path.insert(0, "/freqtrade/src")
 
@@ -72,6 +74,29 @@ class PaperStoreTest(unittest.TestCase):
         self.assertFalse(self.store.initialized())
         self.assertTrue(self.store.history().empty)
         self.assertTrue(self.store.trades().empty)
+
+    def test_read_only_store_rejects_writes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "paper.sqlite"
+            writer = PaperStore(path, self.assets)
+            writer.initialize(
+                "2024-01-01",
+                1000.0,
+                "2024-01-01T00:00:00+00:00",
+                "2023-12-31",
+            )
+            writer.close()
+
+            reader = PaperStore(path, self.assets, read_only=True)
+            try:
+                self.assertTrue(reader.initialized())
+                self.assertEqual(reader.cash(), 1000.0)
+                with self.assertRaises(RuntimeError):
+                    reader.set_meta("last_month", "2024-01")
+                with self.assertRaises(RuntimeError):
+                    reader.commit()
+            finally:
+                reader.close()
 
 
 if __name__ == "__main__":

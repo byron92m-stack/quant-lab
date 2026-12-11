@@ -57,32 +57,47 @@ CREATE TABLE IF NOT EXISTS meta (
 class PaperStore:
     """Thin SQLite adapter used by :class:`PaperPortfolio`."""
 
-    def __init__(self, db_path, assets):
+    def __init__(self, db_path, assets, read_only=False):
         self.db_path = Path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.read_only = bool(read_only)
         self.assets = list(assets)
-        self._conn = sqlite3.connect(str(db_path))
+        if not self.read_only:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        if self.read_only:
+            uri = f"{self.db_path.resolve().as_uri()}?mode=ro"
+            self._conn = sqlite3.connect(uri, uri=True, timeout=30)
+        else:
+            self._conn = sqlite3.connect(str(db_path), timeout=30)
         self._conn.row_factory = sqlite3.Row
-        self._conn.executescript(SCHEMA)
-        self._conn.commit()
+        self._conn.execute("PRAGMA busy_timeout = 30000")
+        if not self.read_only:
+            self._conn.executescript(SCHEMA)
+            self._conn.commit()
+
+    def _require_writable(self):
+        if self.read_only:
+            raise RuntimeError("paper store is read-only")
 
     def close(self):
         self._conn.close()
 
     def commit(self):
+        self._require_writable()
         self._conn.commit()
 
     def initialized(self):
         return self._conn.execute("SELECT 1 FROM account WHERE id = 1").fetchone() is not None
 
     def delete_all(self):
+        self._require_writable()
         with self._conn:
             for table in ("account", "positions", "history", "trades", "meta"):
                 self._conn.execute(f"DELETE FROM {table}")
 
-    def initialize(self, start, cash, created_at, last_processed, last_month=""):
-        """Create the account, zero positions and the two initial meta values."""
+    def initialize(self, start, cash, created_at, last_processed, last_month="", mode=None):
+        """Create the account, zero positions and the initial meta values."""
 
+        self._require_writable()
         with self._conn:
             self._conn.execute(
                 "INSERT INTO account (id, cash, initial_cash, start_date, created_at, updated_at) "
@@ -95,8 +110,11 @@ class PaperStore:
                 )
             self.set_meta("last_processed", last_processed)
             self.set_meta("last_month", last_month)
+            if mode is not None:
+                self.set_meta("mode", mode)
 
     def set_meta(self, key, value):
+        self._require_writable()
         self._conn.execute(
             "INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", (key, value)
         )
@@ -114,6 +132,7 @@ class PaperStore:
         return float(row["cash"])
 
     def set_cash(self, cash):
+        self._require_writable()
         self._conn.execute(
             "UPDATE account SET cash = ?, updated_at = ? WHERE id = 1",
             (cash, datetime.now(UTC).isoformat(timespec="seconds")),
@@ -124,12 +143,14 @@ class PaperStore:
         return {row["asset"]: float(row["units"]) for row in rows}
 
     def set_units(self, units):
+        self._require_writable()
         for asset in self.assets:
             self._conn.execute(
                 "UPDATE positions SET units = ? WHERE asset = ?", (units[asset], asset)
             )
 
     def insert_trade(self, date, trade):
+        self._require_writable()
         self._conn.execute(
             "INSERT INTO trades (date, asset, side, units, price, notional, cost) "
             "VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -145,6 +166,7 @@ class PaperStore:
         )
 
     def insert_history(self, date, equity, cash, units, weights, turnover, cost, rebalance):
+        self._require_writable()
         self._conn.execute(
             "INSERT OR REPLACE INTO history "
             "(date, equity, cash, units_json, weights_json, turnover, cost, rebalance) "

@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.1.59 — Code/security audit fixes
+- Dashboard: HTML-escape untrusted text, use DOM text nodes for the chart
+  tooltip, add a hash-based Content Security Policy, and label the source as
+  `backfill` instead of `paper`.
+- Snapshot and `paper-check` open SQLite read-only; corrupt DB/research JSON
+  now fails as a check/warning instead of a traceback.
+- Paper engine validates prices and target weights at its public seam; the
+  store uses a 30s SQLite timeout/busy timeout and records the mode explicitly.
+- CI: pin checkout by SHA, use `permissions: contents: read`, and run the
+  research tests through a fixed `docker run` (read-only mount, no network)
+  instead of PR-controlled Compose with Docker privileges.
+- Added `ops/watchdog.env` to `.gitignore`, quoted `make position-size`/journal
+  variables, and added `SOURCE_DATE_EPOCH` support for dashboard timestamps.
+- Documented the local `docker` group/root-equivalent systemd trade-off.
+- No metric changes. Tests: 113 OK; `check-research` 14/14; `verify-data` 17/17;
+  `paper-check` 28 OK / 29 with `--fetch`.
+
+## v0.1.58 — Record the 20/50/30 base decision
+- Recorded the decision to keep 20/50/30 as the paper base because it matches
+  the author's risk profile; 5/50/45 is the fallback if risk tolerance falls.
+- Updated the base-robustness note and README route/CI wording.
+- No metric or weight changes.
+
 ## v0.1.57 — Base robustness review
 - Added `research/base_robustness.py` and `docs/research/BASE_ROBUSTNESS.md`.
 - Compared 20/50/30 with 15/45/40, 10/50/40, 5/50/45 and 0/55/45 on full

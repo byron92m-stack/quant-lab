@@ -168,6 +168,10 @@ Systemd:
 - `quant-watchdog.timer`: checks health every 5 min.
 - `quant-portfolio-paper.timer`: runs the paper portfolio every hour.
 
+These units are for a single-user local machine. The `docker` group is
+root-equivalent on the host; for a shared host, use rootless Docker or a
+restricted socket proxy instead of `SupplementaryGroups=docker`.
+
 ## Security and scope
 
 - **Demo only:** there are no real orders or exchange keys in research.

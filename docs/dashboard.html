@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'sha256-BlL2X3/6hOT3uZVaNVGvnc5VB4QEsi1E+ANL29tbczE=' 'sha256-HgQhCUb1rcxBdYew+3wHkKjmqiuClhv8mOxjNCH5j54='; base-uri 'none'; form-action 'none'; connect-src 'none'"/>
 <title>Quant Lab · 20/50/30</title>
 <style>
 :root{
@@ -114,7 +115,7 @@ footer b{color:var(--text)}
     </div>
     <div class="meta">
       <span class="pill">RESEARCH · BACKFILL</span>
-      <span>generated 2026-12-11 14:51 UTC</span>
+      <span>generated 2026-12-11 22:10 UTC</span>
       <a class="btn" href="dashboard_data.json">JSON</a>
     </div>
   </header>
@@ -127,7 +128,7 @@ footer b{color:var(--text)}
     </div>
     <div class="hero-side">
       <div><span>Last close</span><b>2026-12-07</b></div>
-      <div><span>Stale</span><b>4d</b></div>
+      <div><span>As of</span><b>2026-12-07</b></div>
       <div><span>Next rebalance</span><b>2027-01-01</b></div>
     </div>
   </section>
@@ -372,7 +373,12 @@ footer b{color:var(--text)}
       let i = Math.round((x - padL) / (W - padL - padR) * (s.values.length - 1));
       i = Math.max(0, Math.min(s.values.length - 1, i));
       tip.style.display = 'block';
-      tip.innerHTML = '<b>' + s.labels[i] + '</b><span>' + s.dates[i] + '</span>';
+      tip.replaceChildren();
+      const label = document.createElement('b');
+      label.textContent = String(s.labels[i]);
+      const date = document.createElement('span');
+      date.textContent = String(s.dates[i]);
+      tip.append(label, date);
       const bx = box.getBoundingClientRect();
       let left = ev.clientX - bx.left + 14;
       if(left > bx.width - 150) left = ev.clientX - bx.left - 150;

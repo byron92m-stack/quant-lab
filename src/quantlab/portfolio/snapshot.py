@@ -47,13 +47,18 @@ def _config(root: Path) -> dict:
     return config
 
 
-def _load_portfolio(config: dict, db_path: str) -> DashboardSnapshot | None:
+def _load_portfolio(
+    config: dict, db_path: str, source: str = "paper"
+) -> DashboardSnapshot | None:
     db = Path(db_path)
     if not db.exists():
         return None
     local = dict(config)
     local["db_path"] = str(db)
-    portfolio = PaperPortfolio.from_config(local)
+    try:
+        portfolio = PaperPortfolio.from_config(local, read_only=True)
+    except Exception:  # noqa: BLE001 - corrupt/unreadable state is not a snapshot
+        return None
     try:
         if not portfolio.initialized():
             return None
@@ -62,13 +67,15 @@ def _load_portfolio(config: dict, db_path: str) -> DashboardSnapshot | None:
             return None
         status = portfolio.status()
         return DashboardSnapshot(
-            source="paper",
+            source=source,
             config=local,
             status=status,
             equity=history["equity"].astype(float),
             trades=portfolio.trades(),
             initial=float(status["initial_cash"]),
         )
+    except Exception:  # noqa: BLE001 - corrupt state is not a snapshot
+        return None
     finally:
         portfolio.close()
 
@@ -92,11 +99,11 @@ def load_snapshot(
     root = Path(root)
     config = _config(root)
     if source in {"auto", "backfill"}:
-        backfill = _load_portfolio(config, config["backfill_db_path"])
+        backfill = _load_portfolio(config, config["backfill_db_path"], source="backfill")
         if backfill is not None:
             return backfill
     if source in {"auto", "paper"}:
-        paper = _load_portfolio(config, config["db_path"])
+        paper = _load_portfolio(config, config["db_path"], source="paper")
         if paper is not None:
             return paper
     if source in {"auto", "fallback"} and fallback_loader is not None:
@@ -156,7 +163,10 @@ def _research_json(root: Path, name: str):
     for base in (root / "research/out", root / "docs/data"):
         path = base / name
         if path.exists():
-            return json.loads(path.read_text())
+            try:
+                return json.loads(path.read_text())
+            except (OSError, json.JSONDecodeError):
+                return None
     return None
 
 
