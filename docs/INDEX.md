@@ -9,6 +9,7 @@
 - [Allocation grid](ALLOCATION_GRID.md) — 5% BTC/GLD/SPY grid and heatmaps.
 - [Trio validation](TRIO_VALIDATION.md) — walk-forward, bootstrap, sensitivity.
 - [Paper portfolio](PAPER_PORTFOLIO.md) — SQLite paper bot and backfill/forward.
+- [Release notes](RELEASE_NOTES.md) — latest public release summary.
 
 ## Engineering
 - [Architecture](ARCHITECTURE.md) — two execution tracks, four data routes.

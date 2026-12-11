@@ -197,6 +197,7 @@ exchange keys are needed for paper.
 | [`docs/PAPER_PORTFOLIO.md`](docs/PAPER_PORTFOLIO.md) | Paper bot and forward track |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Tracks and data flow |
 | [`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md) | Four routes, sources and catalog |
+| [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) | Public release summary |
 | [`risk/PLAYBOOK.md`](risk/PLAYBOOK.md) | Manual trading limits and journal |
 
 Full index: [`docs/INDEX.md`](docs/INDEX.md).

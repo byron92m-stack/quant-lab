@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.60 — Release packaging
+- Added `docs/RELEASE_NOTES.md` with the public release summary.
+- Added `docs/img/social_preview.png` (1280×640) for GitHub social preview.
+- Refreshed the dashboard screenshot and README thumbnail.
+- Linked the release notes from the documentation index and README.
+- No code, metric or data changes.
+
 ## v0.1.59 — Code/security audit fixes
 - Dashboard: HTML-escape untrusted text, use DOM text nodes for the chart
   tooltip, add a hash-based Content Security Policy, and label the source as
