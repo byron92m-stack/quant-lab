@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.1.56 — Extract the research calendar, metrics and simulation core
+- Added `src/quantlab/portfolio/calendar.py`: first common date of each
+  period/month plus next/previous common helpers. `backtest.run`,
+  `btc_pairs.simulate` and `validate_trio` use it; `paper.py` is untouched.
+- Added `src/quantlab/portfolio/metrics.py` with explicit `periods_per_year`
+  and `return_type`. `backtest.metrics` (252/simple) and
+  `research/common.metrics` (365/log) are thin adapters with unchanged output
+  keys and values.
+- Added `src/quantlab/portfolio/simulate.py` with `simulate_fixed_weights` and
+  `SimulationResult`; `research/btc_pairs.simulate` is now a wrapper returning
+  `.returns`.
+- No changes to research outputs, `docs/data/*.json`, dashboard, README, weights,
+  paper state or the research window. Attribution and PBO JSON are byte-identical.
+- Tests: 106 OK; `make check-research` 14/14; `make verify-data` 17/17.
+
 ## v0.1.55 — Split PaperPortfolio into engine and store
 - Added `src/quantlab/portfolio/paper_engine.py`: pure mark-to-market,
   rebalance, cost and trade accounting.

@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 from quantlab.portfolio.backtest import load_prices, metrics
-from quantlab.portfolio.calendar import period_rebalance_dates
+from quantlab.portfolio.simulate import simulate_fixed_weights
 from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 
 ASSETS = ["BTCUSDT", "GLD", "TLT", "SHY", "SPY"]
@@ -22,29 +22,7 @@ def compositions(total, parts):
 
 
 def simulate(prices, weights, cost_bps=10.0):
-    returns = prices.pct_change().dropna()
-    dates = returns.index
-    price_dates = prices.index
-    positions = price_dates.get_indexer(dates)
-    if (positions <= 0).any():
-        raise ValueError("returns must align to prices after the first close")
-    start_dates = price_dates[positions - 1]
-    rebalance_dates = set(period_rebalance_dates(price_dates))
-    target = pd.Series(weights, index=prices.columns).fillna(0.0)
-    current = pd.Series(0.0, index=prices.columns)
-    out = []
-    for date, start_date in zip(dates, start_dates):
-        if start_date in rebalance_dates:
-            turnover = float((target - current).abs().sum())
-            current = target.copy()
-        else:
-            turnover = 0.0
-        gross = float((current * returns.loc[date]).sum())
-        net = gross - turnover * cost_bps / 1e4
-        out.append(net)
-        if gross > -1:
-            current = current * (1 + returns.loc[date]) / (1 + gross)
-    return pd.Series(out, index=dates)
+    return simulate_fixed_weights(prices, weights, cost_bps).returns
 
 
 def main():
