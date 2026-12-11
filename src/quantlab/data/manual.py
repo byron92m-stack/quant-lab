@@ -7,11 +7,11 @@ the loader that owns the data.
 
 from __future__ import annotations
 
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from quantlab.data.store import checksum
+from quantlab.data.manifest import verify as verify_manifest_file
+from quantlab.data.manifest import verify_file, write
 
 MANIFEST_DIR = Path("data/external/manifests")
 
@@ -41,64 +41,41 @@ def write_manifest(
         "rows": int(rows),
         "start": str(start),
         "end": str(end),
-        "checksum_sha256": checksum(path),
         "path": Path(path).as_posix(),
     }
     if extra:
         manifest.update(extra)
-    out = manifest_path(root, name)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(manifest, indent=2) + "\n")
-    return manifest
+    return write(manifest_path(root, name), path, manifest)
 
 
 def verify(root: str | Path, name: str, path: str | Path) -> dict:
     file = Path(path)
     if not file.is_absolute():
         file = Path(root) / file
-    manifest_file = manifest_path(root, name)
-    if not file.exists():
-        if not manifest_file.exists():
-            return {"ok": True, "skipped": True, "dataset": name, "reason": "CSV not present"}
-        return {
-            "ok": False,
-            "dataset": name,
-            "reason": "manifest exists but CSV is missing",
-            "path": str(file),
-        }
-    if not manifest_file.exists():
-        return {
-            "ok": False,
-            "dataset": name,
-            "reason": "manifest missing; run make positioning-refresh",
-            "path": str(file),
-        }
-
-    manifest = json.loads(manifest_file.read_text())
-    actual = checksum(file)
-    errors = []
-    if actual != manifest.get("checksum_sha256"):
-        errors.append("checksum mismatch")
-    if Path(file).stat().st_size == 0:
-        errors.append("empty file")
-    return {
-        "ok": not errors,
-        "skipped": False,
-        "dataset": name,
-        "reason": "; ".join(errors) if errors else None,
-        "path": str(file),
-        "manifest": str(manifest_file),
-        "checksum": actual,
-        "rows": manifest.get("rows"),
-        "start": manifest.get("start"),
-        "end": manifest.get("end"),
-    }
+    result = verify_manifest_file(
+        file,
+        manifest_path(root, name),
+        missing_data_ok=True,
+        missing_data_reason="manifest exists but CSV is missing",
+        missing_manifest_reason="manifest missing; run make positioning-refresh",
+        missing_both_reason="CSV not present",
+        reject_empty=True,
+    )
+    result["dataset"] = name
+    return result
 
 
 def verify_all(root: str | Path) -> list[dict]:
-    results = []
     directory = Path(root) / MANIFEST_DIR
-    for path in sorted(directory.glob("*.json")):
-        manifest = json.loads(path.read_text())
-        results.append(verify(root, manifest.get("dataset", path.stem), manifest.get("path", "")))
-    return results
+    return [
+        verify_file(
+            path,
+            root=root,
+            missing_data_ok=True,
+            missing_data_reason="manifest exists but CSV is missing",
+            missing_manifest_reason="manifest missing; run make positioning-refresh",
+            missing_both_reason="CSV not present",
+            reject_empty=True,
+        )
+        for path in sorted(directory.glob("*.json"))
+    ]

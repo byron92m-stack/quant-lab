@@ -189,5 +189,39 @@ class StoreAdapterTest(unittest.TestCase):
             self.assertIn("invalid manifest", results[0]["reason"])
 
 
+class ManualAdapterTest(unittest.TestCase):
+    def test_manual_verify_all_reports_invalid_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root / "data/external/manifests"
+            directory.mkdir(parents=True)
+            (directory / "bad.json").write_text("{")
+            results = manual.verify_all(root)
+            self.assertEqual(len(results), 1)
+            self.assertFalse(results[0]["ok"])
+            self.assertIn("invalid manifest", results[0]["reason"])
+
+    def test_manual_verify_all_keeps_manifest_dataset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            csv = root / "data/external/test.csv"
+            csv.parent.mkdir(parents=True)
+            csv.write_text("date,value\n2026-12-08,1\n")
+            manual.write_manifest(
+                root,
+                "test",
+                csv,
+                source="test",
+                url="",
+                rows=1,
+                start="2026-12-08",
+                end="2026-12-08",
+            )
+            results = manual.verify_all(root)
+            self.assertEqual(len(results), 1)
+            self.assertTrue(results[0]["ok"])
+            self.assertEqual(results[0]["dataset"], "test")
+
+
 if __name__ == "__main__":
     unittest.main()
