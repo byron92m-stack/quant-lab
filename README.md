@@ -192,10 +192,11 @@ exchange keys are needed for paper.
 | [`docs/PORTFOLIO_RESULTS.md`](docs/PORTFOLIO_RESULTS.md) | **Results, attribution and OOS** |
 | [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | Data, metrics and validation |
 | [`docs/SELECTION_BIAS.md`](docs/SELECTION_BIAS.md) | PBO, OOS rank and policy optimum |
+| [`docs/research/BASE_ROBUSTNESS.md`](docs/research/BASE_ROBUSTNESS.md) | 20/50/30 vs lower-BTC bases |
 | [`docs/ALLOCATION_GRID.md`](docs/ALLOCATION_GRID.md) | 5% BTC/GLD/SPY grid and heatmaps |
 | [`docs/PAPER_PORTFOLIO.md`](docs/PAPER_PORTFOLIO.md) | Paper bot and forward track |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Tracks and data flow |
-| [`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md) | Three routes, sources and catalog |
+| [`docs/DATA_PIPELINE.md`](docs/DATA_PIPELINE.md) | Four routes, sources and catalog |
 | [`risk/PLAYBOOK.md`](risk/PLAYBOOK.md) | Manual trading limits and journal |
 
 Full index: [`docs/INDEX.md`](docs/INDEX.md).
@@ -207,7 +208,7 @@ Full index: [`docs/INDEX.md`](docs/INDEX.md).
 - Raw data, manifests and paper state are local and gitignored; the commands
   regenerate them.
 - Freqtrade image is pinned by digest; `.env` is local and never committed.
-- CI runs tests and the research check on every push.
+- CI runs the test suite on every push; the research check runs weekly and on demand.
 
 ## Limitations
 

@@ -35,6 +35,19 @@
   separately and is not shown. The backfill is kept in
   `state/portfolio-paper-backfill-2018-2026.sqlite` (local, ignored).
 
+## 2026-12-11 — Keep 20/50/30 as the paper base after the robustness review
+
+- The review compared 20/50/30 with 15/45/40, 10/50/40, 5/50/45 and 0/55/45
+  across full sample, holdout, rolling 3-year windows, subperiods, turnover,
+  block bootstrap tails and OOS rank.
+- **20/50/30 remains the chosen base because it matches the author's risk
+  profile:** highest historical CAGR/upside, accepting -29.7% full DD, OOS
+  8.1% / 0.50, PBO ~0.5-0.6 and **-40% stress**.
+- **5/50/45 is the documented fallback** if risk tolerance falls; 10/50/40 is
+  the growth compromise. 0/55/45 is a no-BTC benchmark.
+- No weight, data or metric changes. Analysis:
+  [`research/BASE_ROBUSTNESS.md`](research/BASE_ROBUSTNESS.md).
+
 ## Official strategies
 
 `Strategy001` to `Strategy005` were tested on 5m 2024-2026 and all lost

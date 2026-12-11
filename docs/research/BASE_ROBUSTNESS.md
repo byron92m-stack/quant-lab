@@ -5,21 +5,26 @@ Train ≤ 2024-12-31; OOS 2025-26. Research only: no weights changed.
 
 ## Verdict
 
-**20/50/30 is the maximum in-sample CAGR under a -30% DD budget, but it is not
-the robust base.** It has the highest full-sample drawdown, the lowest full
-Sharpe and Calmar of the candidates, OOS rank 81/231, and a ~50-56% bootstrap
-chance of breaking -30% DD.
+**By risk-adjusted metrics, 20/50/30 is not the robust base; by the author's
+risk profile, it is the chosen base.** It has the highest full-sample drawdown,
+the lowest full Sharpe and Calmar of the candidates, OOS rank 81/231, and a
+~50-56% bootstrap chance of breaking -30% DD.
 
-**5/50/45 is the robust base if the objective is risk-adjusted consistency.**
-It has the best full Sharpe (1.03) and Calmar (0.70), the lowest full drawdown
-(-20.6%), OOS 14.9% / 0.89 / -20.3%, OOS rank 17/231, and a bootstrap DD tail of
-11-14% (not 50-56%).
+**5/50/45 is the robust alternative if the objective is risk-adjusted
+consistency.** It has the best full Sharpe (1.03) and Calmar (0.70), the lowest
+full drawdown (-20.6%), OOS 14.9% / 0.89 / -20.3%, OOS rank 17/231, and a
+bootstrap DD tail of 11-14% (not 50-56%).
 
 **10/50/40 is the growth compromise**: 15.5% CAGR, 1.02 Sharpe, -23.4% DD, OOS
 12.7% / 0.76, rank 40/231, and a ~22% bootstrap chance of breaking -30%.
 
 **0/55/45 wins the OOS and bootstrap tail but removes BTC**; it is a benchmark,
 not the base.
+
+**Decision (2026-12-11): keep 20/50/30.** The author prioritizes historical
+upside/CAGR and accepts the -30% target, the -40% stress, the weak 2025-26 OOS
+and PBO ~0.5-0.6. 5/50/45 remains the fallback if risk tolerance falls; 10/50/40
+is the growth compromise. No weights changed.
 
 ## Full sample and holdout
 
@@ -92,16 +97,15 @@ smallest BTC allocation that still holds BTC.
 
 | Objective | Base |
 |---|---|
-| Maximum in-sample CAGR under DD ≤ -30% | **20/50/30** (status quo) |
-| Robust risk-adjusted, retain BTC | **5/50/45** (recommended) |
-| More growth, some BTC | **10/50/40** |
+| Maximum in-sample CAGR under DD ≤ -30% | **20/50/30** (chosen base) |
+| Robust risk-adjusted, retain BTC | **5/50/45** (fallback if risk tolerance falls) |
+| More growth, some BTC | **10/50/40** (growth compromise) |
 | No-BTC benchmark | 0/55/45 |
 
-The paper base is 20/50/30 today. Changing it to 5/50/45 is a **metric-changing
-decision**: it changes the paper weights, backfill and dashboard. It is not done
-in this note. If approved, the next step is to update `config/portfolio-paper.json`,
-rebuild the backfill, regenerate the dashboard and re-baseline the expected
-metrics explicitly.
+The paper base is 20/50/30. The decision is recorded in
+[`../DECISIONS.md`](../DECISIONS.md). Switching to 5/50/45 or 10/50/40 would be a
+**metric-changing decision**: it changes the paper weights, backfill and
+dashboard, so it needs its own approval and re-baseline.
 
 ## Reproduce
 

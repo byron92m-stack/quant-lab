@@ -8,8 +8,10 @@
 - Result: 20/50/30 remains the max in-sample CAGR under a -30% DD budget, but
   5/50/45 is the robust risk-adjusted base (full 14.5% / 1.03 / -20.6%, OOS
   14.9% / 0.89 / -20.3%, rank 17/231). 10/50/40 is the growth compromise.
-- No weights changed; the paper base remains 20/50/30. A switch would be a
-  separate metric-changing decision.
+- Decision recorded in `docs/DECISIONS.md`: keep 20/50/30 as the paper base
+  because it matches the author's risk profile; 5/50/45 is the fallback if risk
+  tolerance falls. No weights changed. A switch would be a separate
+  metric-changing decision.
 - Added `make base-robustness`; no changes to research outputs or dashboard.
 - Tests: 106 OK; `make check-research` 14/14; `make verify-data` 17/17.
 
