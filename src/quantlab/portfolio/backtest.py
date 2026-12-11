@@ -5,6 +5,14 @@ import numpy as np
 import pandas as pd
 
 from quantlab.portfolio.calendar import period_rebalance_dates
+from quantlab.portfolio.metrics import (
+    TRADING_DAYS,
+    annualized_vol,
+    cagr,
+    calmar,
+    max_drawdown,
+    sharpe,
+)
 
 CAPS = {
     "BTCUSDT": 0.20,
@@ -169,20 +177,17 @@ def run(prices, method, macro_risk=None, cost_bps=10.0, satellite="AAPL", sat_we
 def metrics(returns, name="", weights=None):
     equity = (1 + returns).cumprod()
     days = max((returns.index[-1] - returns.index[0]).days, 1)
-    cagr = float(equity.iloc[-1] ** (365.25 / days) - 1)
-    vol = float(returns.std() * math.sqrt(252))
-    sharpe = float(returns.mean() / returns.std() * math.sqrt(252)) if returns.std() > 0 else 0.0
-    peak = equity.cummax()
-    max_dd = float((equity / peak - 1).min())
+    cagr_value = cagr(returns, TRADING_DAYS, "simple", days=days)
+    max_dd_value = max_drawdown(returns, "simple")
     roll_12m = equity / equity.shift(252) - 1
     result = {
         "name": name,
-        "cagr": cagr,
-        "vol": vol,
-        "sharpe": sharpe,
-        "max_dd": max_dd,
+        "cagr": cagr_value,
+        "vol": annualized_vol(returns, TRADING_DAYS, "simple"),
+        "sharpe": sharpe(returns, TRADING_DAYS, "simple"),
+        "max_dd": max_dd_value,
         "worst_12m": float(roll_12m.min()),
-        "calmar": cagr / abs(max_dd) if max_dd < 0 else np.nan,
+        "calmar": calmar(cagr_value, max_dd_value),
         "final": float(equity.iloc[-1]),
     }
     if weights is not None:

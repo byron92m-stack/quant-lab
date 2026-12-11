@@ -4,6 +4,14 @@ import math
 import numpy as np
 import pandas as pd
 
+from quantlab.portfolio.metrics import (
+    CRYPTO_DAYS,
+    annualized_vol,
+    cagr,
+    max_drawdown,
+    sharpe,
+)
+
 
 def find_ohlcv(data_dir="user_data/data/binance", pair="BTC_USDT", timeframe="1d"):
     root = Path(data_dir)
@@ -68,25 +76,18 @@ def metrics(net, exposure, dates):
     returns = net.to_numpy(dtype=float)
     weights = exposure.to_numpy(dtype=float)
     n = len(returns)
-    mean = float(np.mean(returns))
-    sd = float(np.std(returns, ddof=1))
-    sharpe = mean / sd * math.sqrt(365) if sd > 0 else 0.0
-    equity = np.exp(np.cumsum(returns))
-    peak = np.maximum.accumulate(equity)
-    max_dd = float(np.min(equity / peak - 1.0)) if n else 0.0
     days = max((dates.iloc[-1] - dates.iloc[0]).days, 1)
-    cagr = float(equity[-1] ** (365.25 / days) - 1.0) if n else 0.0
-    ann_vol = sd * math.sqrt(365)
+    cagr_value = cagr(returns, CRYPTO_DAYS, "log", days=days)
     gains = returns[returns > 0].sum()
     losses = abs(returns[returns < 0].sum())
     profit_factor = float(gains / losses) if losses > 0 else float("inf")
     trades = int(np.sum((weights[1:] > 0) & (weights[:-1] <= 0)))
     return {
         "days": n,
-        "cagr": cagr,
-        "ann_vol": ann_vol,
-        "sharpe": sharpe,
-        "max_dd": max_dd,
+        "cagr": cagr_value,
+        "ann_vol": annualized_vol(returns, CRYPTO_DAYS, "log"),
+        "sharpe": sharpe(returns, CRYPTO_DAYS, "log"),
+        "max_dd": max_drawdown(returns, "log"),
         "profit_factor": profit_factor,
         "trades": trades,
         "exposure_avg": float(np.mean(weights)),
