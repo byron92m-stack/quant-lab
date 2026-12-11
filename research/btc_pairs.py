@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.portfolio.calendar import period_rebalance_dates
 from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 
 ASSETS = ["BTCUSDT", "GLD", "TLT", "SHY", "SPY"]
@@ -28,14 +29,12 @@ def simulate(prices, weights, cost_bps=10.0):
     if (positions <= 0).any():
         raise ValueError("returns must align to prices after the first close")
     start_dates = price_dates[positions - 1]
-    first_of_month = {}
-    for day in price_dates:
-        first_of_month.setdefault(day.to_period("M"), day)
+    rebalance_dates = set(period_rebalance_dates(price_dates))
     target = pd.Series(weights, index=prices.columns).fillna(0.0)
     current = pd.Series(0.0, index=prices.columns)
     out = []
     for date, start_date in zip(dates, start_dates):
-        if first_of_month[start_date.to_period("M")] == start_date:
+        if start_date in rebalance_dates:
             turnover = float((target - current).abs().sum())
             current = target.copy()
         else:

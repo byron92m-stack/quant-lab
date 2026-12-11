@@ -7,6 +7,7 @@ import pandas as pd
 
 from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.portfolio.calendar import period_rebalance_dates
 from quantlab.portfolio.target import TARGET_NAME, TARGET_WEIGHTS
 from btc_pairs import simulate
 
@@ -23,14 +24,12 @@ def simulate_freq(prices, weights, cost_bps=10.0, freq="M"):
     if (positions <= 0).any():
         raise ValueError("returns must align to prices after the first close")
     start_dates = price_dates[positions - 1]
-    first_of_period = {}
-    for day in price_dates:
-        first_of_period.setdefault(day.to_period(freq), day)
+    rebalance_dates = set(period_rebalance_dates(price_dates, freq))
     target = pd.Series(weights, index=prices.columns).fillna(0.0)
     current = pd.Series(0.0, index=prices.columns)
     out = []
     for date, start_date in zip(dates, start_dates):
-        if first_of_period[start_date.to_period(freq)] == start_date:
+        if start_date in rebalance_dates:
             turnover = float((target - current).abs().sum())
             current = target.copy()
         else:

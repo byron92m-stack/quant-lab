@@ -4,6 +4,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from quantlab.portfolio.calendar import period_rebalance_dates
+
 CAPS = {
     "BTCUSDT": 0.20,
     "GLD": 0.20,
@@ -124,9 +126,7 @@ def run(prices, method, macro_risk=None, cost_bps=10.0, satellite="AAPL", sat_we
     if (positions <= 0).any():
         raise ValueError("returns must align to prices after the first close")
     start_dates = price_dates[positions - 1]
-    first_of_month = {}
-    for day in price_dates:
-        first_of_month.setdefault(day.to_period("M"), day)
+    rebalance_dates = set(period_rebalance_dates(price_dates))
     risk_flags = pd.Series(False, index=prices.index)
     if macro_risk is not None:
         risk_flags = macro_risk.reindex(prices.index).ffill().fillna(False).shift(1).fillna(False)
@@ -137,7 +137,7 @@ def run(prices, method, macro_risk=None, cost_bps=10.0, satellite="AAPL", sat_we
 
     for date, start_date in zip(dates, start_dates):
         day_ret = returns.loc[date]
-        if first_of_month[start_date.to_period("M")] == start_date:
+        if start_date in rebalance_dates:
             target = target_weights(
                 returns.loc[:date].iloc[:-1],
                 prices.columns,
