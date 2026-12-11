@@ -7,25 +7,19 @@ rows, range and SHA-256, plus a verifier that can fail on corruption.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from quantlab.data.manifest import checksum
+from quantlab.data.manifest import verify as verify_manifest_file
+from quantlab.data.manifest import write as write_manifest_file
+
 FUNDS = ("IBIT", "FBTC", "BITB", "ARKB", "BTCO", "EZBC", "BRRR", "HODL", "BTCW", "MSBT", "GBTC", "BTC")
 SOURCE_URL = "https://farside.co.uk/bitcoin-etf-flow-all-data/"
 UNITS = "USD millions"
-
-
-def checksum(path: str | Path) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _number(value) -> float:
@@ -119,7 +113,6 @@ def build_manifest(
         "rows": int(len(frame)),
         "start": str(frame.index.min().date()),
         "end": str(frame.index.max().date()),
-        "checksum_sha256": checksum(path),
         "path": Path(path).as_posix(),
         "units": UNITS,
         "funds": present,
@@ -136,10 +129,7 @@ def write_manifest(
     if frame is None:
         frame = load_csv(path)
     manifest = build_manifest(path, frame, url=url)
-    out = Path(manifest_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(manifest, indent=2) + "\n")
-    return manifest
+    return write_manifest_file(manifest_path, path, manifest)
 
 
 def verify(
@@ -148,57 +138,25 @@ def verify(
     max_age_days: int | None = None,
 ) -> dict:
     """Verify checksum, rows, range and schema against the manifest."""
-    file = Path(path)
-    manifest_file = Path(manifest_path)
-    if not file.exists():
-        if not manifest_file.exists():
-            return {"ok": True, "skipped": True, "reason": "ETF flow CSV not present"}
-        return {
-            "ok": False,
-            "reason": "manifest exists but CSV is missing",
-            "path": str(file),
-            "manifest": str(manifest_file),
-        }
-    if not manifest_file.exists():
-        return {
-            "ok": False,
-            "reason": "manifest missing; run make etf-flows",
-            "path": str(file),
-            "manifest": str(manifest_file),
-        }
-
-    try:
-        manifest = json.loads(manifest_file.read_text())
-        frame = load_csv(file)
-    except (ValueError, OSError, json.JSONDecodeError) as exc:
-        return {"ok": False, "reason": str(exc), "path": str(file), "manifest": str(manifest_file)}
-
-    actual = checksum(file)
-    errors = []
-    if actual != manifest.get("checksum_sha256"):
-        errors.append("checksum mismatch")
-    if int(manifest.get("rows", -1)) != len(frame):
-        errors.append(f"rows: manifest {manifest.get('rows')} vs file {len(frame)}")
-    if manifest.get("start") != str(frame.index.min().date()):
-        errors.append(f"start: manifest {manifest.get('start')} vs file {frame.index.min().date()}")
-    if manifest.get("end") != str(frame.index.max().date()):
-        errors.append(f"end: manifest {manifest.get('end')} vs file {frame.index.max().date()}")
-
-    warnings = []
-    if max_age_days is not None:
-        age = (datetime.now(UTC).date() - frame.index.max().date()).days
-        if age > max_age_days:
-            warnings.append(f"latest flow is {age} days old (max {max_age_days})")
-
+    result = verify_manifest_file(
+        path,
+        manifest_path,
+        loader=load_csv,
+        missing_data_ok=True,
+        missing_data_reason="manifest exists but CSV is missing",
+        missing_manifest_reason="manifest missing; run make etf-flows",
+        missing_both_reason="ETF flow CSV not present",
+        max_age_days=max_age_days,
+    )
     return {
-        "ok": not errors,
-        "skipped": False,
-        "reason": "; ".join(errors) if errors else None,
-        "path": str(file),
-        "manifest": str(manifest_file),
-        "rows": int(len(frame)),
-        "start": str(frame.index.min().date()),
-        "end": str(frame.index.max().date()),
-        "checksum": actual,
-        "warnings": warnings,
+        "ok": result["ok"],
+        "skipped": result["skipped"],
+        "reason": result["reason"],
+        "path": result["path"],
+        "manifest": result["manifest"],
+        "rows": result["rows"],
+        "start": result["start"],
+        "end": result["end"],
+        "checksum": result["checksum"],
+        "warnings": result["warnings"],
     }

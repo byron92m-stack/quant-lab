@@ -223,5 +223,14 @@ class ManualAdapterTest(unittest.TestCase):
             self.assertEqual(results[0]["dataset"], "test")
 
 
+class EtfAdapterTest(unittest.TestCase):
+    def test_adapters_share_checksum(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "data.bin"
+            path.write_bytes(b"hello")
+            self.assertEqual(store.checksum(path), etf_flows.checksum(path))
+            self.assertEqual(store.checksum(path), manifest.checksum(path))
+
+
 if __name__ == "__main__":
     unittest.main()
