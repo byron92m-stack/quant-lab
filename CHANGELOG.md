@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.55 — Split PaperPortfolio into engine and store
+- Added `src/quantlab/portfolio/paper_engine.py`: pure mark-to-market,
+  rebalance, cost and trade accounting.
+- Added `src/quantlab/portfolio/paper_store.py`: the SQLite schema and all
+  account/position/history/trade/meta reads and writes.
+- `PaperPortfolio` now composes the engine and store and keeps its public API;
+  `run_once` accepts an injected portfolio factory and price loader.
+- Added tests for the engine, the store and `run_once` with an in-memory store.
+- No changes to paper weights, SQLite schema, metrics, Parquet, dashboard or
+  published JSON. The Parquet paper backfill still ends at 41,307.2300 and the
+  dashboard output is identical after timestamp normalization.
+- Tests: 92 OK; `make check-research` 14/14; `make verify-data` 17/17;
+  `make paper-check` 28 OK.
+
 ## v0.1.54 — Keep the paper price route direct and add paper-check
 - Decided #2: the paper bot keeps its direct Binance/Yahoo route. The docs now
   show it as a separate price route instead of a Parquet consumer.

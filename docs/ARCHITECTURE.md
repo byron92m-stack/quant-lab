@@ -104,8 +104,10 @@ dashboard (research/make_dashboard.py → docs/dashboard.html)
 | Config | Research window (`RESEARCH_START`, `TRAIN_END`) and the canonical paper target | `src/quantlab/config.py`, `src/quantlab/portfolio/target.py` |
 | Portfolio engine | Weights, rebalancing, costs, metrics | `src/quantlab/portfolio/backtest.py` |
 | Research | Pairs, trio, frontier, DCA, validation, attribution, PBO | `research/` |
-| Paper bot | 20/50/30 account, SQLite state, heartbeat | `src/quantlab/portfolio/paper.py` |
-| Paper CLI | `init / run / status / reset` | `src/quantlab/cli/paper_portfolio.py` |
+| Paper engine | Pure rebalance, cost and mark-to-market accounting | `src/quantlab/portfolio/paper_engine.py` |
+| Paper store | SQLite schema, account, positions, history and trades | `src/quantlab/portfolio/paper_store.py` |
+| Paper bot | Fetch, orchestration, heartbeat and reporting | `src/quantlab/portfolio/paper.py` |
+| Paper CLI | `init / run / status / check / reset` | `src/quantlab/cli/paper_portfolio.py` |
 | Dashboard data | Read-only paper/backfill snapshot and research cards | `src/quantlab/portfolio/snapshot.py` |
 | Dashboard | Self-contained HTML from a snapshot | `research/make_dashboard.py` |
 | Freqtrade | OHLCV download, backtest and dry-run | `user_data/`, `config/` |
@@ -120,7 +122,8 @@ canonical constant.
 
 The dashboard reads a read-only `DashboardSnapshot` from
 `src/quantlab/portfolio/snapshot.py`; `research/make_dashboard.py` only renders
-it. The snapshot layer is the seam that a future `PaperPortfolio` split can reuse.
+it. `PaperPortfolio` now composes the pure `paper_engine` and the SQLite
+`paper_store`, so the dashboard, accounting and persistence have separate seams.
 
 ## Data contracts
 

@@ -13,13 +13,12 @@ Design choices
   backtest in ``quantlab.portfolio.backtest``).
 - State: SQLite under ``state/`` (gitignored). Nothing is sent to a broker.
 
-The module is intentionally dependency-light: pandas plus the existing public
-data providers.
+The persistence and pure accounting live in ``paper_store`` and
+``paper_engine``; this module owns the orchestration and reporting.
 """
 
 import json
 import math
-import sqlite3
 import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -28,50 +27,13 @@ import pandas as pd
 
 from quantlab.data.providers.binance import fetch_klines
 from quantlab.data.providers.yahoo import fetch_chart
+from quantlab.portfolio.paper_engine import process_day
+from quantlab.portfolio.paper_store import PaperStore
 from quantlab.portfolio.target import TARGET_ID, TARGET_WEIGHTS
 
 # Backwards-compatible alias for callers that imported the old constant.
 DEFAULT_WEIGHTS = TARGET_WEIGHTS
 YAHOO_BTC_FALLBACK = "BTC-USD"
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS account (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    cash REAL NOT NULL,
-    initial_cash REAL NOT NULL,
-    start_date TEXT NOT NULL,
-    created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS positions (
-    asset TEXT PRIMARY KEY,
-    units REAL NOT NULL
-);
-CREATE TABLE IF NOT EXISTS history (
-    date TEXT PRIMARY KEY,
-    equity REAL NOT NULL,
-    cash REAL NOT NULL,
-    units_json TEXT NOT NULL,
-    weights_json TEXT NOT NULL,
-    turnover REAL NOT NULL,
-    cost REAL NOT NULL,
-    rebalance INTEGER NOT NULL
-);
-CREATE TABLE IF NOT EXISTS trades (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    date TEXT NOT NULL,
-    asset TEXT NOT NULL,
-    side TEXT NOT NULL,
-    units REAL NOT NULL,
-    price REAL NOT NULL,
-    notional REAL NOT NULL,
-    cost REAL NOT NULL
-);
-CREATE TABLE IF NOT EXISTS meta (
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL
-);
-"""
 
 
 def load_config(path):
@@ -156,23 +118,20 @@ class PaperPortfolio:
 
     def __init__(
         self,
-        db_path,
+        db_path=None,
         weights=None,
         initial_cash=10000.0,
         cost_bps=10.0,
         name=TARGET_ID,
+        store=None,
     ):
-        self.db_path = Path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.weights = {k: float(v) for k, v in (weights or DEFAULT_WEIGHTS).items()}
         self.initial_cash = float(initial_cash)
         self.cost_bps = float(cost_bps)
         self.name = name
         self.assets = [a for a, w in self.weights.items() if w > 0]
-        self._conn = sqlite3.connect(self.db_path)
-        self._conn.row_factory = sqlite3.Row
-        self._conn.executescript(SCHEMA)
-        self._conn.commit()
+        self.store = store or PaperStore(db_path, self.assets)
+        self.db_path = Path(db_path) if db_path is not None else self.store.db_path
 
     # ------------------------------------------------------------------ setup
     @classmethod
@@ -186,39 +145,25 @@ class PaperPortfolio:
         )
 
     def close(self):
-        self._conn.close()
+        self.store.close()
 
     def initialized(self):
-        return self._conn.execute("SELECT 1 FROM account WHERE id = 1").fetchone() is not None
+        return self.store.initialized()
 
     def _require_init(self):
         if not self.initialized():
             raise RuntimeError("paper account is not initialized; run `init` first")
 
-    def _delete_all(self):
-        with self._conn:
-            for table in ("account", "positions", "history", "trades", "meta"):
-                self._conn.execute(f"DELETE FROM {table}")
-
     def init(self, start_date=None, cash=None, reset=False):
         if self.initialized():
             if not reset:
                 raise RuntimeError("paper account already exists; use reset or --reset")
-            self._delete_all()
+            self.store.delete_all()
         cash = float(self.initial_cash if cash is None else cash)
         start = str(start_date or date.today().isoformat())
         last = (pd.Timestamp(start) - pd.Timedelta(days=1)).date().isoformat()
         now = datetime.now(UTC).isoformat(timespec="seconds")
-        with self._conn:
-            self._conn.execute(
-                "INSERT INTO account (id, cash, initial_cash, start_date, created_at, updated_at) "
-                "VALUES (1, ?, ?, ?, ?, ?)",
-                (cash, cash, start, now, now),
-            )
-            for asset in self.assets:
-                self._conn.execute("INSERT INTO positions (asset, units) VALUES (?, 0)", (asset,))
-            self._set_meta("last_processed", last)
-            self._set_meta("last_month", "")
+        self.store.initialize(start, cash, now, last)
         return self
 
     def reset(self, start_date=None, cash=None):
@@ -226,32 +171,8 @@ class PaperPortfolio:
         return self
 
     # ------------------------------------------------------------------ state
-    def _set_meta(self, key, value):
-        self._conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", (key, value))
-
-    def _get_meta(self, key):
-        row = self._conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
-        return row["value"] if row else None
-
     def last_processed(self):
-        value = self._get_meta("last_processed")
-        return pd.Timestamp(value).date() if value else None
-
-    def _cash(self):
-        return float(self._conn.execute("SELECT cash FROM account WHERE id = 1").fetchone()["cash"])
-
-    def _set_cash(self, cash):
-        self._conn.execute("UPDATE account SET cash = ?, updated_at = ? WHERE id = 1", (cash, datetime.now(UTC).isoformat(timespec="seconds")))
-
-    def _units(self):
-        rows = self._conn.execute("SELECT asset, units FROM positions").fetchall()
-        return {row["asset"]: float(row["units"]) for row in rows}
-
-    def _set_units(self, units):
-        for asset in self.assets:
-            self._conn.execute(
-                "UPDATE positions SET units = ? WHERE asset = ?", (units[asset], asset)
-            )
+        return self.store.last_processed()
 
     # ------------------------------------------------------------------ engine
     def process(self, prices):
@@ -277,100 +198,57 @@ class PaperPortfolio:
             if not all(v > 0 and math.isfinite(v) for v in price.values()):
                 continue
 
-            cash = self._cash()
-            units = self._units()
-            equity = cash + sum(units[a] * price[a] for a in self.assets)
-            if equity <= 0:
-                raise RuntimeError(f"non-positive equity on {timestamp.date()}")
-
             month_key = f"{timestamp.year}-{timestamp.month:02d}"
-            previous_month = self._get_meta("last_month") or ""
+            previous_month = self.store.get_meta("last_month") or ""
             rebalance = previous_month != month_key
-
-            turnover = 0.0
-            cost = 0.0
-            if rebalance:
-                current_w = {
-                    a: (units[a] * price[a] / equity if equity > 0 else 0.0) for a in self.assets
-                }
-                target = {a: self.weights.get(a, 0.0) for a in self.assets}
-                turnover = sum(abs(target[a] - current_w[a]) for a in self.assets)
-                cost = equity * turnover * self.cost_bps / 1e4
-                investable = equity - cost
-                new_units = {a: investable * target[a] / price[a] for a in self.assets}
-
-                notional_total = sum(
-                    abs(new_units[a] - units[a]) * price[a] for a in self.assets
-                )
-                for asset in self.assets:
-                    delta = new_units[asset] - units[asset]
-                    notional = abs(delta) * price[asset]
-                    if notional < 1e-9:
-                        continue
-                    trade_cost = cost * notional / notional_total if notional_total > 0 else 0.0
-                    self._conn.execute(
-                        "INSERT INTO trades (date, asset, side, units, price, notional, cost) "
-                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                        (
-                            timestamp.date().isoformat(),
-                            asset,
-                            "buy" if delta > 0 else "sell",
-                            abs(delta),
-                            price[asset],
-                            notional,
-                            trade_cost,
-                        ),
-                    )
-                cash = investable - sum(new_units[a] * price[a] for a in self.assets)
-                units = new_units
-                self._set_units(units)
-                self._set_cash(cash)
-
-            equity_after = cash + sum(units[a] * price[a] for a in self.assets)
-            weights_after = {
-                a: (units[a] * price[a] / equity_after if equity_after > 0 else 0.0)
-                for a in self.assets
-            }
-            self._conn.execute(
-                "INSERT OR REPLACE INTO history "
-                "(date, equity, cash, units_json, weights_json, turnover, cost, rebalance) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    timestamp.date().isoformat(),
-                    equity_after,
-                    cash,
-                    json.dumps({a: units[a] for a in self.assets}, sort_keys=True),
-                    json.dumps(weights_after, sort_keys=True),
-                    turnover,
-                    cost,
-                    1 if rebalance else 0,
-                ),
+            cash = self.store.cash()
+            units = self.store.units()
+            result = process_day(
+                cash,
+                units,
+                price,
+                self.weights,
+                self.cost_bps,
+                self.assets,
+                rebalance,
+                timestamp.date(),
             )
-            self._set_meta("last_processed", timestamp.date().isoformat())
-            self._set_meta("last_month", month_key)
+
+            if result.rebalance:
+                for trade in result.trades:
+                    self.store.insert_trade(timestamp.date().isoformat(), trade)
+                self.store.set_units(result.units)
+                self.store.set_cash(result.cash)
+
+            self.store.insert_history(
+                timestamp.date().isoformat(),
+                result.equity,
+                result.cash,
+                result.units,
+                result.weights,
+                result.turnover,
+                result.cost,
+                result.rebalance,
+            )
+            self.store.set_meta("last_processed", timestamp.date().isoformat())
+            self.store.set_meta("last_month", month_key)
             processed += 1
 
-        self._conn.commit()
+        self.store.commit()
         return processed
 
     # ------------------------------------------------------------------ read
     def history(self):
-        rows = self._conn.execute("SELECT * FROM history ORDER BY date").fetchall()
-        if not rows:
-            return pd.DataFrame()
-        frame = pd.DataFrame([dict(row) for row in rows])
-        frame["date"] = pd.to_datetime(frame["date"])
-        return frame.set_index("date").sort_index()
+        return self.store.history()
 
     def trades(self):
-        rows = self._conn.execute("SELECT * FROM trades ORDER BY id").fetchall()
-        return pd.DataFrame([dict(row) for row in rows])
+        return self.store.trades()
 
     def status(self):
         self._require_init()
-        account = self._conn.execute("SELECT * FROM account WHERE id = 1").fetchone()
+        account = self.store.account()
         history = self.history()
-        units = self._units()
+        units = self.store.units()
         last_date = self.last_processed()
 
         if history.empty:
@@ -394,10 +272,7 @@ class PaperPortfolio:
             max_dd = float((series / series.cummax() - 1).min())
 
         stale_days = (date.today() - last_date).days if last_date else None
-        last_rebalance_row = self._conn.execute(
-            "SELECT date FROM history WHERE rebalance = 1 ORDER BY date DESC LIMIT 1"
-        ).fetchone()
-        last_rebalance = last_rebalance_row["date"] if last_rebalance_row else None
+        last_rebalance = self.store.last_rebalance()
 
         if last_date is None:
             anchor = date.today()
@@ -453,10 +328,15 @@ class PaperPortfolio:
         return path
 
 
-def run_once(config, as_of=None):
+def run_once(
+    config,
+    as_of=None,
+    portfolio_factory=PaperPortfolio.from_config,
+    price_loader=fetch_prices,
+):
     """Fetch new closes, process them and write the heartbeat."""
 
-    portfolio = PaperPortfolio.from_config(config)
+    portfolio = portfolio_factory(config)
     try:
         if not portfolio.initialized():
             portfolio.init(start_date=config.get("start_date"))
@@ -465,7 +345,7 @@ def run_once(config, as_of=None):
         fetch_start = config.get("start_date", "2018-01-01")
         if last is not None:
             fetch_start = max(pd.Timestamp(fetch_start), pd.Timestamp(last) - pd.Timedelta(days=7))
-        prices = fetch_prices(pd.Timestamp(fetch_start).date(), end)
+        prices = price_loader(pd.Timestamp(fetch_start).date(), end)
         processed = portfolio.process(prices)
         status = portfolio.status()
         portfolio.write_heartbeat(status, config.get("max_stale_days", 5))

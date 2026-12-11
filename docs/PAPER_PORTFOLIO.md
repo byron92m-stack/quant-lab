@@ -34,6 +34,10 @@ closes.
    shows the drift against the target.
 5. **Persistence.** Everything goes to `state/portfolio-paper.sqlite` (ignored by Git).
 
+Internally, persistence (`paper_store.py`), pure accounting (`paper_engine.py`)
+and orchestration/reporting (`paper.py`) are separate. `run_once` accepts an
+injected store and price loader, so its orchestration is tested without network.
+
 The first run does a *backfill* from `start_date` (2018-01-01 by default),
 so the bot starts with a full track record and then follows day by day.
 
