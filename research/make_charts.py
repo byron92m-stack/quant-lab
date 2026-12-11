@@ -28,12 +28,13 @@ sys.path.insert(0, str(ROOT / "research"))
 from btc_pairs import simulate  # noqa: E402
 from dca_monthly import fetch_yahoo  # noqa: E402
 from quantlab.portfolio.backtest import load_prices, metrics  # noqa: E402
+from quantlab.portfolio.target import TARGET_NAME, TARGET_TUPLE, TARGET_WEIGHTS  # noqa: E402
 
 OUT = ROOT / "docs" / "img"
 OUT.mkdir(parents=True, exist_ok=True)
 
 COLORS = {
-    "20/50/30": "#1b7f4b",
+    TARGET_NAME: "#1b7f4b",
     "100% BTC": "#f7931a",
     "100% GLD": "#c9a227",
     "100% SPY": "#2b6cb0",
@@ -63,7 +64,7 @@ def equity_and_drawdown():
     assets = ["BTCUSDT", "GLD", "SPY", "TLT"]
     prices = load_prices(ROOT / "data/processed/prices_daily.parquet", assets)
     scenarios = {
-        "20/50/30": {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30},
+        TARGET_NAME: TARGET_WEIGHTS,
         "100% BTC": {"BTCUSDT": 1.0},
         "100% GLD": {"GLD": 1.0},
         "100% SPY": {"SPY": 1.0},
@@ -81,16 +82,16 @@ def equity_and_drawdown():
             eq.index,
             eq.values,
             color=COLORS[name],
-            lw=2.0 if name == "20/50/30" else 1.2,
-            alpha=1.0 if name == "20/50/30" else 0.75,
+            lw=2.0 if name == TARGET_NAME else 1.2,
+            alpha=1.0 if name == TARGET_NAME else 0.75,
             label=f"{name}  ·  {m['cagr']*100:.1f}% CAGR · {m['max_dd']*100:.0f}% DD",
         )
     ax1.set_yscale("log")
     ax1.set_ylabel("Growth of $1 (log)")
-    ax1.set_title("20/50/30 portfolio vs alternatives · 2018–2026 · monthly rebalance · 10 bps")
+    ax1.set_title(f"{TARGET_NAME} portfolio vs alternatives · 2018–2026 · monthly rebalance · 10 bps")
     ax1.legend(loc="upper left", fontsize=8.5)
 
-    for name in ("20/50/30", "100% BTC"):
+    for name in (TARGET_NAME, "100% BTC"):
         eq = (1 + rets[name]).cumprod()
         dd = (eq / eq.cummax() - 1) * 100
         ax2.fill_between(dd.index, dd.values, 0, color=COLORS[name], alpha=0.35, label=name)
@@ -123,12 +124,12 @@ def frontier():
     cb.set_label("Sharpe")
 
     marks = {
-        "20/50/30": (0.20, 0.50, 0.30),
+        TARGET_NAME: TARGET_TUPLE,
         "10/50/40": (0.10, 0.50, 0.40),
         "50/30/20": (0.50, 0.30, 0.20),
         "100% BTC": (1.00, 0.00, 0.00),
     }
-    offsets = {"20/50/30": (6, 4), "10/50/40": (-30, -14), "50/30/20": (-105, 12), "100% BTC": (-112, 6)}
+    offsets = {TARGET_NAME: (6, 4), "10/50/40": (-30, -14), "50/30/20": (-105, 12), "100% BTC": (-112, 6)}
     for label, (b, g, s) in marks.items():
         row = next(
             r
@@ -180,7 +181,7 @@ def validation():
     ax1.set_xticks(x, labels)
     ax1.set_ylim(0, 100)
     ax1.set_ylabel("Probability (%)")
-    ax1.set_title("Bootstrap 20/50/30")
+    ax1.set_title(f"Bootstrap {TARGET_NAME}")
     ax1.legend(loc="upper right", fontsize=8.5)
 
     wf = v["walk_forward"]["selected"]
@@ -195,7 +196,7 @@ def validation():
         color="#2b6cb0",
         ls="--",
         lw=1.2,
-        label=f"20/50/30 fixed OOS: {fixed:.1f}%",
+        label=f"{TARGET_NAME} fixed OOS: {fixed:.1f}%",
     )
     ax2.set_xlabel("Out-of-sample year")
     ax2.set_ylabel("CAGR (%)")
@@ -249,7 +250,7 @@ def dca():
     prices = pd.DataFrame(series).dropna().sort_index()
 
     scenarios = {
-        "20/50/30": {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30},
+        TARGET_NAME: TARGET_WEIGHTS,
         "100% BTC": {"BTCUSDT": 1.0},
         "100% GLD": {"GLD": 1.0},
         "100% SPY": {"SPY": 1.0},
@@ -257,7 +258,7 @@ def dca():
     fig, ax = plt.subplots(figsize=(10, 5.6))
     for name, w in scenarios.items():
         values, invested_series = dca_path(prices, w)
-        ax.plot(values.index, values.values, color=COLORS[name], lw=2.0 if name == "20/50/30" else 1.2, label=f"{name}  ·  {values.iloc[-1]:,.0f} USD")
+        ax.plot(values.index, values.values, color=COLORS[name], lw=2.0 if name == TARGET_NAME else 1.2, label=f"{name}  ·  {values.iloc[-1]:,.0f} USD")
     ax.plot(invested_series.index, invested_series.values, color="#888888", ls="--", lw=1.0, label=f"Contributed  ·  {invested_series.iloc[-1]:,.0f} USD")
     ax.set_ylabel("Account value (USD)")
     ax.set_title("DCA $100/month · 2016–2026 · 121 months")

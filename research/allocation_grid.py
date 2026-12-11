@@ -15,13 +15,14 @@ import pandas as pd
 from btc_pairs import simulate
 from quantlab.config import TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.portfolio.target import TARGET_NAME, TARGET_TUPLE
 
 ASSETS = ["BTCUSDT", "GLD", "SPY"]
 ROOT = Path(__file__).resolve().parents[1]
 STEP = 0.05
 DD_LIMITS = [-0.15, -0.20, -0.25, -0.30, -0.35, -0.40, -0.45, -0.50]
 MARKS = {
-    "20/50/30": (0.20, 0.50, 0.30),
+    TARGET_NAME: TARGET_TUPLE,
     "10/50/40": (0.10, 0.50, 0.40),
     "5/50/45": (0.05, 0.50, 0.45),
     "0/55/45": (0.00, 0.55, 0.45),

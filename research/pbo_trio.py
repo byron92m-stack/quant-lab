@@ -19,6 +19,7 @@ import pandas as pd
 from btc_pairs import simulate
 from quantlab.config import TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.portfolio.target import TARGET_WEIGHTS
 
 ASSETS = ["BTCUSDT", "GLD", "SPY"]
 
@@ -72,11 +73,11 @@ def main():
     holdout = frame[frame.index > pd.Timestamp(TRAIN_END)]
     train = frame[frame.index <= pd.Timestamp(TRAIN_END)]
 
-    # Find the exact 20/50/30 row by weights.
+    # Find the exact target row by weights.
     selected_name = next(
         name
         for name, combo in weights.items()
-        if all(abs(combo[a] - w) < 1e-9 for a, w in {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30}.items())
+        if all(abs(combo[a] - w) < 1e-9 for a, w in TARGET_WEIGHTS.items())
     )
 
     holdout_sharpe = sharpe_columns(holdout).sort_values(ascending=False)

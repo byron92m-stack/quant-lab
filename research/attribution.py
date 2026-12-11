@@ -13,9 +13,10 @@ import pandas as pd
 from btc_pairs import simulate
 from quantlab.config import TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.portfolio.target import TARGET_NAME, TARGET_WEIGHTS
 
 ASSETS = ["BTCUSDT", "GLD", "SPY", "TLT"]
-WEIGHTS = {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30}
+WEIGHTS = TARGET_WEIGHTS
 
 
 def buy_and_hold(prices, weights, initial=1000.0):
@@ -43,8 +44,8 @@ def main():
 
     oos = {}
     for name, ret in {
-        "20/50/30 rebalanced": rebalanced,
-        "20/50/30 buy & hold": buy_hold,
+        f"{TARGET_NAME} rebalanced": rebalanced,
+        f"{TARGET_NAME} buy & hold": buy_hold,
         "100% BTC": simulate(prices, {"BTCUSDT": 1.0}, args.cost_bps),
         "100% GLD": simulate(prices, {"GLD": 1.0}, args.cost_bps),
         "100% SPY": simulate(prices, {"SPY": 1.0}, args.cost_bps),
@@ -79,9 +80,9 @@ def main():
 
     print("full 2018-2026")
     print("                         CAGR  Sharpe      DD")
-    print(line("20/50/30 rebalanced", report["full"]["rebalanced"]))
-    print(line("20/50/30 no cost", report["full"]["rebalanced_no_cost"]))
-    print(line("20/50/30 buy & hold", report["full"]["buy_hold"]))
+    print(line(f"{TARGET_NAME} rebalanced", report["full"]["rebalanced"]))
+    print(line(f"{TARGET_NAME} no cost", report["full"]["rebalanced_no_cost"]))
+    print(line(f"{TARGET_NAME} buy & hold", report["full"]["buy_hold"]))
     p = report["rebalancing_premium"]
     print(
         f"premium: CAGR {p['cagr']*100:+.1f} pp | Sharpe {p['sharpe']:+.2f} | "

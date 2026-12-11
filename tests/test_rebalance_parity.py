@@ -20,9 +20,10 @@ import pandas as pd
 from btc_pairs import simulate
 from quantlab.portfolio.backtest import run
 from quantlab.portfolio.paper import PaperPortfolio
+from quantlab.portfolio.target import TARGET_WEIGHTS
 
 WEIGHTS = {"BTCUSDT": 1 / 3, "GLD": 1 / 3, "SPY": 1 / 3}
-PAPER_WEIGHTS = {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30}
+PAPER_WEIGHTS = TARGET_WEIGHTS
 
 
 def business_days():

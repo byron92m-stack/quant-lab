@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "research"))
 from btc_pairs import simulate  # noqa: E402
 from quantlab.portfolio.backtest import load_prices  # noqa: E402
 from quantlab.portfolio.paper import PaperPortfolio, load_config  # noqa: E402
+from quantlab.portfolio.target import TARGET_ID, TARGET_NAME, TARGET_WEIGHTS  # noqa: E402
 
 CONFIG_PATH = ROOT / "config/portfolio-paper.json"
 OUT_HTML = ROOT / "docs/dashboard.html"
@@ -87,7 +88,7 @@ def load_source():
 
     # Fallback: backtest preview from the processed panel.
     prices = load_prices(str(ROOT / "data/processed/prices_daily.parquet"), ["BTCUSDT", "GLD", "SPY", "TLT"])
-    returns = simulate(prices, {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30}, 10.0)
+    returns = simulate(prices, TARGET_WEIGHTS, 10.0)
     initial = float(config.get("initial_cash", 10000.0))
     equity = (1 + returns).cumprod() * initial
     weights = {k: float(v) for k, v in config["weights"].items()}
@@ -95,7 +96,7 @@ def load_source():
         "source": "backtest",
         "config": config,
         "status": {
-            "name": config.get("name", "portfolio-20-50-30"),
+            "name": config.get("name", TARGET_ID),
             "last_date": equity.index[-1].date().isoformat(),
             "next_rebalance": "n/a",
             "stale_days": None,
@@ -645,7 +646,7 @@ def build_html(source):
             f'<b>{policy["best_name"]}</b> · {pct(bf["cagr"],1)} / {bf["sharpe"]:.2f}, '
             f'holdout {pct(bh["cagr"],1)} / {bh["sharpe"]:.2f}. '
             f'0/55/45 without BTC: holdout {pct(policy["no_btc_holdout"]["cagr"],1)} / '
-            f'{policy["no_btc_holdout"]["sharpe"]:.2f}. 20/50/30 is not the OOS optimum.</p>'
+            f'{policy["no_btc_holdout"]["sharpe"]:.2f}. {TARGET_NAME} is not the OOS optimum.</p>'
         )
 
     allocation_map = """
@@ -661,7 +662,7 @@ def build_html(source):
     truth = ""
     if attribution and pbo:
         oos = attribution["oos"]
-        trio = oos["20/50/30 rebalanced"]
+        trio = oos[f"{TARGET_NAME} rebalanced"]
         spy = oos["100% SPY"]
         gld = oos["100% GLD"]
         pbo_range = (
@@ -700,7 +701,7 @@ def build_html(source):
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Quant Lab · 20/50/30</title>
+<title>Quant Lab · {TARGET_NAME}</title>
 <style>{CSS}</style>
 </head>
 <body>
@@ -708,7 +709,7 @@ def build_html(source):
   <header>
     <div>
       <div class="eyebrow"><span class="dot"></span> Quant Lab · {source_label}</div>
-      <h1>20 / 50 / 30 <span>BTC · GLD · SPY · monthly rebalance</span></h1>
+      <h1>{TARGET_NAME.replace("/", " / ")} <span>BTC · GLD · SPY · monthly rebalance</span></h1>
       <p class="sub">Paper portfolio with public daily closes, 10 bps costs, and no real execution. {track_note} Research demo, not financial advice.</p>
     </div>
     <div class="meta">

@@ -11,6 +11,7 @@ import pandas as pd
 sys.path.insert(0, "/freqtrade/src")
 
 from quantlab.portfolio.paper import DEFAULT_WEIGHTS, PaperPortfolio, load_config
+from quantlab.portfolio.target import TARGET_ASSETS, TARGET_WEIGHTS
 
 
 def make_prices(start="2021-01-04", periods=45, btc_drift=0.002, gld_drift=0.001, spy_drift=0.0015):
@@ -121,6 +122,14 @@ class PaperPortfolioTest(unittest.TestCase):
             self.assertEqual(status["forward_days"], 0)
         finally:
             portfolio.close()
+
+    def test_shipped_config_uses_canonical_target(self):
+        root = Path(__file__).resolve().parents[1]
+        config = load_config(root / "config/portfolio-paper.json")
+        self.assertEqual(tuple(TARGET_WEIGHTS), TARGET_ASSETS)
+        self.assertEqual(sum(TARGET_WEIGHTS.values()), 1.0)
+        self.assertEqual(DEFAULT_WEIGHTS, TARGET_WEIGHTS)
+        self.assertEqual(config["weights"], TARGET_WEIGHTS)
 
     def test_config_validation(self):
         path = Path(self.tmp.name) / "config.json"

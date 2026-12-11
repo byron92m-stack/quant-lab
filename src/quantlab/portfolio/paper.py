@@ -28,8 +28,10 @@ import pandas as pd
 
 from quantlab.data.providers.binance import fetch_klines
 from quantlab.data.providers.yahoo import fetch_chart
+from quantlab.portfolio.target import TARGET_ID, TARGET_WEIGHTS
 
-DEFAULT_WEIGHTS = {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30}
+# Backwards-compatible alias for callers that imported the old constant.
+DEFAULT_WEIGHTS = TARGET_WEIGHTS
 YAHOO_BTC_FALLBACK = "BTC-USD"
 
 SCHEMA = """
@@ -158,7 +160,7 @@ class PaperPortfolio:
         weights=None,
         initial_cash=10000.0,
         cost_bps=10.0,
-        name="portfolio-20-50-30",
+        name=TARGET_ID,
     ):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -180,7 +182,7 @@ class PaperPortfolio:
             weights=config.get("weights"),
             initial_cash=config.get("initial_cash", 10000.0),
             cost_bps=config.get("cost_bps", 10.0),
-            name=config.get("name", "portfolio-20-50-30"),
+            name=config.get("name", TARGET_ID),
         )
 
     def close(self):

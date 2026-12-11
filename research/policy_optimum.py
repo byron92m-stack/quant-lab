@@ -19,6 +19,7 @@ import pandas as pd
 from btc_pairs import simulate
 from quantlab.config import TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.portfolio.target import TARGET_KEY
 
 ASSETS = ["BTCUSDT", "GLD", "SPY"]
 
@@ -100,7 +101,7 @@ def main():
         },
         "finalists": {
             name: {"buy_hold": bh[name], "rebalanced": reb[name]}
-            for name in ["0.20/0.50/0.30", "0.10/0.50/0.40", "0.15/0.45/0.40", "0.05/0.50/0.45", "0.00/0.55/0.45"]
+            for name in [TARGET_KEY, "0.10/0.50/0.40", "0.15/0.45/0.40", "0.05/0.50/0.45", "0.00/0.55/0.45"]
         },
     }
     out = Path(args.out)

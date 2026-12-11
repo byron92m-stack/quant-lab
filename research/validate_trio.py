@@ -7,9 +7,10 @@ import pandas as pd
 
 from quantlab.config import RESEARCH_START, TRAIN_END, research_window
 from quantlab.portfolio.backtest import load_prices, metrics
+from quantlab.portfolio.target import TARGET_NAME, TARGET_WEIGHTS
 from btc_pairs import simulate
 
-CANDIDATE = {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30}
+CANDIDATE = TARGET_WEIGHTS
 TRIO = ["BTCUSDT", "GLD", "SPY"]
 ALL = ["BTCUSDT", "GLD", "SPY", "TLT"]
 
@@ -213,7 +214,7 @@ def main():
             f"Sharpe {m['sharpe']:5.2f} DD {m['max_dd']*100:6.1f}% Calmar {m['calmar']:5.2f}"
         )
 
-    print("\n== Candidate 20/50/30 ==")
+    print(f"\n== Candidate {TARGET_NAME} ==")
     print("full   ", line(full))
     print("holdout", line(hold))
 

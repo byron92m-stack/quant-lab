@@ -87,7 +87,7 @@ data/processed/*.parquet + data/catalog/manifests
 | Component | Responsibility | Path |
 |---|---|---|
 | ETL | Downloads Binance/Yahoo/FRED and writes Parquet + manifests | `src/quantlab/data/` |
-| Config | Research window (`RESEARCH_START`, `TRAIN_END`) | `src/quantlab/config.py` |
+| Config | Research window (`RESEARCH_START`, `TRAIN_END`) and the canonical paper target | `src/quantlab/config.py`, `src/quantlab/portfolio/target.py` |
 | Portfolio engine | Weights, rebalancing, costs, metrics | `src/quantlab/portfolio/backtest.py` |
 | Research | Pairs, trio, frontier, DCA, validation, attribution, PBO | `research/` |
 | Paper bot | 20/50/30 account, SQLite state, heartbeat | `src/quantlab/portfolio/paper.py` |
@@ -97,6 +97,11 @@ data/processed/*.parquet + data/catalog/manifests
 | ETF flows | Manual Farside CSV, flow metrics and regimes | `research/etf_flows.py` |
 | Operations | Watchdog, systemd, alerts | `ops/` |
 | Tests/CI | Rebalancing, costs, idempotency, watchdog | `tests/`, `.github/` |
+
+The headline weights are owned by `TARGET_WEIGHTS` in
+`src/quantlab/portfolio/target.py`. `config/portfolio-paper.json` remains the
+runtime input for the paper bot, and a test keeps the shipped config equal to the
+canonical constant.
 
 ## Data contracts
 

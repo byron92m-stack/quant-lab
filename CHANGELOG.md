@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.52 — Single owner for the 20/50/30 target
+- Added `src/quantlab/portfolio/target.py` with `TARGET_WEIGHTS`,
+  `TARGET_NAME`, `TARGET_TUPLE` and `TARGET_KEY`.
+- The paper bot, attribution, DCA, trio validation, PBO, policy optimum, charts,
+  allocation grid and dashboard now import the canonical target instead of
+  repeating the weights.
+- `config/portfolio-paper.json` remains the paper runtime input; a test pins the
+  shipped config to `TARGET_WEIGHTS`.
+- No metric, data or research-window changes.
+- Tests: 70 OK; `make check-research` 14/14.
+
 ## v0.1.51 — Make research metric drift fail on purpose
 - Tightened `research/check_expected.py`: full/holdout CAGR ±0.1 pp, Sharpe
   ±0.005, max DD ±0.05 pp, rebalancing premium ±0.1 pp, cost drag ±0.01 pp and

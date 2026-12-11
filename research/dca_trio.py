@@ -7,13 +7,14 @@ import numpy as np
 import pandas as pd
 
 from dca_monthly import fetch_yahoo, xirr
+from quantlab.portfolio.target import TARGET_NAME, TARGET_WEIGHTS
 
 TICKERS = {"BTCUSDT": "BTC-USD", "GLD": "GLD", "SPY": "SPY"}
 SCENARIOS = {
     "100% BTC": {"BTCUSDT": 1.0, "GLD": 0.0, "SPY": 0.0},
     "100% GLD": {"BTCUSDT": 0.0, "GLD": 1.0, "SPY": 0.0},
     "100% SPY": {"BTCUSDT": 0.0, "GLD": 0.0, "SPY": 1.0},
-    "20/50/30": {"BTCUSDT": 0.20, "GLD": 0.50, "SPY": 0.30},
+    TARGET_NAME: TARGET_WEIGHTS,
     "15/45/40": {"BTCUSDT": 0.15, "GLD": 0.45, "SPY": 0.40},
     "10/50/40": {"BTCUSDT": 0.10, "GLD": 0.50, "SPY": 0.40},
 }
