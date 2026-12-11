@@ -16,12 +16,10 @@ so `make dashboard` always produces something.
 """
 
 import json
-import sqlite3
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,131 +28,52 @@ sys.path.insert(0, str(ROOT / "research"))
 
 from btc_pairs import simulate  # noqa: E402
 from quantlab.portfolio.backtest import load_prices  # noqa: E402
-from quantlab.portfolio.paper import PaperPortfolio, load_config  # noqa: E402
+from quantlab.portfolio.snapshot import (  # noqa: E402
+    DashboardSnapshot,
+    load_snapshot,
+    monthly_returns,
+    research_cards,
+    snapshot_metrics,
+)
 from quantlab.portfolio.target import TARGET_ID, TARGET_NAME, TARGET_WEIGHTS  # noqa: E402
 
-CONFIG_PATH = ROOT / "config/portfolio-paper.json"
 OUT_HTML = ROOT / "docs/dashboard.html"
 OUT_INDEX = ROOT / "docs/index.html"
 OUT_DATA = ROOT / "docs/dashboard_data.json"
 MAX_POINTS = 640
 
 
-# --------------------------------------------------------------------------- data
-def _config():
-    config = load_config(CONFIG_PATH)
-    for key, default in (
-        ("db_path", "state/portfolio-paper.sqlite"),
-        ("backfill_db_path", "state/portfolio-paper-backfill-2018-2026.sqlite"),
-    ):
-        path = Path(config.get(key, default))
-        config[key] = str(path if path.is_absolute() else ROOT / path)
-    return config
-
-
-def _load_portfolio(config, db_path):
-    db = Path(db_path)
-    if not db.exists():
-        return None
-    local = dict(config)
-    local["db_path"] = str(db)
-    portfolio = PaperPortfolio.from_config(local)
-    try:
-        if not portfolio.initialized():
-            return None
-        history = portfolio.history()
-        if history.empty:
-            return None
-        status = portfolio.status()
-        return {
-            "source": "paper",
-            "config": local,
-            "status": status,
-            "equity": history["equity"].astype(float),
-            "trades": portfolio.trades(),
-            "initial": float(status["initial_cash"]),
-        }
-    finally:
-        portfolio.close()
-
-
-def load_source():
-    config = _config()
-    backfill = _load_portfolio(config, config["backfill_db_path"])
-    forward = _load_portfolio(config, config["db_path"])
-    display = backfill or forward
-    if display is not None:
-        return display
-
-    # Fallback: backtest preview from the processed panel.
-    prices = load_prices(str(ROOT / "data/processed/prices_daily.parquet"), ["BTCUSDT", "GLD", "SPY", "TLT"])
+# --------------------------------------------------------------------------- fallback
+def _fallback_snapshot(config, root):
+    prices = load_prices(
+        str(root / "data/processed/prices_daily.parquet"),
+        ["BTCUSDT", "GLD", "SPY", "TLT"],
+    )
     returns = simulate(prices, TARGET_WEIGHTS, 10.0)
     initial = float(config.get("initial_cash", 10000.0))
     equity = (1 + returns).cumprod() * initial
     weights = {k: float(v) for k, v in config["weights"].items()}
-    return {
-        "source": "backtest",
-        "config": config,
-        "status": {
-            "name": config.get("name", TARGET_ID),
-            "last_date": equity.index[-1].date().isoformat(),
-            "next_rebalance": "n/a",
-            "stale_days": None,
-            "equity": float(equity.iloc[-1]),
-            "cash": 0.0,
-            "initial_cash": initial,
-            "weights": weights,
-            "target": weights,
-            "drift": {k: 0.0 for k in weights},
-            "last_rebalance": "n/a",
-        },
-        "equity": equity,
-        "trades": pd.DataFrame(),
-        "initial": initial,
-        "forward_status": None,
-        "display_kind": "backtest",
+    status = {
+        "name": config.get("name", TARGET_ID),
+        "last_date": equity.index[-1].date().isoformat(),
+        "next_rebalance": "n/a",
+        "stale_days": None,
+        "equity": float(equity.iloc[-1]),
+        "cash": 0.0,
+        "initial_cash": initial,
+        "weights": weights,
+        "target": weights,
+        "drift": {k: 0.0 for k in weights},
+        "last_rebalance": "n/a",
     }
-
-
-def metrics_from_equity(equity, initial):
-    if len(equity) < 2:
-        return {
-            "cagr": None,
-            "vol": None,
-            "sharpe": None,
-            "max_dd": 0.0,
-            "calmar": None,
-            "total_return": float(equity.iloc[-1] / initial - 1) if len(equity) else 0.0,
-            "days": 0,
-            "drawdown": pd.Series([0.0], index=equity.index if len(equity) else [pd.Timestamp.today().normalize()]),
-        }
-    returns = equity.pct_change().dropna()
-    days = max((equity.index[-1] - equity.index[0]).days, 1)
-    cagr = (equity.iloc[-1] / equity.iloc[0]) ** (365.25 / days) - 1
-    vol = float(returns.std() * np.sqrt(252))
-    sharpe = float(returns.mean() / returns.std() * np.sqrt(252)) if returns.std() > 0 else 0.0
-    drawdown = equity / equity.cummax() - 1
-    max_dd = float(drawdown.min())
-    return {
-        "cagr": float(cagr),
-        "vol": vol,
-        "sharpe": sharpe,
-        "max_dd": max_dd,
-        "calmar": float(cagr / abs(max_dd)) if max_dd else None,
-        "total_return": float(equity.iloc[-1] / initial - 1),
-        "days": days,
-        "drawdown": drawdown,
-    }
-
-
-def monthly_returns(equity):
-    if len(equity) < 2:
-        return pd.Series(dtype=float)
-    month_end = equity.groupby([equity.index.year, equity.index.month]).last()
-    previous = month_end.shift(1)
-    returns = month_end / previous - 1
-    returns.iloc[0] = month_end.iloc[0] / equity.iloc[0] - 1
-    return returns
+    return DashboardSnapshot(
+        source="backtest",
+        config=config,
+        status=status,
+        equity=equity,
+        trades=pd.DataFrame(),
+        initial=initial,
+    )
 
 
 # --------------------------------------------------------------------------- format
@@ -349,75 +268,6 @@ def trades_table(trades, source):
 </table>"""
 
 
-def _research_json(name):
-    for base in (ROOT / "research/out", ROOT / "docs/data"):
-        path = base / name
-        if path.exists():
-            return json.loads(path.read_text())
-    return None
-
-
-def attribution_stats():
-    data = _research_json("attribution.json")
-    if data is None:
-        return None
-    return {
-        "premium_cagr": data["rebalancing_premium"]["cagr"],
-        "oos": data["oos_2025_2026"],
-    }
-
-
-def policy_stats():
-    data = _research_json("policy_optimum.json")
-    if data is None:
-        return None
-    best = data["rebalanced"]["max_sharpe"]
-    no_btc = data["finalists"]["0.00/0.55/0.45"]["rebalanced"]
-    return {
-        "best_name": best["name"],
-        "best_full": best["full"],
-        "best_holdout": best["holdout"],
-        "no_btc_holdout": no_btc["holdout"],
-    }
-
-
-def pbo_stats():
-    data = _research_json("pbo_trio.json")
-    if data is None:
-        return None
-    values = [
-        item["pbo"]
-        for item in data.get("pbo", {}).values()
-        if isinstance(item, dict) and "pbo" in item
-    ]
-    return {
-        "pbo8": data.get("pbo", {}).get("8", {}).get("pbo"),
-        "pbo_min": min(values) if values else None,
-        "pbo_max": max(values) if values else None,
-        "rank": data.get("selected_holdout_rank"),
-        "n": data.get("n"),
-    }
-
-
-def validation_stats():
-    data = _research_json("trio_validation.json")
-    if data is None:
-        return None
-    full = data.get("full", {})
-    bootstrap = data.get("bootstrap_21", {})
-    walk = data.get("walk_forward", {})
-    return {
-        "cagr": full.get("cagr"),
-        "sharpe": full.get("sharpe"),
-        "max_dd": full.get("max_dd"),
-        "p_cagr_10": bootstrap.get("prob", {}).get("cagr_gt_10"),
-        "p_dd_30": bootstrap.get("prob", {}).get("dd_worse_30"),
-        "p_dd_40": bootstrap.get("prob", {}).get("dd_worse_40"),
-        "fixed_oos": walk.get("comparison", {}).get("fixed_20_50_30", {}).get("cagr"),
-        "wf_oos": walk.get("comparison", {}).get("wf_selected", {}).get("cagr"),
-    }
-
-
 # --------------------------------------------------------------------------- html
 CSS = """
 :root{
@@ -549,19 +399,20 @@ JS = """
 """
 
 
-def build_html(source):
-    status = source["status"]
-    equity = source["equity"]
-    initial = source["initial"]
+def build_html(snapshot, cards, *, generated_at=None):
+    status = snapshot.status
+    equity = snapshot.equity
+    initial = snapshot.initial
     if equity.empty:
         equity = pd.Series([initial], index=[pd.Timestamp.today().normalize()])
-    metrics = metrics_from_equity(equity, initial)
+    metrics = snapshot_metrics(snapshot)
     drawdown = metrics["drawdown"]
     returns = monthly_returns(equity)
-    validation = validation_stats()
-    attribution = attribution_stats()
-    pbo = pbo_stats()
-    policy = policy_stats()
+    validation = cards.get("validation")
+    attribution = cards.get("attribution")
+    pbo = cards.get("pbo")
+    policy = cards.get("policy")
+    generated = (generated_at or datetime.now(UTC)).strftime("%Y-%m-%d %H:%M UTC")
 
     idx = _indices(len(equity))
     eq_values = [float(equity.iloc[i]) for i in idx]
@@ -589,7 +440,7 @@ def build_html(source):
         "drawdown": {"dates": eq_dates, "values": dd_values, "labels": dd_labels},
     }
 
-    if source["source"] == "paper":
+    if snapshot.source == "paper":
         mode = status.get("mode", "forward")
         created = (status.get("created_at") or "")[:10]
         start_year = (status.get("start_date") or "")[:4]
@@ -609,8 +460,7 @@ def build_html(source):
         pill_label = "BACKTEST"
     stale = status.get("stale_days")
     stale_text = "n/a" if stale is None else f"{stale}d"
-    generated = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
-    trades = source["trades"]
+    trades = snapshot.trades
     trades_count = 0 if trades is None or trades.empty else len(trades)
 
     kpis = "".join(
@@ -758,7 +608,7 @@ def build_html(source):
     </section>
     <section class="card">
       <div class="card-head"><h2>Latest trades</h2><span>rebalances</span></div>
-      {trades_table(trades, source['source'])}
+      {trades_table(trades, snapshot.source)}
     </section>
   </div>
 
@@ -781,7 +631,7 @@ def build_html(source):
 
     data = {
         "generated_at": generated,
-        "source": source["source"],
+        "source": snapshot.source,
         "mode": status.get("mode"),
         "created_at": status.get("created_at"),
         "forward_days": status.get("forward_days"),
@@ -802,15 +652,13 @@ def build_html(source):
 
 
 def main():
-    source = load_source()
-    missing = [
-        name
-        for name in ("attribution.json", "pbo_trio.json", "policy_optimum.json", "trio_validation.json")
-        if _research_json(name) is None
-    ]
-    if missing:
-        print("WARN dashboard: missing research summaries:", ", ".join(missing))
-    html, data, metrics = build_html(source)
+    snapshot = load_snapshot("auto", root=ROOT, fallback_loader=_fallback_snapshot)
+    if snapshot is None:
+        raise SystemExit("dashboard: no paper/backfill data and no fallback prices")
+    cards = research_cards(ROOT)
+    if cards["missing"]:
+        print("WARN dashboard: missing research summaries:", ", ".join(cards["missing"]))
+    html, data, metrics = build_html(snapshot, cards)
     html = "\n".join(line.rstrip() for line in html.splitlines()).rstrip() + "\n"
     OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(html)
@@ -821,10 +669,10 @@ def main():
         '<p>Redirecting to <a href="dashboard.html">dashboard.html</a>…</p>'
     )
     OUT_DATA.write_text(json.dumps(data, indent=2, default=str) + "\n")
-    print(f"source: {source['source']}")
+    print(f"source: {snapshot.source}")
     sharpe_text = f"{metrics['sharpe']:.2f}" if metrics["sharpe"] is not None else "n/a"
     print(
-        f"equity {money(metrics['equity'] if 'equity' in metrics else source['status']['equity'])} | "
+        f"equity {money(snapshot.status['equity'])} | "
         f"CAGR {pct(metrics['cagr'])} | Sharpe {sharpe_text} | "
         f"DD {pct(metrics['max_dd'])}"
     )

@@ -92,7 +92,8 @@ data/processed/*.parquet + data/catalog/manifests
 | Research | Pairs, trio, frontier, DCA, validation, attribution, PBO | `research/` |
 | Paper bot | 20/50/30 account, SQLite state, heartbeat | `src/quantlab/portfolio/paper.py` |
 | Paper CLI | `init / run / status / reset` | `src/quantlab/cli/paper_portfolio.py` |
-| Dashboard | Self-contained HTML from SQLite | `research/make_dashboard.py` |
+| Dashboard data | Read-only paper/backfill snapshot and research cards | `src/quantlab/portfolio/snapshot.py` |
+| Dashboard | Self-contained HTML from a snapshot | `research/make_dashboard.py` |
 | Freqtrade | OHLCV download, backtest and dry-run | `user_data/`, `config/` |
 | ETF flows | Manual Farside CSV, flow metrics and regimes | `research/etf_flows.py` |
 | Operations | Watchdog, systemd, alerts | `ops/` |
@@ -102,6 +103,10 @@ The headline weights are owned by `TARGET_WEIGHTS` in
 `src/quantlab/portfolio/target.py`. `config/portfolio-paper.json` remains the
 runtime input for the paper bot, and a test keeps the shipped config equal to the
 canonical constant.
+
+The dashboard reads a read-only `DashboardSnapshot` from
+`src/quantlab/portfolio/snapshot.py`; `research/make_dashboard.py` only renders
+it. The snapshot layer is the seam that a future `PaperPortfolio` split can reuse.
 
 ## Data contracts
 

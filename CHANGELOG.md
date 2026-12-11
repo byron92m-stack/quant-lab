@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.53 — Extract the dashboard snapshot seam
+- Added `src/quantlab/portfolio/snapshot.py`: `load_snapshot` for paper,
+  backfill and injected fallback sources; `snapshot_metrics`, `monthly_returns`
+  and `research_cards`.
+- `research/make_dashboard.py` is now a renderer: `build_html(snapshot, cards)`
+  owns HTML/CSS/JS and receives a read-only snapshot.
+- Added `tests/test_dashboard_snapshot.py` for the three sources, metrics,
+  missing data, research cards and the renderer.
+- No changes to `paper.py`, SQLite state, metrics, JSON contract or results docs.
+  `make dashboard` output is identical after normalizing the generation timestamp.
+- Tests: 75 OK; `make check-research` 14/14; `make verify-data` 17/17.
+
 ## v0.1.52 — Single owner for the 20/50/30 target
 - Added `src/quantlab/portfolio/target.py` with `TARGET_WEIGHTS`,
   `TARGET_NAME`, `TARGET_TUPLE` and `TARGET_KEY`.
