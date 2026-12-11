@@ -49,6 +49,14 @@ def drift_prices(drop=("2024-03-01",)):
     return frame
 
 
+def flat_boundary_prices(drop=("2024-03-01",)):
+    """Mid-month jumps, flat at both month boundaries."""
+    frame = constant_prices(drop=drop)
+    frame.loc["2024-01-24":, "BTCUSDT"] = 110.0
+    frame.loc["2024-02-15":, "GLD"] = 95.0
+    return frame
+
+
 def process_paper(prices, weights=WEIGHTS):
     tmp = tempfile.TemporaryDirectory()
     portfolio = PaperPortfolio(
@@ -87,6 +95,21 @@ class RebalanceParityTest(unittest.TestCase):
         self.assertEqual([float(v) for v in rebalance["cost"]], [10.0, 0.0, 0.0])
         self.assertAlmostEqual(float(history["equity"].iloc[-1]), 9_990.0, places=9)
 
+    def test_paper_drift_turnover_and_cost(self):
+        prices = drift_prices()
+        history = process_paper(prices)
+        rebalance = history[history["rebalance"] == 1]
+
+        feb = rebalance.loc[pd.Timestamp("2024-02-01")]
+        mar = rebalance.loc[pd.Timestamp("2024-03-04")]
+        self.assertAlmostEqual(float(feb["turnover"]), 0.043010752688172116, places=12)
+        self.assertAlmostEqual(float(feb["cost"]), 0.4440000000000007, places=12)
+        self.assertAlmostEqual(float(feb["equity"]), 10_322.556, places=9)
+        self.assertAlmostEqual(float(mar["turnover"]), 0.022598870056497078, places=12)
+        self.assertAlmostEqual(float(mar["cost"]), 0.22939013333333236, places=12)
+        self.assertAlmostEqual(float(mar["equity"]), 10_150.284009866667, places=9)
+        self.assertAlmostEqual(float(history["equity"].iloc[-1]), 10_150.284009866667, places=9)
+
     def test_engine_and_research_rule(self):
         prices = drift_prices()
         result = run(prices, "equal", cost_bps=10.0)
@@ -99,6 +122,21 @@ class RebalanceParityTest(unittest.TestCase):
             list(result.turnover[result.turnover > 0].index),
             [pd.Timestamp("2024-01-18"), pd.Timestamp("2024-02-01"), pd.Timestamp("2024-03-04")],
         )
+
+    def test_turnover_rule_matches_with_flat_boundary(self):
+        prices = flat_boundary_prices()
+        history = process_paper(prices)
+        paper = history[history["rebalance"] == 1]
+        engine = run(prices, "equal", cost_bps=10.0)
+
+        self.assertEqual(float(paper["turnover"].iloc[0]), 1.0)
+        self.assertEqual(float(engine.turnover[engine.turnover > 0].iloc[0]), 1.0)
+        for date in (pd.Timestamp("2024-02-01"), pd.Timestamp("2024-03-04")):
+            self.assertAlmostEqual(
+                float(paper.loc[date, "turnover"]),
+                float(engine.turnover.loc[date]),
+                places=12,
+            )
 
     def test_characterization_offset_is_hard_gate(self):
         prices = drift_prices()
