@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.61 — Add the Monday market-weekly skill
+- Added `.opencode/skills/market-weekly/SKILL.md` and
+  `references/data-sources.md`.
+- The skill runs the Monday review: last week's price/flow/macro/bot/position
+  review, current technical and fundamental dashboard, weekly scenarios and
+  paper-order plan, and deviation checklist.
+- Paper-only and read-only by default: it proposes changes and does not place,
+  cancel or modify TradingView orders.
+- No code, metric or data changes.
+
 ## v0.1.60 — Release packaging
 - Added `docs/RELEASE_NOTES.md` with the public release summary.
 - Added `docs/img/social_preview.png` (1280×640) for GitHub social preview.
