@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.62 — Paper experiment Amendment 2 (three slots)
+- Documented Amendment 2 in `risk/EXPERIMENT_2026-12.md`: keep three parent
+  orders at all times (active positions + working limits), 3 × 1% paper risk.
+- Added the third order: short 0.380 BTC limit 55,400, stop 58,000, TP1
+  51,000, TP2 48,000 reference, expiry 2027-01-15.
+- Recorded the long fill 47,595.11 and the working limits in the local
+  `state/manual_journal.csv` (gitignored), including new trade `2026-12-008`.
+- No code or live-trading changes; TradingView paper only.
+
 ## v0.1.61 — Add the Monday market-weekly skill
 - Added `.opencode/skills/market-weekly/SKILL.md` and
   `references/data-sources.md`.

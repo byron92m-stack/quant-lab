@@ -1,7 +1,8 @@
 # Pre-registered experiment: BTC limits, December 2026
 
-Status: **open — amended 2026-12-10**. The original three orders were cancelled
-unfilled; the current orders are the two in Amendment 1.
+Status: **open — amended 2026-12-14 (Amendment 2)**. The original three orders
+were cancelled unfilled; Amendment 1 left two orders; Amendment 2 restores a
+third parent order to keep three slots active.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -64,6 +65,35 @@ Flags: `extreme_fear`, `negative_basis`.
 of the same zones (47.4 vs VAL 47.2-47.8; 52.2 vs shelf 51-53). The amendment
 enters inside the zone with the same risk and a documented rule, and the
 original pre-registration is kept above.
+
+## Amendment 2 — 2026-12-14
+
+**Rule change:** maintain **three parent orders at all times** (active positions
+plus working entry limits). Attached TP/SL orders and inactive legs do not
+count. A fill keeps its slot; an expired or closed slot is replaced by a new
+valid limit. After a stop, wait 24h and require a new trigger before re-entering.
+Do not chase price to keep the count.
+
+**Risk:** 3 × 1% = **3% concurrent paper risk**. This is an explicit deviation
+from the playbook's 2% cap, for this paper experiment only; 10x is unchanged.
+TP2 remains a reference level because the TradingView bracket supports one TP
+(the attached TP1 is the bracket exit).
+
+| # | Side | Limit | Stop | TP1 | TP2 | Size | Margin (10x) | Liquidation | Risk | Order |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 3 | Short | **55,400** | 58,000 | 51,000 | 48,000 | 0.380 BTC | 2,105.20 | ~60,663 | 988 | 3936843841 |
+
+Order 3 placed **2026-12-14 09:21:19 chart time**; parent expiry
+**2027-01-15 09:20:00**. Attached SL/TP IDs `3936843843` / `3936843844`;
+attached expiry 2027-03-15 09:20:00. TP1 51,000 is the attached exit; TP2
+48,000 is a reference target.
+
+**Execution status at 2026-12-14:**
+
+- Long 0.333 filled 2026-12-10 at 47,595.11; open; TP 52,100 / SL 44,600.
+- Short 51,500 (0.455) working; no fill; expiry 2026-12-17 07:59.
+- Short 55,400 (0.380) working; no fill; expiry 2027-01-15 09:20.
+- Total risk if all three stop: ~2,988 USD (3.0% of equity).
 
 ## Thesis for each order
 
