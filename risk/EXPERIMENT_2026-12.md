@@ -1,8 +1,9 @@
 # Pre-registered experiment: BTC limits, December 2026
 
-Status: **open — amended 2026-12-14 (Amendment 2)**. The original three orders
-were cancelled unfilled; Amendment 1 left two orders; Amendment 2 restores a
-third parent order to keep three slots active.
+Status: **open — amended 2026-12-14 (Amendments 2 and 3)**. The original three
+orders were cancelled unfilled; Amendment 1 left two orders; Amendment 2
+restores a third parent order to keep three slots active; Amendment 3 aligns
+all pending limit expiries to the Monday review.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -93,6 +94,35 @@ attached expiry 2027-03-15 09:20:00. TP1 51,000 is the attached exit; TP2
 - Long 0.333 filled 2026-12-10 at 47,595.11; open; TP 52,100 / SL 44,600.
 - Short 51,500 (0.455) working; no fill; expiry 2026-12-17 07:59.
 - Short 55,400 (0.380) working; no fill; expiry 2027-01-15 09:20.
+- Total risk if all three stop: ~2,988 USD (3.0% of equity).
+
+## Amendment 3 — 2026-12-14 (Monday expiries)
+
+**Rule change:** all pending limit entries expire on **Monday 09:20 chart time**
+(14:20 UTC in EST), so the Monday review decides whether to renew, replace or
+free the slot. TP/SL attached to an active position keep their own longer
+expiry and are not moved. `expiry` is a review cadence, not a directional
+signal.
+
+TradingView's Modify Order dialog does not expose expiry, so both working
+limits were cancelled unfilled and re-placed with identical price, size and
+bracket:
+
+| # | Side | Limit | Stop | TP1 | Size | Old order | New order | New parent expiry | New attached expiry |
+|---|---|---:|---:|---:|---:|---|---|---|---|
+| 2 | Short | 51,500 | 53,700 | 47,800 | 0.455 BTC | 3920270216 | **3936945306** | 2026-12-21 09:20 | 2027-02-21 09:20 (SL 3936945307, TP 3936945308) |
+| 3 | Short | 55,400 | 58,000 | 51,000 | 0.380 BTC | 3936843841 | **3936952498** | 2026-12-21 09:20 | 2027-02-21 09:20 (SL 3936952499, TP 3936952500) |
+
+Replacements placed 2026-12-14 at 09:33:31 and 09:34:04 chart time; both
+working, no fills. The long position and its TP/SL are unchanged.
+
+**Execution status at 2026-12-14 (latest):**
+
+- Long 0.333 filled 2026-12-10 at 47,595.11; open; TP 52,100 / SL 44,600.
+- Short 51,500 (0.455) working; no fill; order 3936945306; parent expiry
+  **2026-12-21 09:20 chart time**.
+- Short 55,400 (0.380) working; no fill; order 3936952498; parent expiry
+  **2026-12-21 09:20 chart time**.
 - Total risk if all three stop: ~2,988 USD (3.0% of equity).
 
 ## Thesis for each order

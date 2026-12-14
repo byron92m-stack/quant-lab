@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.63 — Align pending limit expiries to Monday review
+- Documented Amendment 3 in `risk/EXPERIMENT_2026-12.md`: pending limit
+  entries expire Monday 09:20 chart time so the weekly review decides whether
+  to renew or replace them; active-position TP/SL expiries are unchanged.
+- Re-placed both working shorts with identical parameters for expiry
+  2026-12-21: 51,500 now order 3936945306 and 55,400 now order 3936952498
+  (old orders cancelled unfilled because TradingView's Modify Order dialog
+  does not expose expiry).
+- Updated the local `state/manual_journal.csv` rows with the new order ids and
+  expiry (gitignored).
+- Paper only; no code changes.
+
 ## v0.1.62 — Paper experiment Amendment 2 (three slots)
 - Documented Amendment 2 in `risk/EXPERIMENT_2026-12.md`: keep three parent
   orders at all times (active positions + working limits), 3 × 1% paper risk.
