@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from quantlab.config import RESEARCH_START
-from quantlab.data.providers.binance import fetch_klines
+from quantlab.data.providers.binance import KLINE_URL, fetch_klines
 from quantlab.data.providers.fred import fetch_series
 from quantlab.data.providers.yahoo import fetch_chart
 from quantlab.data.store import verify_manifests, write_manifest
@@ -57,7 +57,7 @@ def main():
             path = RAW / "binance" / f"{asset}_1d.parquet"
             path.parent.mkdir(parents=True, exist_ok=True)
             frame.to_parquet(path, index=False)
-            write_manifest(ROOT, "binance", asset, path, frame, f"https://api.binance.com/api/v3/klines?symbol={asset}")
+            write_manifest(ROOT, "binance", asset, path, frame, f"{KLINE_URL}?symbol={asset}")
             prices.append(frame.assign(asset=asset, source="binance", adj_close=frame["close"]))
             print(f"binance {asset}: {len(frame)} rows")
 

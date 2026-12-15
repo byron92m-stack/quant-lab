@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.1.64 — Fix research-check workflow
+- Binance public klines now use Binance's official market-data mirror
+  `data-api.binance.vision`, which serves the same data and avoids the HTTP 451
+  geo-block on GitHub-hosted US runners; manifests record the mirror URL.
+- Yahoo chart fetches now treat `end` as inclusive (+1 day for `period2`),
+  matching Binance's end semantics so the pinned `2026-12-07` window matches
+  `docs/data/expected.json`.
+- `research-check` creates and makes writable `data/*` and `research/out` before
+  running the research container (runner checkout UID differs from container
+  UID 1000).
+- Added provider tests; 115 tests pass. Local full workflow ingest and
+  `make check-research` pass 14/14 with the exact expected metrics.
+
 ## v0.1.63 — Align pending limit expiries to Monday review
 - Documented Amendment 3 in `risk/EXPERIMENT_2026-12.md`: pending limit
   entries expire Monday 09:20 chart time so the weekly review decides whether

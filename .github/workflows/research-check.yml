@@ -17,6 +17,10 @@ jobs:
           persist-credentials: false
       - name: Prepare local env
         run: cp .env.example .env
+      - name: Prepare writable mounts
+        run: |
+          mkdir -p data/raw data/processed data/catalog/manifests research/out
+          chmod -R a+rwX data research/out
       - name: Ingest pinned research window
         run: docker compose run --rm research -m quantlab.data.ingest --source all --start 2018-01-01 --end 2026-12-07
       - name: Check expected metrics

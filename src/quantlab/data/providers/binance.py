@@ -6,6 +6,10 @@ from datetime import UTC, datetime
 
 import pandas as pd
 
+# Binance's public market-data mirror. The main api.binance.com host returns
+# HTTP 451 to US IP ranges, including GitHub-hosted runners.
+KLINE_URL = "https://data-api.binance.vision/api/v3/klines"
+
 
 def _ms(date):
     return int(pd.Timestamp(date, tz="UTC").timestamp() * 1000)
@@ -25,7 +29,7 @@ def fetch_klines(symbol="BTCUSDT", interval="1d", start="2017-01-01", end=None):
                 "limit": 1000,
             }
         )
-        url = f"https://api.binance.com/api/v3/klines?{query}"
+        url = f"{KLINE_URL}?{query}"
         with urllib.request.urlopen(url, timeout=30) as response:
             batch = json.loads(response.read().decode())
         if not batch:

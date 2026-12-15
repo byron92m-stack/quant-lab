@@ -7,7 +7,13 @@ import pandas as pd
 
 def fetch_chart(symbol, start="2018-01-01", end=None):
     start_ts = int(pd.Timestamp(start, tz="UTC").timestamp())
-    end_ts = int(pd.Timestamp(end, tz="UTC").timestamp()) if end else 2147483647
+    # Yahoo's period2 is an exclusive cutoff; add one day so an end date like
+    # 2026-12-07 includes the 2026-12-07 bar (matching Binance's inclusive end).
+    end_ts = (
+        int((pd.Timestamp(end, tz="UTC") + pd.Timedelta(days=1)).timestamp())
+        if end
+        else 2147483647
+    )
     query = urllib.parse.urlencode(
         {"period1": start_ts, "period2": end_ts, "interval": "1d", "events": "div,splits"}
     )
