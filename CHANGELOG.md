@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.65 — Record the stopped paper long
+- Recorded the closed long in `risk/EXPERIMENT_2026-12.md`: entry 47,595.11
+  (2026-12-10), SL fill 44,588.64 on 2026-12-14 23:07:48 chart time
+  (2026-12-15 04:07:48 UTC), −1,001.16 USD / −1.001R; thesis failed on the
+  2026-12-14 daily close below 46,800 and the unautomated thesis stop added
+  ~0.38R versus exiting at the daily close.
+- Updated the local `state/manual_journal.csv` with fill/close times, exit,
+  PnL and R (gitignored).
+- Both working short limits are unchanged until 2026-12-21 09:20; post-stop
+  24h cooldown and new-trigger rule apply before any re-entry.
+- No code or order changes.
+
 ## v0.1.64 — Fix research-check workflow
 - Binance public klines now use Binance's official market-data mirror
   `data-api.binance.vision`, which serves the same data and avoids the HTTP 451

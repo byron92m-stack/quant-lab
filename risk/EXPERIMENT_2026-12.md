@@ -1,9 +1,10 @@
 # Pre-registered experiment: BTC limits, December 2026
 
-Status: **open — amended 2026-12-14 (Amendments 2 and 3)**. The original three
-orders were cancelled unfilled; Amendment 1 left two orders; Amendment 2
-restores a third parent order to keep three slots active; Amendment 3 aligns
-all pending limit expiries to the Monday review.
+Status: **open — long stopped out 2026-12-15 04:07 UTC; two short limits
+working until 2026-12-21.** Amended 2026-12-14 (Amendments 2 and 3): the
+original three orders were cancelled unfilled; Amendment 1 left two orders;
+Amendment 2 restored a third parent order to keep three slots active;
+Amendment 3 aligned all pending limit expiries to the Monday review.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -216,15 +217,35 @@ thesis separately from P&L.
 
 ## Results
 
-_Fill this section after the orders expire or all are closed. Do not edit the
-plan above; add results below with dates._
+_Updated 2026-12-15 (all times chart time, UTC-5, unless noted). Do not edit
+the plan above; add results below with dates._
 
 Original orders: **cancelled 2026-12-10, no fills** (range 46,831-51,100).
 
-| # | Filled? | Exit | R | Thesis | Process | Notes |
-|---|---|---|---|---|---|---|
-| 1 (long 47.6) | | | | | | |
-| 2 (short 51.5) | | | | | | |
+### 1. Long 47,600 — closed at a loss
+
+| Item | Value |
+|---|---|
+| Order / fill | Order `3920269706` placed 2026-12-10 07:59:32; filled 2026-12-10 10:02:08 at **47,595.11** |
+| Size / leverage | 0.333 BTC / 10x |
+| Bracket | TP 52,100 (`3920269708`, cancelled); SL 44,600 (`3920269707`) |
+| Exit | SL filled **44,588.64** at **2026-12-14 23:07:48 chart time** (2026-12-15 04:07:48 UTC) |
+| PnL / R | **−1,001.16 USD / −1.001R** (risk 1,000 USD) |
+| Excursions | MFE +0.38R (48,745); MAE −0.65R before exit (45,649); exit −1.00R |
+| Thesis | **Failed.** Daily close 2026-12-14 was 45,740.22, below the 46,800 invalidation; the hard SL was then swept on the 2026-12-15 low of 43,675. |
+| Process | 10x deviation; entry placed before CPI (Dec 10); the 46,800 thesis stop was not an automated order, so the exit happened at the 44,600 hard stop instead of the 45,740 daily close (~0.38R worse). |
+| Classification | **Wrong idea / level failed**, with process deviation on the unautomated thesis stop. |
+
+Account after the close: equity **98,012.51 USD**; realized PnL **−1,987.49 USD**
+including the earlier stopped long. Post-stop rule: wait 24h and require a new
+trigger before re-entering (cooldown ends 2026-12-16 04:07 UTC).
+
+### Still working (no fills)
+
+| # | Side | Limit | Stop | TP1 | Size | Order | Expiry | Status |
+|---|---|---:|---:|---:|---:|---|---|---|
+| 2 | Short | 51,500 | 53,700 | 47,800 | 0.455 BTC | 3936945306 | 2026-12-21 09:20 | working |
+| 3 | Short | 55,400 | 58,000 | 51,000 | 0.380 BTC | 3936952498 | 2026-12-21 09:20 | working |
 
 ## Caveats
 
