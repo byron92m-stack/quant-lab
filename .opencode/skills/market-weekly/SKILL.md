@@ -34,6 +34,9 @@ plan for the current week). The lab is **paper-only**. This skill is
 - State the timestamp and timezone. A daily candle in progress is not a close.
 - Separate observed facts from interpretation. If data is stale or missing, say
   so instead of filling the gap.
+- Cite the source file or endpoint and its as-of date for every number. If a
+  source fails, mark it failed; do not reuse an older value or memory. Make no
+  performance promises.
 
 ## Monday workflow
 
@@ -61,8 +64,13 @@ plan for the current week). The lab is **paper-only**. This skill is
 
 4. **Fundamental dashboard.**
    - Macro: FOMC/CPI/PPI/retail sales/PMI/claims for the current week; DXY,
-     US10Y, VIX, SPX, gold and oil.
+     US10Y, VIX, SPX, gold and oil. Optional regime checks: 10Y-2Y and 10Y-3M
+     curve, HY OAS, NFCI, Sahm rule, CPI YoY and real fed funds; VIX term
+     structure (VIX9D/VIX/VIX3M/VIX6M/VVIX: contango vs backwardation and
+     percentiles). See `references/data-sources.md`.
    - Crypto: ETF flows, F&G, funding, basis, OI; liquidations if available.
+     Optional cross-asset positioning: CFTC TFF Leveraged Funds net positions
+     and percentile for CME Bitcoin, E-mini S&P, 10Y/2Y and VIX (weekly).
    - Note the date of each print and whether it is a forecast or actual.
 
 5. **Current week plan.**

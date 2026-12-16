@@ -87,6 +87,53 @@ Search the current week's calendar (FOMC, CPI, PPI, retail sales, PMI, claims)
 and use TradingView's watchlist for DXY, US10Y, VIX, SPX, gold and oil. State
 the date/time and whether a print is actual or forecast.
 
+### Optional regime checks
+
+FRED public CSV (no key), latest value, 1-month change and 5-year percentile:
+
+```bash
+curl -s 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y'
+curl -s 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y3M'
+curl -s 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2'
+curl -s 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI'
+curl -s 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=SAHMREALTIME'
+curl -s 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL'
+curl -s 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=FEDFUNDS'
+```
+
+Simple red flags (context only, not a trigger): inverted 10Y-2Y or 10Y-3M,
+HY OAS >= 5.0, NFCI > 0, Sahm >= 0.50, CPI YoY > 3.0%, real fed funds > 2.0.
+
+### VIX term structure (optional)
+
+Cboe public history CSVs (no key):
+
+```bash
+for v in VIX9D VIX VIX3M VIX6M VVIX; do
+  curl -s "https://cdn.cboe.com/api/global/us_indices/daily_prices/${v}_History.csv"
+done
+```
+
+Compare VIX9D/VIX, VIX/VIX3M and VIX3M/VIX6M: above 1.00 is near-term
+backwardation, below 1.00 contango. Note the 3-year percentile of VIX and VVIX.
+
+### CFTC leveraged-fund positioning (optional)
+
+CFTC TFF futures-only Socrata dataset `gpe5-46if` (weekly; as of Tuesday,
+released Friday). Contract codes: E-mini S&P 500 `13874A`, VIX `1170E1`,
+10Y `043602`, 2Y `042601`, CME Bitcoin `133741`.
+
+```bash
+curl -sG 'https://publicreporting.cftc.gov/resource/gpe5-46if.json' \
+  --data-urlencode "\$where=cftc_contract_market_code='133741'" \
+  --data-urlencode '$order=report_date_as_yyyy_mm_dd DESC' \
+  --data-urlencode '$limit=5'
+```
+
+Report Leveraged Funds net = long - short, weekly change, net as % of open
+interest and 3-year percentile. It is context for crowding, not an entry signal;
+state the report date.
+
 ## Rules and records
 
 - Read `risk/PLAYBOOK.md` before judging stops, targets, leverage or risk.

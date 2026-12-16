@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.67 — Market-weekly skill: selective ideas from Carm1ne6
+- Reviewed `Carm1ne6/quant-strategies` against the local `market-weekly`
+  skill. Kept the local skill thin; only added ideas that fit BTC/GLD/SPY and
+  the TradingView paper weekly review.
+- Added optional macro regime checks (FRED curve, HY OAS, NFCI, Sahm, CPI YoY,
+  real fed funds), VIX term-structure checks (Cboe VIX9D/VIX/VIX3M/VIX6M/VVIX)
+  and CFTC TFF Leveraged Funds positioning (CME Bitcoin, S&P, 10Y/2Y, VIX).
+- Added an explicit provenance rule: cite source/file and as-of date; mark
+  failed sources as failed; no performance promises.
+- Not adopted: equity 13F/insider/short-volume/options/earnings bots, 14
+  multi-asset strategies, desk/agent orchestration and external installers —
+  redundant, too wide for weekly BTC/GLD/SPY review, or outside paper scope.
+- No code changes.
+
 ## v0.1.66 — Paper long re-entry near 44k
 - Recorded Amendment 4 in `risk/EXPERIMENT_2026-12.md`: paper market buy
   0.28 BTC at 43,974.78 on 2026-12-16 16:36:24 chart time (21:36:24 UTC),
