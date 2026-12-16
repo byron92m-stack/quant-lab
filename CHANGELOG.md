@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.66 — Paper long re-entry near 44k
+- Recorded Amendment 4 in `risk/EXPERIMENT_2026-12.md`: paper market buy
+  0.28 BTC at 43,974.78 on 2026-12-16 16:36:24 chart time (21:36:24 UTC),
+  SL 40,500 below the 42,507 and 40,864 lows, TP 52,100, risk ~972.94 USD
+  (~0.99% of equity), margin ~1,231 USD at 10x, R:R ~2.35.
+- Explicit paper discretionary deviation from the playbook (below SMA200 and
+  no confirmed higher low); not a playbook rule.
+- Added the open trade to the local `state/manual_journal.csv` as
+  `2026-12-009` (gitignored).
+- Restores three parent slots: active long + two working short limits
+  (51,500 and 55,400, expiry 2026-12-21 09:20). Total concurrent risk if all
+  stop ~2,962 USD (~3% paper).
+- Paper only; no code changes.
+
 ## v0.1.65 — Record the stopped paper long
 - Recorded the closed long in `risk/EXPERIMENT_2026-12.md`: entry 47,595.11
   (2026-12-10), SL fill 44,588.64 on 2026-12-14 23:07:48 chart time
