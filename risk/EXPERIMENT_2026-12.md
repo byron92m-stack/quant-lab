@@ -1,12 +1,14 @@
 # Pre-registered experiment: BTC limits, December 2026
 
-Status: **open — long re-entered 2026-12-16 21:36 UTC; two short limits
-working until 2026-12-21.** The 47,600 long stopped out on 2026-12-15 (see
-Results). Amended 2026-12-14 (Amendments 2 and 3) and 2026-12-16 (Amendment 4):
-the original three orders were cancelled unfilled; Amendment 1 left two
-orders; Amendment 2 restored a third parent order to keep three slots active;
-Amendment 3 aligned all pending limit expiries to the Monday review;
-Amendment 4 re-entered long near 44k after the cooldown.
+Status: **open — long re-entered 2026-12-16 21:36 UTC; new short limits
+46,900 / 49,000 working until 2026-12-28 09:20.** The previous shorts
+51,500 / 55,400 expired unfilled on 2026-12-21 09:20 chart time. Amended
+2026-12-14 (Amendments 2 and 3), 2026-12-16 (Amendment 4) and 2026-12-21
+(Amendment 5): the original three orders were cancelled unfilled; Amendment 1
+left two orders; Amendment 2 restored a third parent order to keep three slots
+active; Amendment 3 aligned all pending limit expiries to the Monday review;
+Amendment 4 re-entered long near 44k after the cooldown; Amendment 5 reset the
+short zones to the week's real resistance after the 51.5k/55.4k no-fills.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -151,6 +153,35 @@ the lows. This is an explicit discretionary paper deviation from the playbook
 - Short 55,400 (0.380) working; no fill; order 3936952498; expiry 2026-12-21 09:20 chart time.
 - Total risk if all three stop: ~2,962 USD (3.0% of equity).
 
+## Amendment 5 — 2026-12-21 (short limits reset closer to structure)
+
+**Context:** both prior short limits (51,500 order `3936945306` and 55,400
+order `3936952498`) expired at **2026-12-21 09:20 chart time** with no fill;
+the market traded roughly 42,507–48,032 during their life and never reached
+either zone. The long 0.28 from Amendment 4 remains open.
+
+**Change:** replace the two expired short slots with limits inside the actual
+resistance zones of the week, keeping 1% risk per trade and a Monday expiry.
+The first stop sits above the 48,745 swing high; the second entry/stop sits in
+the 49k supply above it, above the old 51.5k wall.
+
+| Slot | Side | Limit | Stop | TP1 | TP2 ref. | Size | Margin (10x) | Liquidation | Risk | Order |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 2 | Short | **46,900** | 48,750 | 43,800 | 42,500 | 0.53 BTC | 2,485.70 | ~51,355 | 980.50 | 3968936706 |
+| 3 | Short | **49,000** | 50,600 | 44,500 | 42,500 | 0.61 BTC | 2,989.00 | ~53,655 | 976.00 | 3968942864 |
+
+Order 2 placed 2026-12-21 10:20:57 chart time: SL `3968936707`, TP
+`3968936708`, attached expiry 2027-02-28 09:20. Order 3 placed 2026-12-21
+10:21:32 chart time: SL `3968942866`, TP `3968942867`, attached expiry
+2027-02-28 09:20. Both parents expire **2026-12-28 09:20 chart time**.
+
+**Execution status at 2026-12-21:**
+
+- Long 0.28 filled 2026-12-16 at 43,974.78; open; TP 52,100 / SL 40,500.
+- Short 46,900 (0.53) working; no fill; expiry 2026-12-28 09:20 chart time.
+- Short 49,000 (0.61) working; no fill; expiry 2026-12-28 09:20 chart time.
+- Total risk if all three stop: ~**2,929 USD (~3.0% of equity)**.
+
 ## Thesis for each order
 
 ### 1. Short 52,200
@@ -242,7 +273,7 @@ thesis separately from P&L.
 
 ## Results
 
-_Updated 2026-12-15 (all times chart time, UTC-5, unless noted). Do not edit
+_Updated 2026-12-21 (all times chart time, UTC-5, unless noted). Do not edit
 the plan above; add results below with dates._
 
 Original orders: **cancelled 2026-12-10, no fills** (range 46,831-51,100).
@@ -265,13 +296,19 @@ Account after the close: equity **98,012.51 USD**; realized PnL **−1,987.49 US
 including the earlier stopped long. Post-stop rule: wait 24h and require a new
 trigger before re-entering (cooldown ends 2026-12-16 04:07 UTC).
 
-### Open after 2026-12-16
+### Expired unfilled — 2026-12-21 09:20 chart time
+
+- Short 51,500 (0.455 BTC, order `3936945306`): **expired, no fill**; no PnL.
+- Short 55,400 (0.380 BTC, order `3936952498`): **expired, no fill**; no PnL.
+- Both replaced under Amendment 5.
+
+### Open after 2026-12-21
 
 | # | Side / type | Entry or limit | Stop | TP1 | Size | Order | Status / expiry |
 |---|---|---:|---:|---:|---:|---|---|
 | 1R | Long (active) | 43,974.78 filled | 40,500 | 52,100 | 0.28 BTC | 3950965907 | open; TP/SL working until 2027-03-16 16:36:24 |
-| 2 | Short limit | 51,500 | 53,700 | 47,800 | 0.455 BTC | 3936945306 | working, no fill; expiry 2026-12-21 09:20 |
-| 3 | Short limit | 55,400 | 58,000 | 51,000 | 0.380 BTC | 3936952498 | working, no fill; expiry 2026-12-21 09:20 |
+| 2 | Short limit | 46,900 | 48,750 | 43,800 | 0.53 BTC | 3968936706 | working, no fill; expiry 2026-12-28 09:20 |
+| 3 | Short limit | 49,000 | 50,600 | 44,500 | 0.61 BTC | 3968942864 | working, no fill; expiry 2026-12-28 09:20 |
 
 ## Caveats
 

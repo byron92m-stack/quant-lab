@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.68 — Weekly review 2026-12-21: reset short limits
+- Recorded Amendment 5 in `risk/EXPERIMENT_2026-12.md`: the prior short
+  limits 51,500 (`3936945306`) and 55,400 (`3936952498`) expired unfilled at
+  2026-12-21 09:20 chart time and were replaced by closer resistance limits.
+- New short limits: 0.53 BTC @ 46,900, SL 48,750, TP1 43,800 (order
+  `3968936706`); 0.61 BTC @ 49,000, SL 50,600, TP1 44,500 (order
+  `3968942864`); both GTD 2026-12-28 09:20 chart time. Long 0.28 BTC
+  @ 43,974.78 with TP 52,100 / SL 40,500 unchanged.
+- Total risk if all three stop: ~2,929 USD (~3.0% of paper equity).
+- Updated local `state/manual_journal.csv`: marked `2026-12-007` and
+  `2026-12-008` expired no-fill; added `2026-12-010` and `2026-12-011`
+  (gitignored).
+- Paper only; no code changes.
+
 ## v0.1.67 — Market-weekly skill: selective ideas from Carm1ne6
 - Reviewed `Carm1ne6/quant-strategies` against the local `market-weekly`
   skill. Kept the local skill thin; only added ideas that fit BTC/GLD/SPY and
