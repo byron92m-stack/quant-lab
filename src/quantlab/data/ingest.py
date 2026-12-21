@@ -32,11 +32,27 @@ MACRO = [
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--source", choices=["all", "binance", "yahoo", "fred"], default="all")
+    parser.add_argument(
+        "--source",
+        default="all",
+        help="all, binance, yahoo, fred, or comma-separated sources (e.g. binance,yahoo)",
+    )
     parser.add_argument("--start", default="2018-01-01")
     parser.add_argument("--end", default=datetime.now().date().isoformat())
     parser.add_argument("--verify", action="store_true", help="verify manifests and exit")
     args = parser.parse_args()
+
+    known_sources = {"binance", "yahoo", "fred"}
+    if args.source == "all":
+        sources = set(known_sources)
+    else:
+        sources = {part.strip() for part in args.source.split(",") if part.strip()}
+        unknown = sources - known_sources
+        if not sources or unknown:
+            parser.error(
+                f"unknown source(s): {', '.join(sorted(unknown)) or '(none)'}; "
+                "use all, binance, yahoo, fred, or a comma-separated list"
+            )
 
     if args.verify:
         results = verify_manifests(ROOT)
@@ -51,7 +67,7 @@ def main():
     prices = []
     macro = []
 
-    if args.source in ("all", "binance"):
+    if "binance" in sources:
         for asset in CRYPTO:
             frame = fetch_klines(asset, "1d", start=args.start, end=args.end)
             path = RAW / "binance" / f"{asset}_1d.parquet"
@@ -61,7 +77,7 @@ def main():
             prices.append(frame.assign(asset=asset, source="binance", adj_close=frame["close"]))
             print(f"binance {asset}: {len(frame)} rows")
 
-    if args.source in ("all", "yahoo"):
+    if "yahoo" in sources:
         for asset in ETFS:
             frame = fetch_chart(asset, start=args.start, end=args.end)
             path = RAW / "yahoo" / f"{asset}_1d.parquet"
@@ -71,7 +87,7 @@ def main():
             prices.append(frame.assign(asset=asset, source="yahoo"))
             print(f"yahoo {asset}: {len(frame)} rows")
 
-    if args.source in ("all", "fred"):
+    if "fred" in sources:
         for series in MACRO:
             frame = fetch_series(series)
             path = RAW / "fred" / f"{series}.parquet"

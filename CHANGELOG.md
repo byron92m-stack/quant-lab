@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.69 — Fix research-check after FRED 403
+- Root cause of the 2026-12-21 `research-check` failure: FRED's public
+  `fredgraph.csv` endpoint now returns HTTP 403 (Akamai) to CI/local egress;
+  `macro_daily.parquet` is not consumed by `check-research`.
+- `quantlab.data.ingest --source` now accepts comma-separated sources
+  (e.g. `binance,yahoo`) in addition to `all`, `binance`, `yahoo`, `fred`.
+- `research-check` ingests `binance,yahoo` for the pinned window and also runs
+  on pushes touching the workflow, data providers or expected-metrics files.
+- Verified locally: 115 tests pass; clean ingest 7/7 manifests; `make
+  check-research` 14/14 checks pass. Local `make ingest-data` still requires
+  a working FRED endpoint for macro data.
+
 ## v0.1.68 — Weekly review 2026-12-21: reset short limits
 - Recorded Amendment 5 in `risk/EXPERIMENT_2026-12.md`: the prior short
   limits 51,500 (`3936945306`) and 55,400 (`3936952498`) expired unfilled at

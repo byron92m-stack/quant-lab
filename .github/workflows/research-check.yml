@@ -4,6 +4,14 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 6 * * 1"
+  push:
+    paths:
+      - ".github/workflows/research-check.yml"
+      - "src/quantlab/data/**"
+      - "research/attribution.py"
+      - "research/pbo_trio.py"
+      - "research/check_expected.py"
+      - "docs/data/expected.json"
 
 permissions:
   contents: read
@@ -22,6 +30,8 @@ jobs:
           mkdir -p data/raw data/processed data/catalog/manifests research/out
           chmod -R a+rwX data research/out
       - name: Ingest pinned research window
-        run: docker compose run --rm research -m quantlab.data.ingest --source all --start 2018-01-01 --end 2026-12-07
+        # FRED's public CSV endpoint returns HTTP 403 to CI egress (Akamai);
+        # macro_daily is not needed by the expected-metrics checks.
+        run: docker compose run --rm research -m quantlab.data.ingest --source binance,yahoo --start 2018-01-01 --end 2026-12-07
       - name: Check expected metrics
         run: make check-research
