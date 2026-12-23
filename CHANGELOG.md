@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.1.72 — Add long limit at 46,200 with 44,000 stop
+- Recorded Amendment 8 in `risk/EXPERIMENT_2026-12.md`: buy limit
+  **0.45 BTC @ 46,200**, SL **44,000**, TP **49,500** (TP2 52,100
+  reference), order `3978387728`, SL `3978387729`, TP `3978387731`, parent
+  expiry **2026-12-28 09:20 chart time**.
+- Risk **990.00 USD** (~0.99% equity), margin **2,079.00 USD** at 10x, R:R
+  **1.5** to TP1; working, no fill.
+- Added local journal row `2026-12-013` (gitignored).
+- Paper only; no code changes.
+
 ## v0.1.71 — Record discretionary short close; paper flat
 - Recorded Amendment 7 in `risk/EXPERIMENT_2026-12.md`: remaining 0.21 BTC
   short closed at market **46,818.02** on 2026-12-23 10:01:25 chart time

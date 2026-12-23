@@ -1,18 +1,18 @@
 # Pre-registered experiment: BTC limits, December 2026
 
-Status: **flat — all positions closed; no pending orders.** The 0.21 short
-was closed on 2026-12-23 10:01 chart time; account balance/equity **99,671.36
-USD**, realized PnL **−328.64 USD**. The previous shorts 51,500 / 55,400
-expired unfilled on 2026-12-21 09:20 chart time. Amended 2026-12-14
-(Amendments 2 and 3), 2026-12-16 (Amendment 4), 2026-12-21 (Amendment 5),
-2026-12-22 (Amendment 6) and 2026-12-23 (Amendment 7): the original three
-orders were cancelled unfilled; Amendment 1 left two orders; Amendment 2
-restored a third parent order to keep three slots active; Amendment 3 aligned
-all pending limit expiries to the Monday review; Amendment 4 re-entered long
-near 44k after the cooldown; Amendment 5 reset the short zones to the week's
-real resistance after the 51.5k/55.4k no-fills; Amendment 6 records the
-short fills, the long netting close and a discretionary partial close of the
-49k short; Amendment 7 closes the remaining 0.21 short.
+Status: **open — long limit 0.45 BTC @ 46,200 working until 2026-12-28 09:20
+chart time (SL 44,000 / TP 49,500); no active positions.** Account
+balance/equity **99,671.36 USD**, realized PnL **−328.64 USD**. Amended
+2026-12-14 (Amendments 2 and 3), 2026-12-16 (Amendment 4), 2026-12-21
+(Amendment 5), 2026-12-22 (Amendment 6), 2026-12-23 (Amendments 7 and 8):
+the original three orders were cancelled unfilled; Amendment 1 left two
+orders; Amendment 2 restored a third parent order to keep three slots active;
+Amendment 3 aligned all pending limit expiries to the Monday review;
+Amendment 4 re-entered long near 44k after the cooldown; Amendment 5 reset the
+short zones to the week's real resistance after the 51.5k/55.4k no-fills;
+Amendment 6 records the short fills, the long netting close and a
+discretionary partial close of the 49k short; Amendment 7 closed the remaining
+short; Amendment 8 opens a new long limit at 46,200 with a 44,000 stop.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -217,6 +217,20 @@ long. TP 44,500 (`3968942867`) and SL 50,600 (`3968942866`) were cancelled.
   **−328.64 USD**, margin 0.00, available funds 99,671.36.
 - No positions and no pending orders remain; all three parent slots are free.
 
+## Amendment 8 — 2026-12-23 (new long limit at 46,200)
+
+**Decision:** after closing the remaining short and with the bias turning
+long, the user approved a new **long limit at 46,200** with stop at **44,000**.
+
+| Item | Value |
+|---|---|
+| Order | Buy limit **0.45 BTC @ 46,200**, order `3978387728` |
+| Stop / TP | SL **44,000** (`3978387729`); TP **49,500** (`3978387731`); TP2 52,100 reference |
+| Risk / margin | **990.00 USD** (~0.99% of equity); margin **2,079.00 USD** at 10x; liquidation ~41,811 |
+| R:R | **1.50** to TP1; ~2.68 to TP2 reference |
+| Placed / expiry | 2026-12-23 10:15:19 chart time; parent expiry **2026-12-28 09:20 chart time**; attached expiry 2027-02-28 09:20 |
+| Status | working, no fill; account flat before fill (equity 99,671.36) |
+
 ## Thesis for each order
 
 ### 1. Short 52,200
@@ -366,12 +380,18 @@ trigger before re-entering (cooldown ends 2026-12-16 04:07 UTC).
 | Realized on remainder | **+460.00 USD / +1.376R** on 0.21 risk (334.22 USD) |
 | Total on short 49k | **+1,292.89 USD** from 0.61 BTC (~1.33R on initial 976 risk) |
 
-### Flat after 2026-12-23
+### Flat after 2026-12-23 (before Amendment 8)
 
-- No positions, no working orders.
+- No positions, no working orders at 10:01 chart time.
 - Account: balance/equity **99,671.36 USD**, realized **−328.64 USD**, margin 0.
-- Journal: 6 closed trades, 2 open untriggered/expired no-fill rows; total
+- Journal: 6 closed trades, 2 historical no-fill rows with blank exit; total
   journal PnL **−328.64 USD**.
+
+### Open after 2026-12-23 (Amendment 8)
+
+| # | Side / type | Entry or limit | Stop | TP1 | Size | Order | Status / expiry |
+|---|---|---:|---:|---:|---:|---|---|
+| 5 | Long limit | **46,200** | 44,000 | 49,500 | 0.45 BTC | 3978387728 | working, no fill; expiry 2026-12-28 09:20 |
 
 ## Caveats
 
