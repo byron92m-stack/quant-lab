@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.71 — Record discretionary short close; paper flat
+- Recorded Amendment 7 in `risk/EXPERIMENT_2026-12.md`: remaining 0.21 BTC
+  short closed at market **46,818.02** on 2026-12-23 10:01:25 chart time
+  (order `3978253859`), **+460.00 USD / +1.376R**; TP/SL cancelled.
+- Total on the 49k short (0.61 BTC): **+1,292.89 USD** including the earlier
+  partial close.
+- Paper account is flat: balance/equity **99,671.36 USD**, realized PnL
+  **−328.64 USD**, no positions or working orders.
+- Updated local `state/manual_journal.csv` (`2026-12-011` closed; gitignored).
+- Paper only; no code changes.
+
 ## v0.1.70 — Record long profit close and partial short close
 - Recorded Amendment 6 in `risk/EXPERIMENT_2026-12.md`: short 46,900 filled
   at 46,908.46 on 2026-12-22 and netted the 0.28 long (long closed **+821.43

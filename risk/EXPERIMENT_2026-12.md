@@ -1,17 +1,18 @@
 # Pre-registered experiment: BTC limits, December 2026
 
-Status: **open — long closed in profit 2026-12-22 15:51 UTC; remaining short
-0.21 BTC @ 49,008.48 with TP 44,500 / SL 50,600; no pending limits.** The
-previous shorts 51,500 / 55,400 expired unfilled on 2026-12-21 09:20 chart
-time. Amended 2026-12-14 (Amendments 2 and 3), 2026-12-16 (Amendment 4),
-2026-12-21 (Amendment 5) and 2026-12-22 (Amendment 6): the original three
+Status: **flat — all positions closed; no pending orders.** The 0.21 short
+was closed on 2026-12-23 10:01 chart time; account balance/equity **99,671.36
+USD**, realized PnL **−328.64 USD**. The previous shorts 51,500 / 55,400
+expired unfilled on 2026-12-21 09:20 chart time. Amended 2026-12-14
+(Amendments 2 and 3), 2026-12-16 (Amendment 4), 2026-12-21 (Amendment 5),
+2026-12-22 (Amendment 6) and 2026-12-23 (Amendment 7): the original three
 orders were cancelled unfilled; Amendment 1 left two orders; Amendment 2
 restored a third parent order to keep three slots active; Amendment 3 aligned
 all pending limit expiries to the Monday review; Amendment 4 re-entered long
 near 44k after the cooldown; Amendment 5 reset the short zones to the week's
 real resistance after the 51.5k/55.4k no-fills; Amendment 6 records the
 short fills, the long netting close and a discretionary partial close of the
-49k short.
+49k short; Amendment 7 closes the remaining 0.21 short.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -204,6 +205,18 @@ Order 2 placed 2026-12-21 10:20:57 chart time: SL `3968936707`, TP
   realized **−788.63**, unrealized **+455.82**, equity **99,667.18**, margin
   **1,074.76**, available **98,592.42**.
 
+## Amendment 7 — 2026-12-23 (remaining short closed)
+
+**Decision:** the user closed the remaining **0.21 BTC short @ 49,008.48** at
+market **46,818.02** on **2026-12-23 10:01:25 chart time** (order
+`3978253859`) because lower prices were no longer expected and the bias turned
+long. TP 44,500 (`3968942867`) and SL 50,600 (`3968942866`) were cancelled.
+
+- Realized on the close: **+460.00 USD (+1.376R** on residual risk 334.22 USD).
+- Account after close: balance/equity **99,671.36 USD**, realized PnL
+  **−328.64 USD**, margin 0.00, available funds 99,671.36.
+- No positions and no pending orders remain; all three parent slots are free.
+
 ## Thesis for each order
 
 ### 1. Short 52,200
@@ -349,13 +362,16 @@ trigger before re-entering (cooldown ends 2026-12-16 04:07 UTC).
 | Fill | 0.61 BTC at **49,008.48** on 2026-12-22 17:23:04 (`3968942864`) |
 | Partial close | 0.40 BTC bought back at **46,926.25** on 2026-12-22 21:16:19 (`3975806137`) |
 | Realized on partial | **+832.89 USD / +1.308R** on 0.40 risk (636.61 USD) |
-| Remaining | **0.21 BTC short @ 49,008.48**; TP 44,500 (`3968942867`) / SL 50,600 (`3968942866`); open |
+| Remaining close | 0.21 BTC bought back at **46,818.02** on **2026-12-23 10:01:25** (`3978253859`) |
+| Realized on remainder | **+460.00 USD / +1.376R** on 0.21 risk (334.22 USD) |
+| Total on short 49k | **+1,292.89 USD** from 0.61 BTC (~1.33R on initial 976 risk) |
 
-### Open after 2026-12-22
+### Flat after 2026-12-23
 
-| # | Side / type | Entry | Stop | TP1 | Size | Order | Status / expiry |
-|---|---|---:|---:|---:|---:|---|---|
-| 4R | Short (active) | 49,008.48 filled | 50,600 | 44,500 | 0.21 BTC | 3968942864 | open; TP/SL working until 2027-02-28 09:20 |
+- No positions, no working orders.
+- Account: balance/equity **99,671.36 USD**, realized **−328.64 USD**, margin 0.
+- Journal: 6 closed trades, 2 open untriggered/expired no-fill rows; total
+  journal PnL **−328.64 USD**.
 
 ## Caveats
 
