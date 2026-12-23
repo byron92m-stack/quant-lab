@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.1.74 — Wider 4h/1d channel orders: long 42,200, short 51,800
+- Recorded Amendment 10 in `risk/EXPERIMENT_2026-12.md`: cancelled the
+  unfilled 1h-profile limits (long 44,500 `3979064242`, short 47,800
+  `3979065767`) and replaced them with 4h/1d channel levels.
+- New **long limit 0.53 BTC @ 42,200** (SL 40,300, TP 47,400, order
+  `3979202955`) and **short limit 0.66 BTC @ 51,800** (SL 53,300, TP 47,400,
+  order `3979204446`), both expiry 2026-12-28 09:20 chart time.
+- Kept active long 0.45 BTC @ 46,186.98 (TP 49,500 / SL 44,000) running.
+- 4h/1d profile: 4h30 POC 47,436, VAL 41,904, VAH 51,898; 1d90 POC 46,167,
+  VAL 40,833. Total risk if all three stop ~2,981 USD (~2.98% equity).
+- Local `state/manual_journal.csv`: `2026-12-014`/`015` marked cancelled
+  unfilled; added `2026-12-016`/`017` (gitignored).
+- Paper only; no code changes.
+
 ## v0.1.73 — Volume-profile channel orders: long 44,500, short 47,800
 - Recorded Amendment 9 in `risk/EXPERIMENT_2026-12.md`: 46,200 long filled
   0.45 BTC at **46,186.98** on 2026-12-23 10:19:05 chart time (kept running

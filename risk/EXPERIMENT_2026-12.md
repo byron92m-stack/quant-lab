@@ -1,11 +1,11 @@
 # Pre-registered experiment: BTC limits, December 2026
 
 Status: **open — long 0.45 BTC filled 2026-12-23 10:19 at 46,186.98 (TP
-49,500 / SL 44,000); long limit 44,500 and short limit 47,800 working until
+49,500 / SL 44,000); long limit 42,200 and short limit 51,800 working until
 2026-12-28 09:20 chart time.** Account balance **99,671.36 USD**, equity
-**99,958.49 USD**, realized PnL **−328.64 USD**. Amended 2026-12-14
+**100,018.36 USD**, realized PnL **−328.64 USD**. Amended 2026-12-14
 (Amendments 2 and 3), 2026-12-16 (Amendment 4), 2026-12-21 (Amendment 5),
-2026-12-22 (Amendment 6), 2026-12-23 (Amendments 7, 8 and 9): the original
+2026-12-22 (Amendment 6), 2026-12-23 (Amendments 7, 8, 9 and 10): the original
 three orders were cancelled unfilled; Amendment 1 left two orders; Amendment
 2 restored a third parent order to keep three slots active; Amendment 3
 aligned all pending limit expiries to the Monday review; Amendment 4 re-entered
@@ -13,8 +13,8 @@ long near 44k after the cooldown; Amendment 5 reset the short zones to the
 week's real resistance after the 51.5k/55.4k no-fills; Amendment 6 records the
 short fills, the long netting close and a discretionary partial close of the
 49k short; Amendment 7 closed the remaining short; Amendment 8 opened the
-46,200 long (filled); Amendment 9 adds the channel-low long and channel-high
-short after the volume-profile review.
+46,200 long (filled); Amendment 9 added the 1h-profile channel orders;
+Amendment 10 replaces them with wider 4h/1d channel levels.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -257,6 +257,32 @@ VAH 47,806; 30d HVN 47,080-47,437). Thin volume sits at 48,900-49,200 (LVN).
 - Account at verification: balance 99,671.36, unrealized +287.13, equity
   99,958.49, margin 2,107.13, available 97,851.37.
 
+## Amendment 10 — 2026-12-23 (4h/1d channel levels)
+
+**Context:** user said the 1h channel range was too short. Fresh 4h/1d volume
+profiles: 4h 30d POC **47,436**, VAL **41,904**, VAH **51,898**; 4h 60d POC
+47,346, VAL 41,519; 1d 90d POC 46,167, VAL 40,833; 4h 30d HVNs 44,938,
+45,294, 46,722, 47,079-47,436. Channel low ~41.9-42.5k; channel high ~51.9k
+(old 51.1k/51.5k shelf).
+
+The 44,500 long limit (`3979064242`) and 47,800 short limit (`3979065767`)
+were **cancelled unfilled** and replaced by:
+
+| Slot | Side | Limit | Stop | TP1 | TP2 ref. | Size | Margin (10x) | Risk | Order | Expiry |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 2 | Long | **42,200** | 40,300 | 47,400 | 49,500 | 0.53 BTC | 2,236.60 | 1,007.00 | 3979202955 | 2026-12-28 09:20 |
+| 3 | Short | **51,800** | 53,300 | 47,400 | 45,000 | 0.66 BTC | 3,418.80 | 990.00 | 3979204446 | 2026-12-28 09:20 |
+
+- Long 42,200 placed 2026-12-23 12:47:01 chart time: SL `3979202956`, TP
+  `3979202957`, attached expiry 2027-02-28 09:20.
+- Short 51,800 placed 2026-12-23 12:47:24 chart time: SL `3979204447`, TP
+  `3979204448`, attached expiry 2027-02-28 09:20.
+- Existing long 0.45 @ 46,186.98: TP 49,500 / SL 44,000 unchanged (running in
+  profit).
+- Total risk if all three stop: ~2,981 USD (~2.98% of equity).
+- Account at verification: balance 99,671.36, unrealized +347.00, equity
+  100,018.36, margin 2,113.11, available 97,905.25.
+
 ## Thesis for each order
 
 ### 1. Short 52,200
@@ -413,13 +439,16 @@ trigger before re-entering (cooldown ends 2026-12-16 04:07 UTC).
 - Journal: 6 closed trades, 2 historical no-fill rows with blank exit; total
   journal PnL **−328.64 USD**.
 
-### Open after 2026-12-23 (Amendment 9)
+### Open after 2026-12-23 (Amendment 10)
 
 | # | Side / type | Entry or limit | Stop | TP1 | Size | Order | Status / expiry |
 |---|---|---:|---:|---:|---:|---|---|
 | 5 | Long (active) | 46,186.98 filled | 44,000 | 49,500 | 0.45 BTC | 3978387728 | open in profit; TP/SL working until 2027-02-28 09:20 |
-| 6 | Long limit | 44,500 | 42,300 | 48,100 | 0.45 BTC | 3979064242 | working, no fill; expiry 2026-12-28 09:20 |
-| 7 | Short limit | 47,800 | 49,750 | 44,600 | 0.51 BTC | 3979065767 | working, no fill; expiry 2026-12-28 09:20 |
+| 6 | Long limit | 42,200 | 40,300 | 47,400 | 0.53 BTC | 3979202955 | working, no fill; expiry 2026-12-28 09:20 |
+| 7 | Short limit | 51,800 | 53,300 | 47,400 | 0.66 BTC | 3979204446 | working, no fill; expiry 2026-12-28 09:20 |
+
+Cancelled unfilled in Amendment 10: long 44,500 (`3979064242`) and short
+47,800 (`3979065767`).
 
 ## Caveats
 
