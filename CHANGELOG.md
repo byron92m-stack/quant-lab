@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.1.70 — Record long profit close and partial short close
+- Recorded Amendment 6 in `risk/EXPERIMENT_2026-12.md`: short 46,900 filled
+  at 46,908.46 on 2026-12-22 and netted the 0.28 long (long closed **+821.43
+  USD / +0.844R**); residual 0.25 short stopped at 48,730.33
+  (**−455.47 USD**).
+- Short 49,000 filled 0.61 at 49,008.48; user did a discretionary partial
+  close of 0.40 at 46,926.25 (**+832.89 USD / +1.308R**), leaving **0.21 BTC
+  short @ 49,008.48** with TP 44,500 / SL 50,600.
+- Paper account at verification: balance 99,211.37, realized −788.63,
+  unrealized +455.82, equity 99,667.18, margin 1,074.76.
+- Updated local `state/manual_journal.csv` (`2026-12-009` closed profit;
+  `2026-12-010` residual stop; `2026-12-011` open 0.21; `2026-12-012` partial
+  close; gitignored).
+- Paper only; no code changes.
+
 ## v0.1.69 — Fix research-check after FRED 403
 - Root cause of the 2026-12-21 `research-check` failure: FRED's public
   `fredgraph.csv` endpoint now returns HTTP 403 (Akamai) to CI/local egress;
