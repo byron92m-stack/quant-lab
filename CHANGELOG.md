@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.1.73 — Volume-profile channel orders: long 44,500, short 47,800
+- Recorded Amendment 9 in `risk/EXPERIMENT_2026-12.md`: 46,200 long filled
+  0.45 BTC at **46,186.98** on 2026-12-23 10:19:05 chart time (kept running
+  with TP 49,500 / SL 44,000); added **long limit 0.45 @ 44,500** (SL 42,300,
+  TP 48,100, order `3979064242`) and **short limit 0.51 @ 47,800** (SL 49,750,
+  TP 44,600, order `3979065767`), both expiry 2026-12-28 09:20 chart time.
+- Channel levels from fresh 1h volume profiles: POC 45,150; VAL 44,512-44,631;
+  VAH 47,806; 30d HVN 47,080-47,437; LVN 48,900-49,200.
+- Risk if all three stop: ~2,968.6 USD (~2.97% equity).
+- Local `state/manual_journal.csv`: updated `2026-12-013` fill; added
+  `2026-12-014` and `2026-12-015` (gitignored).
+- Paper only; no code changes.
+
 ## v0.1.72 — Add long limit at 46,200 with 44,000 stop
 - Recorded Amendment 8 in `risk/EXPERIMENT_2026-12.md`: buy limit
   **0.45 BTC @ 46,200**, SL **44,000**, TP **49,500** (TP2 52,100

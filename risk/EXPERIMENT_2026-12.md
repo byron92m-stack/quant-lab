@@ -1,18 +1,20 @@
 # Pre-registered experiment: BTC limits, December 2026
 
-Status: **open — long limit 0.45 BTC @ 46,200 working until 2026-12-28 09:20
-chart time (SL 44,000 / TP 49,500); no active positions.** Account
-balance/equity **99,671.36 USD**, realized PnL **−328.64 USD**. Amended
-2026-12-14 (Amendments 2 and 3), 2026-12-16 (Amendment 4), 2026-12-21
-(Amendment 5), 2026-12-22 (Amendment 6), 2026-12-23 (Amendments 7 and 8):
-the original three orders were cancelled unfilled; Amendment 1 left two
-orders; Amendment 2 restored a third parent order to keep three slots active;
-Amendment 3 aligned all pending limit expiries to the Monday review;
-Amendment 4 re-entered long near 44k after the cooldown; Amendment 5 reset the
-short zones to the week's real resistance after the 51.5k/55.4k no-fills;
-Amendment 6 records the short fills, the long netting close and a
-discretionary partial close of the 49k short; Amendment 7 closed the remaining
-short; Amendment 8 opens a new long limit at 46,200 with a 44,000 stop.
+Status: **open — long 0.45 BTC filled 2026-12-23 10:19 at 46,186.98 (TP
+49,500 / SL 44,000); long limit 44,500 and short limit 47,800 working until
+2026-12-28 09:20 chart time.** Account balance **99,671.36 USD**, equity
+**99,958.49 USD**, realized PnL **−328.64 USD**. Amended 2026-12-14
+(Amendments 2 and 3), 2026-12-16 (Amendment 4), 2026-12-21 (Amendment 5),
+2026-12-22 (Amendment 6), 2026-12-23 (Amendments 7, 8 and 9): the original
+three orders were cancelled unfilled; Amendment 1 left two orders; Amendment
+2 restored a third parent order to keep three slots active; Amendment 3
+aligned all pending limit expiries to the Monday review; Amendment 4 re-entered
+long near 44k after the cooldown; Amendment 5 reset the short zones to the
+week's real resistance after the 51.5k/55.4k no-fills; Amendment 6 records the
+short fills, the long netting close and a discretionary partial close of the
+49k short; Amendment 7 closed the remaining short; Amendment 8 opened the
+46,200 long (filled); Amendment 9 adds the channel-low long and channel-high
+short after the volume-profile review.
 Purpose: test whether the three limit zones from the 2026-12 analysis behave as
 expected, and separate **process** from **outcome** in the post-mortem.
 
@@ -231,6 +233,30 @@ long, the user approved a new **long limit at 46,200** with stop at **44,000**.
 | Placed / expiry | 2026-12-23 10:15:19 chart time; parent expiry **2026-12-28 09:20 chart time**; attached expiry 2027-02-28 09:20 |
 | Status | working, no fill; account flat before fill (equity 99,671.36) |
 
+## Amendment 9 — 2026-12-23 (channel-low long and channel-high short)
+
+**Context:** the 46,200 long filled at **46,186.98** on 2026-12-23 10:19:05
+chart time (order `3978387728`) and is open in profit; user kept it running.
+Fresh 1h volume profiles (through 2026-12-23 15:00 UTC, 60 bins, 70% value
+area) put the channel low/value area at 44,500-45,600 (7d/14d POC ~45,150;
+VAL 44,512-44,631; Dec 21 low 44,468) and channel high/VAH at ~47,800 (14d
+VAH 47,806; 30d HVN 47,080-47,437). Thin volume sits at 48,900-49,200 (LVN).
+
+| Slot | Side | Limit | Stop | TP1 | TP2 ref. | Size | Margin (10x) | Risk | Order | Expiry |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| 2 | Long | **44,500** | 42,300 | 48,100 | 49,500 | 0.45 BTC | 2,002.50 | 990.00 | 3979064242 | 2026-12-28 09:20 |
+| 3 | Short | **47,800** | 49,750 | 44,600 | 42,500 | 0.51 BTC | 2,437.80 | 994.50 | 3979065767 | 2026-12-28 09:20 |
+
+- Long 44,500 placed 2026-12-23 12:12:05 chart time: SL `3979064243`, TP
+  `3979064244`, attached expiry 2027-02-28 09:20.
+- Short 47,800 placed 2026-12-23 12:12:28 chart time: SL `3979065768`, TP
+  `3979065769`, attached expiry 2027-02-28 09:20.
+- Existing long 0.45 @ 46,186.98: TP 49,500 (`3978387731`) / SL 44,000
+  (`3978387729`) unchanged.
+- Total risk if all three stop: ~2,968.6 USD (~2.97% of equity).
+- Account at verification: balance 99,671.36, unrealized +287.13, equity
+  99,958.49, margin 2,107.13, available 97,851.37.
+
 ## Thesis for each order
 
 ### 1. Short 52,200
@@ -387,11 +413,13 @@ trigger before re-entering (cooldown ends 2026-12-16 04:07 UTC).
 - Journal: 6 closed trades, 2 historical no-fill rows with blank exit; total
   journal PnL **−328.64 USD**.
 
-### Open after 2026-12-23 (Amendment 8)
+### Open after 2026-12-23 (Amendment 9)
 
 | # | Side / type | Entry or limit | Stop | TP1 | Size | Order | Status / expiry |
 |---|---|---:|---:|---:|---:|---|---|
-| 5 | Long limit | **46,200** | 44,000 | 49,500 | 0.45 BTC | 3978387728 | working, no fill; expiry 2026-12-28 09:20 |
+| 5 | Long (active) | 46,186.98 filled | 44,000 | 49,500 | 0.45 BTC | 3978387728 | open in profit; TP/SL working until 2027-02-28 09:20 |
+| 6 | Long limit | 44,500 | 42,300 | 48,100 | 0.45 BTC | 3979064242 | working, no fill; expiry 2026-12-28 09:20 |
+| 7 | Short limit | 47,800 | 49,750 | 44,600 | 0.51 BTC | 3979065767 | working, no fill; expiry 2026-12-28 09:20 |
 
 ## Caveats
 
